@@ -340,8 +340,11 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       const SizedBox(width: 13),
 
                       // Username and date (with tap action)
-                      Expanded(
-                        child: InkWell(
+                      // Expanded(
+                      //   child: ,
+                      // ),
+                      Column(children: [
+                        InkWell(
                           onTap: () => _navigateToPostDetail(context),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -357,41 +360,21 @@ class _PostCardWidgetState extends State<PostCardWidget>
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  // Container(
-                                  //   width: 6,
-                                  //   height: 6,
-                                  //   decoration: const BoxDecoration(
-                                  //     color: Colors.grey,
-                                  //     shape: BoxShape.circle,
-                                  //   ),
-                                  // ),
-                                  // const SizedBox(width: 8),
-                                  // Expanded(
-                                  //   child: Text(
-                                  //     widget.date,
-                                  //     style: const TextStyle(
-                                  //       color: Colors.grey,
-                                  //       fontSize: 14,
-                                  //       fontFamily: 'Poppins',
-                                  //     ),
-                                  //     overflow: TextOverflow.ellipsis,
-                                  //   ),
-                                  // ),
                                 ],
-                              ),
-                              Text(
-                                widget.date,
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                ),
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
                         ),
-                      ),
+                        Text(
+                          widget.date,
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 14,
+                            fontFamily: 'Poppins',
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ])
                     ],
                   ),
                 ),
@@ -480,7 +463,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
           ),
           // Post actions (like, comment, share)
           Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 // Like button

@@ -1,6 +1,9 @@
 enum StoryMediaType {
   image,
   video,
+  multiImage,
+  multiVideo,
+  mixedMedia,
 }
 
 class StoryModel {
@@ -9,6 +12,9 @@ class StoryModel {
   final String profileImage;
   final String mediaUrl;
   final String? videoUrl;
+  final List<String>? additionalImages;
+  final List<String>? additionalVideos;
+  final List<Map<String, dynamic>>? mixedMediaItems;
   final StoryMediaType mediaType;
   final DateTime createdAt;
   final bool isViewed;
@@ -19,6 +25,9 @@ class StoryModel {
     required this.profileImage,
     required this.mediaUrl,
     this.videoUrl,
+    this.additionalImages,
+    this.additionalVideos,
+    this.mixedMediaItems,
     this.mediaType = StoryMediaType.image,
     required this.createdAt,
     this.isViewed = false,
@@ -26,6 +35,15 @@ class StoryModel {
     // Print creation info for debugging
     if (mediaType == StoryMediaType.video) {
       print("Created video story: $id with URL: $videoUrl");
+    } else if (mediaType == StoryMediaType.multiImage) {
+      print(
+          "Created multi-image story: $id with ${additionalImages?.length ?? 0} additional images");
+    } else if (mediaType == StoryMediaType.multiVideo) {
+      print(
+          "Created multi-video story: $id with ${additionalVideos?.length ?? 0} videos");
+    } else if (mediaType == StoryMediaType.mixedMedia) {
+      print(
+          "Created mixed media story: $id with ${mixedMediaItems?.length ?? 0} items");
     }
   }
 
@@ -36,12 +54,34 @@ class StoryModel {
       profileImage: json['profileImage'] as String,
       mediaUrl: json['mediaUrl'] as String,
       videoUrl: json['videoUrl'] as String?,
-      mediaType: json['mediaType'] == 'video'
-          ? StoryMediaType.video
-          : StoryMediaType.image,
+      additionalImages: json['additionalImages'] != null
+          ? (json['additionalImages'] as List).cast<String>()
+          : null,
+      additionalVideos: json['additionalVideos'] != null
+          ? (json['additionalVideos'] as List).cast<String>()
+          : null,
+      mixedMediaItems: json['mixedMediaItems'] != null
+          ? (json['mixedMediaItems'] as List).cast<Map<String, dynamic>>()
+          : null,
+      mediaType: _parseMediaType(json['mediaType'] as String?),
       createdAt: DateTime.parse(json['createdAt'] as String),
       isViewed: json['isViewed'] as bool? ?? false,
     );
+  }
+
+  static StoryMediaType _parseMediaType(String? type) {
+    switch (type) {
+      case 'video':
+        return StoryMediaType.video;
+      case 'multiImage':
+        return StoryMediaType.multiImage;
+      case 'multiVideo':
+        return StoryMediaType.multiVideo;
+      case 'mixedMedia':
+        return StoryMediaType.mixedMedia;
+      default:
+        return StoryMediaType.image;
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -51,10 +91,28 @@ class StoryModel {
       'profileImage': profileImage,
       'mediaUrl': mediaUrl,
       'videoUrl': videoUrl,
-      'mediaType': mediaType == StoryMediaType.video ? 'video' : 'image',
+      'additionalImages': additionalImages,
+      'additionalVideos': additionalVideos,
+      'mixedMediaItems': mixedMediaItems,
+      'mediaType': _mediaTypeToString(mediaType),
       'createdAt': createdAt.toIso8601String(),
       'isViewed': isViewed,
     };
+  }
+
+  String _mediaTypeToString(StoryMediaType type) {
+    switch (type) {
+      case StoryMediaType.video:
+        return 'video';
+      case StoryMediaType.multiImage:
+        return 'multiImage';
+      case StoryMediaType.multiVideo:
+        return 'multiVideo';
+      case StoryMediaType.mixedMedia:
+        return 'mixedMedia';
+      default:
+        return 'image';
+    }
   }
 
   @override
@@ -68,6 +126,9 @@ class StoryModel {
     String? profileImage,
     String? mediaUrl,
     String? videoUrl,
+    List<String>? additionalImages,
+    List<String>? additionalVideos,
+    List<Map<String, dynamic>>? mixedMediaItems,
     StoryMediaType? mediaType,
     DateTime? createdAt,
     bool? isViewed,
@@ -78,6 +139,9 @@ class StoryModel {
       profileImage: profileImage ?? this.profileImage,
       mediaUrl: mediaUrl ?? this.mediaUrl,
       videoUrl: videoUrl ?? this.videoUrl,
+      additionalImages: additionalImages ?? this.additionalImages,
+      additionalVideos: additionalVideos ?? this.additionalVideos,
+      mixedMediaItems: mixedMediaItems ?? this.mixedMediaItems,
       mediaType: mediaType ?? this.mediaType,
       createdAt: createdAt ?? this.createdAt,
       isViewed: isViewed ?? this.isViewed,

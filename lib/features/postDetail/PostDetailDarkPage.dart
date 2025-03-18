@@ -225,16 +225,28 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     final String postId = widget.postImage.hashCode.toString();
     final double statusBarHeight = MediaQuery.of(context).padding.top;
     final screenSize = MediaQuery.of(context).size;
+    const Color primaryRed = Color(0xFFEE3342);
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top bar with back button and username (Red header)
+          // Top bar with back button and username - Updated to match PostDetailPageWithZoom
           Container(
-            color: const Color(0xFFEE3342), // Red background
-            padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withOpacity(0.97),
+                  Colors.white.withOpacity(0.9),
+                  Colors.white.withOpacity(0.0),
+                ],
+                stops: const [0.0, 0.6, 1.0],
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -242,19 +254,27 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                 GestureDetector(
                   onTap: widget.onBack,
                   child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: Colors.black12,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade200,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.keyboard_arrow_left,
-                      color: Colors.white,
-                      size: 28,
+                      Icons.arrow_back_ios_new,
+                      color: Colors.black,
+                      size: 16,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
+
+                // Profile image
+                // CircleAvatar(
+                //   radius: 25,
+                //   backgroundColor: primaryRed,
+                //   backgroundImage: AssetImage(widget.profileImage),
+                // ),
+                // const SizedBox(width: 12),
 
                 // Username and followers
                 Expanded(
@@ -265,53 +285,65 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                       Text(
                         widget.username,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: Colors.black,
                           fontWeight: FontWeight.bold,
-                          fontSize: 20,
+                          fontSize: 18,
                           fontFamily: 'Poppins',
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         '${widget.followers} Followers',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: Colors.grey.shade700,
                           fontSize: 14,
                           fontFamily: 'Poppins',
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
 
                 // More options - 3 dots vertically aligned
-                Column(
+                Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
+                    // Follow button
+                    OutlinedButton(
+                      onPressed: _toggleFollow,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor:
+                            _isFollowing ? Colors.white : Colors.black,
+                        backgroundColor:
+                            _isFollowing ? Colors.black : Colors.transparent,
+                        side: const BorderSide(color: Colors.black),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(7),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 0),
+                        minimumSize: const Size(80, 30),
+                      ),
+                      child: Text(
+                        _isFollowing ? 'Following' : 'Follow',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: _isFollowing ? Colors.white : Colors.black,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      width: 4,
-                      height: 4,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
+                    const SizedBox(width: 8),
+
+                    // More options icon
+                    const Icon(
+                      Icons.more_vert,
+                      size: 24,
+                      color: Colors.black,
                     ),
                   ],
                 ),
@@ -319,7 +351,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
             ),
           ),
 
-          const SizedBox(height: 30),
+          const SizedBox(height: 10),
 
           // Media content - Not expanded, just fixed height
           SizedBox(

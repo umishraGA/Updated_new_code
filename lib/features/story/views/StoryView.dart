@@ -132,17 +132,27 @@ class _StoryViewState extends State<StoryView>
     debugPrint("Initializing video: $videoUrl");
 
     try {
-      // Fix video URL if it's using HTTP instead of HTTPS
-      if (videoUrl.startsWith('http:')) {
-        videoUrl = videoUrl.replaceFirst('http:', 'https:');
-        debugPrint("Fixed URL to HTTPS: $videoUrl");
-      }
+      // Check if the video is an asset or a network URL
+      if (videoUrl.startsWith('assets/')) {
+        debugPrint("Loading asset video: $videoUrl");
+        // For asset videos
+        _videoController = VideoPlayerController.asset(
+          videoUrl,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+      } else {
+        // For network videos - Fix URL if needed
+        if (videoUrl.startsWith('http:')) {
+          videoUrl = videoUrl.replaceFirst('http:', 'https:');
+          debugPrint("Fixed URL to HTTPS: $videoUrl");
+        }
 
-      // Create a new controller
-      _videoController = VideoPlayerController.network(
-        videoUrl,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      );
+        // Create a network controller
+        _videoController = VideoPlayerController.network(
+          videoUrl,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+        );
+      }
 
       _videoController!.initialize().then((_) {
         debugPrint(
@@ -716,17 +726,44 @@ class _StoryViewState extends State<StoryView>
       if (_videoController != null &&
           _videoController!.value.isInitialized &&
           !_hasVideoError) {
-        return Container(
-          color: Colors.black,
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: _videoController!.value.aspectRatio,
-              child: VideoPlayer(_videoController!),
+        // Get the screen dimensions
+        final screenSize = MediaQuery.of(context).size;
+        final videoSize = _videoController!.value.size;
+
+        // Detect if video is vertical (height > width)
+        final isVerticalVideo = videoSize.height > videoSize.width;
+
+        // For vertical videos, we want them to fill the height and be centered horizontally
+        if (isVerticalVideo) {
+          final videoHeight = screenSize.height;
+          final videoWidth = videoSize.width * (videoHeight / videoSize.height);
+
+          return Container(
+            color: Colors.black,
+            height: screenSize.height,
+            width: screenSize.width,
+            child: Center(
+              child: SizedBox(
+                height: videoHeight,
+                width: videoWidth,
+                child: VideoPlayer(_videoController!),
+              ),
             ),
-          ),
-        );
+          );
+        } else {
+          // For horizontal videos, use the standard AspectRatio approach
+          return Container(
+            color: Colors.black,
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: _videoController!.value.aspectRatio,
+                child: VideoPlayer(_videoController!),
+              ),
+            ),
+          );
+        }
       } else if (_hasVideoError) {
-        // Show error state
+        // Show error state with retry button
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -764,6 +801,24 @@ class _StoryViewState extends State<StoryView>
                       ),
                       child: const Text('Retry'),
                     ),
+                    // Show debug info in development
+                    if (_debugInfo.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black45,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          _debugInfo,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
