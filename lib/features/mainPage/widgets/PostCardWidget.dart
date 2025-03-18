@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:myapp/features/comments/comments.dart';
+import 'package:myapp/features/postDetail/widgets/FullScreenImageViewer.dart';
+import 'package:myapp/features/postDetail/widgets/SimpleReadMoreWidget.dart';
 
-import '../../comments/comments.dart';
-
-class PostCardWidget extends StatelessWidget {
+class PostCardWidget extends StatefulWidget {
   final String profileImage;
   final String username;
   final String date;
@@ -26,10 +27,146 @@ class PostCardWidget extends StatelessWidget {
   });
 
   @override
+  State<PostCardWidget> createState() => _PostCardWidgetState();
+}
+
+class _PostCardWidgetState extends State<PostCardWidget>
+    with SingleTickerProviderStateMixin {
+  bool _isLiked = false;
+  int _likeCount = 0;
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  bool _showBigHeart = false;
+  int _commentCount = 0;
+  final CommentsService _commentsService = CommentsService();
+
+  @override
+  void initState() {
+    super.initState();
+    _likeCount = widget.likes;
+    _commentCount = widget.comments;
+
+    // Initialize animation controller
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    // Create scale animation
+    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+
+    // Add status listener to reset big heart animation
+    _animationController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            setState(() {
+              _showBigHeart = false;
+            });
+          }
+        });
+      }
+    });
+
+    // Listen for comment changes
+    _commentsService.addListener(_updateCommentCount);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    _commentsService.removeListener(_updateCommentCount);
+    super.dispose();
+  }
+
+  void _updateCommentCount() {
+    final String postId = widget.postImage.hashCode.toString();
+    final newCount = _commentsService.getCommentCount(postId);
+
+    if (newCount != _commentCount) {
+      setState(() {
+        _commentCount = newCount;
+      });
+    }
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _isLiked = !_isLiked;
+      if (_isLiked) {
+        _likeCount += 1;
+      } else {
+        _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+      }
+    });
+  }
+
+  void _doubleTapLike() {
+    // Only animate if not already liked
+    if (!_isLiked) {
+      setState(() {
+        _isLiked = true;
+        _likeCount += 1;
+        _showBigHeart = true;
+      });
+
+      // Play animation
+      _animationController.reset();
+      _animationController.forward();
+    }
+  }
+
+  void _showComments(BuildContext context, String postId) {
+    CommentsBottomSheet.show(context, postId);
+  }
+
+  void _openFullScreenImage(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (BuildContext context, _, __) {
+          return FullScreenImageViewer(
+            imagePath: widget.postImage,
+            onClose: () => Navigator.of(context).pop(),
+          );
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          const begin = Offset(0.0, 0.1);
+          const end = Offset.zero;
+          const curve = Curves.easeOutCubic;
+
+          var tween =
+              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          var offsetAnimation = animation.drive(tween);
+
+          return SlideTransition(
+            position: offsetAnimation,
+            child: FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Remove the options dialog and directly open full screen
+  void _handleImageTap() {
+    _openFullScreenImage(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // Generate a unique post ID based on the post image
-    final String postId = postImage.hashCode.toString();
+    final String postId = widget.postImage.hashCode.toString();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,162 +179,219 @@ class PostCardWidget extends StatelessWidget {
               // Profile image
               CircleAvatar(
                 radius: 24,
-                backgroundColor: const Color(0xFFEF3340),
-                child: profileImage.endsWith('.svg')
+                backgroundColor: const Color(0xFFED3237),
+                child: widget.profileImage.endsWith('.svg')
                     ? SvgPicture.asset(
-                        profileImage,
-                        width: 20,
-                        height: 20,
+                        widget.profileImage,
+                        width: 24,
+                        height: 24,
                         colorFilter: const ColorFilter.mode(
                           Colors.white,
                           BlendMode.srcIn,
                         ),
                       )
-                    : const Icon(
-                        Icons.shopping_cart,
-                        color: Colors.white,
-                        size: 20,
+                    : CircleAvatar(
+                        radius: 22,
+                        backgroundImage: AssetImage(widget.profileImage),
                       ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 13),
               // Username and date
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      username,
+                      widget.username,
                       style: const TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         fontSize: 16,
                         fontFamily: 'Poppins',
                       ),
                     ),
                     Text(
-                      date,
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 12,
+                      widget.date,
+                      style: const TextStyle(
+                        color: Color(0xFF909090),
+                        fontSize: 14,
                         fontFamily: 'Poppins',
                       ),
                     ),
                   ],
                 ),
               ),
+
               // Follow button
               OutlinedButton(
                 onPressed: () {},
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: theme.colorScheme.primary,
-                  side: BorderSide(color: theme.colorScheme.primary),
+                  foregroundColor: Colors.black,
+                  side: const BorderSide(color: Colors.black),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(7),
                   ),
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                  minimumSize: const Size(80, 30),
                 ),
                 child: const Text(
                   'Follow',
                   style: TextStyle(
                     fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
                   ),
                 ),
               ),
-              // More options
-              IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () {},
+              const SizedBox(width: 8),
+
+              // More options icon
+              const Icon(
+                Icons.more_vert,
+                size: 24,
+                color: Colors.black,
               ),
             ],
           ),
         ),
-
         // Post description
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            description,
-            style: const TextStyle(
-              fontSize: 14,
-              fontFamily: 'Poppins',
+        if (widget.description.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: SimpleReadMoreWidget(
+              text: widget.description,
+              trimLines: 2,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.4,
+                fontFamily: 'Poppins',
+              ),
             ),
           ),
-        ),
+        // Post image
+        Container(
+          margin: const EdgeInsets.only(top: 8, bottom: 8),
+          width: double.infinity,
+          height: 300,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Image with double tap to like
+                GestureDetector(
+                  onDoubleTap: _doubleTapLike,
+                  onTap: widget.onTap,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      Hero(
+                        tag: 'image-${widget.postImage}',
+                        child: Image.asset(
+                          widget.postImage,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: 300,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: double.infinity,
+                              height: 300,
+                              color: Colors.grey.shade200,
+                              child: const Center(
+                                child: Icon(Icons.image_not_supported,
+                                    size: 50, color: Colors.grey),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
 
-        // "more" text
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Text(
-            'more',
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
-              fontFamily: 'Poppins',
-            ),
-          ),
-        ),
-
-        // Post image - Wrapped with GestureDetector to handle tap
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: onTap,
-          child: Image.asset(
-            postImage,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: 300,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                width: double.infinity,
-                height: 300,
-                color: Colors.grey.shade200,
-                child: const Center(
-                  child: Icon(Icons.image_not_supported,
-                      size: 50, color: Colors.grey),
+                      // Zoom indicator
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Icon(
+                            Icons.zoom_out_map,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              );
-            },
+
+                // Animated heart overlay on double tap
+                if (_showBigHeart)
+                  AnimatedBuilder(
+                    animation: _scaleAnimation,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _scaleAnimation.value,
+                        child: Icon(
+                          Icons.favorite,
+                          color: Colors.white.withOpacity(0.8),
+                          size: 120,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
-
         // Post actions (like, comment, share)
         Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               // Like button
-              Row(
-                children: [
-                  Icon(
-                    Icons.favorite,
-                    color: theme.colorScheme.primary,
-                    size: 24,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    likes.toString(),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 16),
-
-              // Comment button - Updated to use CommentsBottomSheet
               GestureDetector(
-                onTap: () => CommentsBottomSheet.show(context, postId),
+                onTap: _toggleLike,
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.chat_bubble_outline,
-                      size: 24,
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.elasticOut,
+                      child: Icon(
+                        _isLiked ? Icons.favorite : Icons.favorite_border,
+                        color:
+                            _isLiked ? Colors.red : theme.colorScheme.primary,
+                        size: 32,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      comments.toString(),
+                      _likeCount.toString(),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+
+              // Comment button - updated to use CommentsBottomSheet
+              GestureDetector(
+                onTap: () => _showComments(context, postId),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/comment.png',
+                      width: 24,
+                      height: 24,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _commentCount.toString(),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -210,22 +404,25 @@ class PostCardWidget extends StatelessWidget {
               const SizedBox(width: 16),
 
               // Share button
-              const Icon(
-                Icons.send,
-                size: 24,
+              Image.asset(
+                "assets/images/share.png",
+                width: 24,
+                height: 24,
               ),
 
               const Spacer(),
 
               // Bookmark button
-              const Icon(
-                Icons.bookmark_border,
-                size: 24,
+              Image.asset(
+                "assets/images/bookmark.png",
+                width: 24,
+                height: 24,
               ),
             ],
           ),
         ),
-        const Divider(height: 1),
+
+        const Divider(height: 8, thickness: 0.5),
       ],
     );
   }

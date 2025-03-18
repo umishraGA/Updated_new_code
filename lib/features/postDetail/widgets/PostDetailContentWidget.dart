@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-class PostDetailContentWidget extends StatelessWidget {
+import 'FullScreenImageViewer.dart';
+import 'SimpleReadMoreWidget.dart';
+
+class PostDetailContentWidget extends StatefulWidget {
   final String postImage;
   final String profileImage;
   final String description;
@@ -20,35 +22,103 @@ class PostDetailContentWidget extends StatelessWidget {
   });
 
   @override
+  State<PostDetailContentWidget> createState() =>
+      _PostDetailContentWidgetState();
+}
+
+class _PostDetailContentWidgetState extends State<PostDetailContentWidget> {
+  void _openFullScreenImage(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (BuildContext context, _, __) {
+          return FullScreenImageViewer(
+            imagePath: widget.postImage,
+            onClose: () => Navigator.of(context).pop(),
+          );
+        },
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          const begin = Offset(0.0, 0.1);
+          const end = Offset.zero;
+          const curve = Curves.easeOutCubic;
+
+          var tween =
+              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          var offsetAnimation = animation.drive(tween);
+
+          return SlideTransition(
+            position: offsetAnimation,
+            child: FadeTransition(
+              opacity: animation,
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final textColor = useLightTheme ? Colors.black : Colors.white;
-    final backgroundColor = useLightTheme ? Colors.white : Colors.black;
+    final textColor = widget.useLightTheme ? Colors.black : Colors.white;
+    final backgroundColor = widget.useLightTheme ? Colors.white : Colors.black;
     final errorColor =
-        useLightTheme ? Colors.grey.shade200 : Colors.grey.shade800;
-    final subtitleColor =
-        useLightTheme ? Colors.grey.shade600 : Colors.white.withOpacity(0.7);
+        widget.useLightTheme ? Colors.grey.shade200 : Colors.grey.shade800;
+    final subtitleColor = widget.useLightTheme
+        ? Colors.grey.shade600
+        : Colors.white.withOpacity(0.7);
+    const accentColor = Color(0xFF426DB3);
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Post image
-          Image.asset(
-            postImage,
-            width: double.infinity,
-            height: 400,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return Container(
-                width: double.infinity,
-                height: 400,
-                color: errorColor,
-                child: const Center(
-                  child: Icon(Icons.image_not_supported,
-                      size: 50, color: Colors.grey),
+          // Post image with tap to zoom
+          GestureDetector(
+            onTap: () => _openFullScreenImage(context),
+            child: Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                Hero(
+                  tag: 'image-${widget.postImage}',
+                  child: Image.asset(
+                    widget.postImage,
+                    width: double.infinity,
+                    height: 400,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: double.infinity,
+                        height: 400,
+                        color: errorColor,
+                        child: const Center(
+                          child: Icon(Icons.image_not_supported,
+                              size: 50, color: Colors.grey),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              );
-            },
+
+                // Zoom indicator
+                Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Icon(
+                      Icons.zoom_out_map,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
 
           // Brand info
@@ -57,37 +127,13 @@ class PostDetailContentWidget extends StatelessWidget {
             child: Row(
               children: [
                 // Logo
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: useLightTheme
-                        ? Border.all(color: Colors.grey.shade300)
-                        : null,
-                  ),
-                  child: Center(
-                    child: profileImage.endsWith('.svg')
-                        ? SvgPicture.asset(
-                            profileImage,
-                            width: 32,
-                            height: 32,
-                            colorFilter: const ColorFilter.mode(
-                              Color(0xFFEF3340),
-                              BlendMode.srcIn,
-                            ),
-                          )
-                        : Image.asset(
-                            profileImage,
-                            width: 32,
-                            height: 32,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.store,
-                                  color: Color(0xFFEF3340));
-                            },
-                          ),
-                  ),
+                Image.asset(
+                  widget.profileImage,
+                  width: 40,
+                  height: 40,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(Icons.store, color: Color(0xFFEF3340));
+                  },
                 ),
                 const SizedBox(width: 16),
 
@@ -96,7 +142,7 @@ class PostDetailContentWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Brand Name',
+                      widget.username,
                       style: TextStyle(
                         color: textColor,
                         fontWeight: FontWeight.bold,
@@ -105,7 +151,7 @@ class PostDetailContentWidget extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      location,
+                      widget.location,
                       style: TextStyle(
                         color: subtitleColor,
                         fontSize: 14,
@@ -118,26 +164,20 @@ class PostDetailContentWidget extends StatelessWidget {
             ),
           ),
 
-          // Description
+          // Description with Read more/less button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              description,
+            child: SimpleReadMoreWidget(
+              text: widget.description,
+              trimLines: 3,
               style: TextStyle(
                 color: textColor,
                 fontSize: 16,
                 fontFamily: 'Poppins',
+                height: 1.4,
               ),
-            ),
-          ),
-
-          // "more" text
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              'more',
-              style: TextStyle(
-                color: Color(0xFFEF3340),
+              trimCollapsedButtonStyle: const TextStyle(
+                color: accentColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
                 fontFamily: 'Poppins',

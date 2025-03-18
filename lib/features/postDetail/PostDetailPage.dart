@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:myapp/features/comments/comments.dart';
 
-import 'widgets/PostDetailContentWidget.dart';
+import 'widgets/SimpleReadMoreWidget.dart';
 
-class PostDetailPage extends StatelessWidget {
+class PostDetailPage extends StatefulWidget {
   final String username;
   final String followers;
   final String postImage;
@@ -23,163 +25,671 @@ class PostDetailPage extends StatelessWidget {
   });
 
   @override
+  State<PostDetailPage> createState() => _PostDetailPageState();
+}
+
+class _PostDetailPageState extends State<PostDetailPage>
+    with SingleTickerProviderStateMixin {
+  final TextEditingController _commentController = TextEditingController();
+  final CommentsService _commentsService = CommentsService();
+  bool _isLiked = false;
+  int _likeCount = 23; // Default like count
+  int _commentCount = 0;
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  bool _showBigHeart = false;
+  bool _showDetails = true; // Whether to show post details overlay
+  bool _showInitialTooltip = true; // Show initial tooltip
+
+  // Image viewing controls
+  final TransformationController _transformationController =
+      TransformationController();
+  bool _isZooming = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCommentCount();
+
+    // Initialize animation controller for like heart animation
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    // Create scale animation
+    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+
+    // Add status listener to reset big heart animation
+    _animationController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            setState(() {
+              _showBigHeart = false;
+            });
+          }
+        });
+      }
+    });
+
+    // Listen for comment changes
+    _commentsService.addListener(_updateCommentCount);
+
+    // Set system UI overlay style for immersive experience with light theme
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ));
+
+    // Hide status bar for truly immersive experience
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
+    // Auto-hide initial tooltip after 3 seconds
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _showInitialTooltip = false;
+        });
+      }
+    });
+  }
+
+  void _loadCommentCount() {
+    final String postId = widget.postImage.hashCode.toString();
+    _commentCount = _commentsService.getCommentCount(postId);
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    _animationController.dispose();
+    _commentsService.removeListener(_updateCommentCount);
+    _transformationController.dispose();
+
+    // Restore system UI overlay style when leaving
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ));
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
+
+    super.dispose();
+  }
+
+  void _updateCommentCount() {
+    final String postId = widget.postImage.hashCode.toString();
+    final newCount = _commentsService.getCommentCount(postId);
+
+    if (newCount != _commentCount) {
+      setState(() {
+        _commentCount = newCount;
+      });
+    }
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _isLiked = !_isLiked;
+      if (_isLiked) {
+        _likeCount += 1;
+      } else {
+        _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+      }
+    });
+  }
+
+  void _handleSendComment(String comment) {
+    if (comment.trim().isEmpty) return;
+
+    // Generate a unique post ID based on the post image
+    final String postId = widget.postImage.hashCode.toString();
+
+    final newComment = CommentModel(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      username: 'You',
+      userImage: 'assets/images/username_comment.png',
+      text: comment.trim(),
+      timestamp: DateTime.now(),
+    );
+
+    _commentsService.addComment(postId, newComment);
+    _commentController.clear();
+  }
+
+  void _showComments(BuildContext context, String postId) {
+    CommentsBottomSheet.show(context, postId);
+  }
+
+  void _toggleDetails() {
+    setState(() {
+      _showDetails = !_showDetails;
+    });
+  }
+
+  // Handle image interaction
+  void _onInteractionStart(ScaleStartDetails details) {
+    // Detect two-finger gestures specifically
+    if (details.pointerCount >= 2) {
+      setState(() {
+        _isZooming = true;
+        _showDetails = false;
+      });
+    }
+  }
+
+  // Called when user ends interactiveViewer interaction
+  void _onInteractionEnd(ScaleEndDetails details) {
+    if (_transformationController.value.getMaxScaleOnAxis() <= 1.0) {
+      setState(() {
+        _isZooming = false;
+        _showDetails = true;
+      });
+      // Reset transformation
+      _transformationController.value = Matrix4.identity();
+    }
+  }
+
+  // Handle double tap to zoom in/out
+  void _handleDoubleTap(TapDownDetails details) {
+    if (_transformationController.value != Matrix4.identity()) {
+      // If already zoomed in, zoom out to original size
+      _transformationController.value = Matrix4.identity();
+      setState(() {
+        _isZooming = false;
+        _showDetails = true;
+      });
+    } else {
+      // If at original size, zoom in to where user tapped
+      // Calculate tap position relative to screen center
+      final screenSize = MediaQuery.of(context).size;
+      final tapPosition = details.localPosition;
+
+      // Create a matrix that zooms into the tapped point
+      final Matrix4 matrix = Matrix4.identity();
+
+      // Scale first around center point
+      matrix.scale(2.5);
+
+      // Then translate to focus on tap point
+      // We need to adjust for the scaling factor
+      const double inverseScale =
+          -1.0; // Negative to move in opposite direction
+      final double dx =
+          (tapPosition.dx - (screenSize.width / 2)) * inverseScale;
+      final double dy =
+          (tapPosition.dy - (screenSize.height / 2)) * inverseScale;
+
+      matrix.translate(dx, dy);
+
+      _transformationController.value = matrix;
+      setState(() {
+        _isZooming = true;
+        _showDetails = false;
+      });
+    }
+  }
+
+  void _doubleTapLike() {
+    // Only animate if not already liked
+    if (!_isLiked) {
+      setState(() {
+        _isLiked = true;
+        _likeCount += 1;
+        _showBigHeart = true;
+      });
+
+      // Play animation
+      _animationController.reset();
+      _animationController.forward();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Generate a unique post ID based on the post image
+    final String postId = widget.postImage.hashCode.toString();
+    final theme = Theme.of(context);
+    final statusBarHeight = MediaQuery.of(context).padding.top;
+    final screenSize = MediaQuery.of(context).size;
+    const Color primaryRed = Color(0xFFEF3340);
+
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Status bar
-            Container(
-              color: const Color(0xFFEF3340),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('9:41',
-                      style: TextStyle(
-                          color: Colors.white, fontFamily: 'Poppins')),
-                  Row(
-                    children: [
-                      Icon(Icons.signal_cellular_alt,
-                          color: Colors.white, size: 16),
-                      SizedBox(width: 8),
-                      Icon(Icons.wifi, color: Colors.white, size: 16),
-                      SizedBox(width: 8),
-                      Icon(Icons.battery_full, color: Colors.white, size: 16),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // Header with back button and username
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  // Back button
-                  GestureDetector(
-                    onTap: onBack,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey.shade300),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: Colors.black,
-                        size: 16,
+      body: Stack(
+        fit: StackFit.expand, // Make the stack fill all available space
+        children: [
+          // Full screen image with zoom capability
+          Positioned.fill(
+            // Ensure the image container fills the entire screen
+            child: GestureDetector(
+              onTap: _toggleDetails,
+              onDoubleTapDown:
+                  _handleDoubleTap, // Handle double tap for zooming
+              onDoubleTap: () {}, // Empty callback to prevent default behavior
+              onLongPress:
+                  _doubleTapLike, // Trigger like animation on long press
+              child: InteractiveViewer(
+                transformationController: _transformationController,
+                minScale: 0.8,
+                maxScale: 6.0, // Higher max scale for deeper zoom
+                onInteractionStart: _onInteractionStart,
+                onInteractionEnd: _onInteractionEnd,
+                panEnabled: true,
+                scaleEnabled: true,
+                constrained: true, // Ensure image fits screen initially
+                clipBehavior:
+                    Clip.none, // Allow content to extend beyond boundaries
+                child: Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  color: Colors.white,
+                  child: Hero(
+                    tag: 'image-${widget.postImage}',
+                    child: Center(
+                      child: Image.asset(
+                        widget.postImage,
+                        fit: BoxFit.contain, // Show full image without cropping
+                        alignment: Alignment.center,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: double.infinity,
+                            height: double.infinity,
+                            color: Colors.grey.shade200,
+                            child: const Center(
+                              child: Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                                size: 64,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                ),
+              ),
+            ),
+          ),
 
-                  // Username and followers
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          // Animated heart overlay on double tap
+          if (_showBigHeart)
+            Center(
+              child: AnimatedBuilder(
+                animation: _scaleAnimation,
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _scaleAnimation.value,
+                    child: Icon(
+                      Icons.favorite,
+                      color: Colors.red.withOpacity(0.8),
+                      size: 120,
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          if (_showDetails) ...[
+            // Top bar with back button and username
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.97),
+                      Colors.white.withOpacity(0.9),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                    stops: const [0.0, 0.6, 1.0],
+                  ),
+                ),
+                padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Back button
+                    GestureDetector(
+                      onTap: widget.onBack,
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade200,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.black,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    // Profile image
+                    CircleAvatar(
+                      radius: 25,
+                      backgroundColor: primaryRed,
+                      backgroundImage: AssetImage(widget.profileImage),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Username and followers
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.username,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                          Text(
+                            '${widget.followers} Followers',
+                            style: TextStyle(
+                              color: Colors.grey.shade700,
+                              fontSize: 14,
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Follow button
+                    Row(
                       children: [
-                        Text(
-                          username,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            fontFamily: 'Poppins',
+                        OutlinedButton(
+                          onPressed: () {},
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.black,
+                            side: const BorderSide(color: Colors.black),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 0),
+                            minimumSize: const Size(80, 30),
+                          ),
+                          child: const Text(
+                            'Follow',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
+
+                        const SizedBox(width: 8),
+
+                        // More options icon
+                        const Icon(
+                          Icons.more_vert,
+                          size: 24,
+                          color: Colors.black,
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom overlay with post details and actions
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.97),
+                      Colors.white.withOpacity(0.9),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                    stops: const [0.0, 0.4, 1.0],
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 80, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Description with Read more/less button
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      child: SimpleReadMoreWidget(
+                        text: widget.description,
+                        trimLines: 3,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontFamily: 'Poppins',
+                          height: 1.4,
+                        ),
+                        trimCollapsedButtonStyle: const TextStyle(
+                          color: primaryRed,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    ),
+
+                    // Location
+                    if (widget.location.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.location_on,
+                              color: Colors.grey.shade700,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              widget.location,
+                              style: TextStyle(
+                                color: Colors.grey.shade700,
+                                fontSize: 14,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // Action bar (like, comment, share)
+                    Row(
+                      children: [
+                        // Like button
+                        GestureDetector(
+                          onTap: _toggleLike,
+                          child: Row(
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.elasticOut,
+                                child: Icon(
+                                  _isLiked
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  color: _isLiked ? Colors.red : Colors.black,
+                                  size: 32,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _likeCount.toString(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontFamily: 'Poppins',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+
+                        // Comment button
+                        GestureDetector(
+                          onTap: () => _showComments(context, postId),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                'assets/images/comment.png',
+                                width: 24,
+                                height: 24,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _commentCount.toString(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontFamily: 'Poppins',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+
+                        // Share button
+                        Image.asset(
+                          "assets/images/share.png",
+                          width: 24,
+                          height: 24,
+                        ),
+
+                        const Spacer(),
+
+                        // Bookmark button
+                        Image.asset(
+                          "assets/images/bookmark.png",
+                          width: 24,
+                          height: 24,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+
+          // Two-finger zoom indicator - only shown when zooming
+          if (_isZooming)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0,
+                      vertical: 8.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          spreadRadius: 1,
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.zoom_out_map,
+                          size: 18,
+                          color: Colors.black87,
+                        ),
+                        SizedBox(width: 8),
                         Text(
-                          '$followers Followers',
+                          'Pinch to zoom • Tap to show details',
                           style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 14,
+                            color: Colors.black87,
                             fontFamily: 'Poppins',
+                            fontSize: 14,
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                  // More options
-                  IconButton(
-                    icon: const Icon(Icons.more_vert, color: Colors.black),
-                    onPressed: () {},
-                  ),
-                ],
+                ),
               ),
             ),
 
-            // Post content
-            Expanded(
-              child: Stack(
-                children: [
-                  PostDetailContentWidget(
-                    postImage: postImage,
-                    profileImage: profileImage,
-                    description: description,
-                    location: location,
-                    username: username,
-                    useLightTheme: true,
+          // Initial tooltip to inform about double-tap zoom
+          if (_showInitialTooltip && !_isZooming)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.center,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                    vertical: 12.0,
                   ),
-
-                  // Floating action buttons
-                  // Positioned(
-                  //   bottom: 16,
-                  //   right: 16,
-                  //   child: Container(
-                  //     padding: const EdgeInsets.symmetric(
-                  //         horizontal: 16, vertical: 8),
-                  //     decoration: BoxDecoration(
-                  //       color: Colors.white,
-                  //       borderRadius: BorderRadius.circular(24),
-                  //       boxShadow: [
-                  //         BoxShadow(
-                  //           color: Colors.black.withOpacity(0.1),
-                  //           blurRadius: 8,
-                  //           offset: const Offset(0, 2),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //     child: const Row(
-                  //       children: [
-                  //         // Like button
-                  //         Row(
-                  //           children: [
-                  //             Icon(
-                  //               Icons.favorite_border,
-                  //               size: 20,
-                  //               color: Colors.black,
-                  //             ),
-                  //             SizedBox(width: 4),
-                  //             Text(
-                  //               '128',
-                  //               style: TextStyle(
-                  //                 color: Colors.black,
-                  //                 fontSize: 14,
-                  //               ),
-                  //             ),
-                  //           ],
-                  //         ),
-                  //         SizedBox(width: 16),
-
-                  //         // Share button
-                  //         Icon(
-                  //           Icons.share,
-                  //           size: 20,
-                  //           color: Colors.black,
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  // ),
-                ],
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.touch_app,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Double-tap to zoom in/out\nLong press to like',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'Poppins',
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

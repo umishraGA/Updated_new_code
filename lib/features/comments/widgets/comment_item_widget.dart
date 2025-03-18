@@ -18,14 +18,10 @@ class CommentItemWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // User profile image
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: Colors.grey.shade200,
-            child: const Icon(
-              Icons.person,
-              size: 24,
-              color: Color(0xFFEF3340),
-            ),
+          Image.asset(
+            'assets/images/username_comment.png',
+            width: 45,
+            height: 45,
           ),
           const SizedBox(width: 12),
 
@@ -34,14 +30,14 @@ class CommentItemWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  comment.username,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    fontFamily: 'Poppins',
-                  ),
-                ),
+                // Text(
+                //   comment.username,
+                //   style: const TextStyle(
+                //     fontWeight: FontWeight.bold,
+                //     fontSize: 16,
+                //     fontFamily: 'Poppins',
+                //   ),
+                // ),
                 const SizedBox(height: 4),
                 Text(
                   comment.text,

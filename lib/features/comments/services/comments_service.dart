@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/comment_model.dart';
 
-class CommentsService {
+class CommentsService extends ChangeNotifier {
   // Singleton pattern
   static final CommentsService _instance = CommentsService._internal();
   factory CommentsService() => _instance;
@@ -18,7 +20,7 @@ class CommentsService {
         CommentModel.dummy(),
       ];
     }
-    return _commentsMap[postId]!;
+    return List.unmodifiable(_commentsMap[postId]!);
   }
 
   // Add a comment to a post
@@ -27,6 +29,7 @@ class CommentsService {
       _commentsMap[postId] = [];
     }
     _commentsMap[postId]!.add(comment);
+    notifyListeners();
   }
 
   // Get comment count for a post
@@ -35,5 +38,10 @@ class CommentsService {
       return 0;
     }
     return _commentsMap[postId]!.length;
+  }
+
+  // Check if a post has new comments since last viewed
+  bool hasNewComments(String postId) {
+    return _commentsMap.containsKey(postId) && _commentsMap[postId]!.isNotEmpty;
   }
 }

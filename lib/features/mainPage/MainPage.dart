@@ -81,29 +81,6 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
             )
           : Column(
               children: [
-                // Custom status bar that will stay fixed
-                Container(
-                  color: const Color(0xFFEF3340),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('9:41', style: TextStyle(color: Colors.white)),
-                      Row(
-                        children: [
-                          Icon(Icons.signal_cellular_alt,
-                              color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Icon(Icons.wifi, color: Colors.white, size: 16),
-                          SizedBox(width: 8),
-                          Icon(Icons.battery_full,
-                              color: Colors.white, size: 16),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
                 // Scrollable content
                 Expanded(
                   child: SocialFeedWidget(scrollController: _scrollController),
@@ -135,12 +112,13 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               child: _buildBottomNavBar(theme),
             ),
       extendBody: true,
+      resizeToAvoidBottomInset: true,
     );
   }
 
   Widget _buildBottomNavBar(ThemeData theme) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: const Color(0xFFEF3340),
         borderRadius: BorderRadius.circular(40),
@@ -154,37 +132,38 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       ),
       child: SafeArea(
         top: false,
+        bottom: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(
-                icon: Icons.storefront_outlined,
+                icon: 'assets/images/happening.png',
                 label: 'Happening',
                 isSelected: _selectedIndex == 0,
                 onTap: () => _onItemTapped(0),
               ),
               _buildNavItem(
-                icon: Icons.auto_awesome,
+                icon: 'assets/images/spirtual.png',
                 label: 'Spiritual',
                 isSelected: _selectedIndex == 1,
                 onTap: () => _onItemTapped(1),
               ),
               _buildNavItem(
-                icon: Icons.home_work_outlined,
+                icon: 'assets/images/listings.png',
                 label: 'Listings',
                 isSelected: _selectedIndex == 2,
                 onTap: () => _onItemTapped(2),
               ),
               _buildNavItem(
-                icon: Icons.percent,
+                icon: 'assets/images/utsav.png',
                 label: 'Utsav',
                 isSelected: _selectedIndex == 3,
                 onTap: () => _onItemTapped(3),
               ),
               _buildNavItem(
-                icon: Icons.event,
+                icon: 'assets/images/events.png',
                 label: 'Events',
                 isSelected: _selectedIndex == 4,
                 onTap: () => _onItemTapped(4),
@@ -197,7 +176,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   }
 
   Widget _buildNavItem({
-    required IconData icon,
+    required String icon,
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
@@ -210,10 +189,10 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            Image.asset(
               icon,
-              color: Colors.white,
-              size: 20,
+              width: 24,
+              height: 24,
             ),
             const SizedBox(height: 4),
             Text(

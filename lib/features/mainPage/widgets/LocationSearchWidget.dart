@@ -28,8 +28,8 @@ class LocationSearchWidget extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFBB9F9F)),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.arrow_back_ios_new,
@@ -39,23 +39,24 @@ class LocationSearchWidget extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               // Location text
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Sector 38',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
                         fontSize: 18,
-                        color: theme.colorScheme.onSurface,
+                        color: Colors.black,
                       ),
                     ),
                     Text(
                       'Noida',
                       style: TextStyle(
-                        color: Colors.grey.shade600,
+                        color: Color(0xFF909090),
                         fontSize: 14,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],
@@ -71,27 +72,29 @@ class LocationSearchWidget extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey.shade300),
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: const Color(0xFF909090)),
             ),
-            child: Row(
+            child: const Row(
               children: [
                 Icon(
                   Icons.location_on,
-                  color: Colors.grey.shade600,
+                  color: Color(0xFF909090),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Start typing you location',
                       hintStyle: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 16,
-                      ),
+                          color: Color(0xFF909090),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          backgroundColor: Colors.transparent),
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                      contentPadding: EdgeInsets.symmetric(vertical: 16),
+                      fillColor: Colors.transparent,
                     ),
                   ),
                 ),
@@ -106,30 +109,23 @@ class LocationSearchWidget extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.blue.shade50,
-              borderRadius: BorderRadius.circular(12),
+              color: const Color(0xFFEAEBFF),
+              borderRadius: BorderRadius.circular(6),
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Auto-detect current location',
                   style: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade100,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.my_location,
-                    color: theme.colorScheme.primary,
-                    size: 20,
-                  ),
+                Icon(
+                  Icons.my_location,
+                  color: Color(0xFF426DB3),
+                  size: 20,
                 ),
               ],
             ),
@@ -145,9 +141,9 @@ class LocationSearchWidget extends StatelessWidget {
               const Text(
                 'SAVED ADDRESS',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF909090),
                 ),
               ),
               const SizedBox(height: 12),
@@ -172,16 +168,16 @@ class LocationSearchWidget extends StatelessWidget {
                   const Text(
                     'RECENT SEARCHES',
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF909090),
                     ),
                   ),
                   Text(
                     'Clear',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w400,
                       color: theme.colorScheme.primary,
                     ),
                   ),
@@ -210,9 +206,9 @@ class LocationSearchWidget extends StatelessWidget {
               const Text(
                 'POPULAR LOCALITIES',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF909090),
                 ),
               ),
               const SizedBox(height: 12),
@@ -257,14 +253,15 @@ class LocationSearchWidget extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w400,
                   fontSize: 16,
+                  color: Colors.black,
                 ),
               ),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
+                style: const TextStyle(
+                  color: Color(0xFF909090),
                   fontSize: 14,
                 ),
                 overflow: TextOverflow.ellipsis,
