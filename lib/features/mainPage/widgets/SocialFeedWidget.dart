@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
-import 'package:myapp/features/postDetail/PostDetailPage.dart';
-import 'package:myapp/features/postDetail/TestDescriptionPage.dart';
-import 'package:myapp/features/story/StoryModel.dart';
+import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
+import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
+import 'package:myapp/features/story/services/StoryService.dart';
 
-import 'PostCardWidget.dart';
 import 'StoryCardWidget.dart';
 import 'TabBarWidget.dart';
 
-class SocialFeedWidget extends StatelessWidget {
+class SocialFeedWidget extends StatefulWidget {
   final ScrollController scrollController;
 
   const SocialFeedWidget({
@@ -17,11 +16,29 @@ class SocialFeedWidget extends StatelessWidget {
   });
 
   @override
+  State<SocialFeedWidget> createState() => _SocialFeedWidgetState();
+}
+
+class _SocialFeedWidgetState extends State<SocialFeedWidget> {
+  // Map to track follow state for each user
+  final Map<String, bool> _followStates = {};
+
+  void _handleFollowChanged(String username, bool isFollowing) {
+    setState(() {
+      _followStates[username] = isFollowing;
+    });
+  }
+
+  bool _isFollowing(String username) {
+    return _followStates[username] ?? false;
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Sample posts data with explicit typing
     final List<Map<String, Object>> posts = [
       {
-        'profileImage': 'assets/images/shopping.svg',
+        'profileImage': 'assets/images/story_logo1.png',
         'username': 'Happening Bazar',
         'date': '25 Jan 2025 9:48 am',
         'description':
@@ -36,31 +53,66 @@ class SocialFeedWidget extends StatelessWidget {
         'date': '24 Jan 2025 8:30 am',
         'description':
             'Just unboxed the latest tech gadget everyone\'s been talking about! After months of anticipation, I finally got my hands on this amazing device. The design is sleek, the performance is lightning-fast, and the camera quality exceeds all expectations. Setting it up was incredibly intuitive, and I\'m already discovering features that weren\'t mentioned in any of the reviews. If you\'re on the fence about getting one, I highly recommend taking the plunge. This will definitely change how you work and play. #NewTech #ProductReview #TechEnthusiast',
-        'postImage': 'assets/images/story_image1.png',
+        'postImage': 'assets/images/post_image.png',
         'likes': 157,
         'comments': 42,
       },
+      // Video post
       {
         'profileImage': 'assets/images/story_logo2.png',
-        'username': 'User Two',
-        'date': '23 Jan 2025 7:15 pm',
+        'username': 'Video Creator',
+        'date': '23 Jan 2025 2:30 pm',
         'description':
-            'Had an amazing day exploring the city. The views were breathtaking!',
-        'postImage': 'assets/images/story_image2.png',
-        'likes': 88,
-        'comments': 15,
+            'Check out this amazing video I created! Perfect for social media sharing. #VideoContent #CreatorLife',
+        'postImage': 'assets/images/post_image.png',
+        'videoPath':
+            'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+        'mediaType': PostMediaType.video,
+        'likes': 452,
+        'comments': 87,
+      },
+      // Another test video post with a different video file
+      {
+        'profileImage': 'assets/images/story_logo3.png',
+        'username': 'Video Tester',
+        'date': '23 Jan 2025 1:15 pm',
+        'description':
+            'Testing video playback in our app. Let me know if you can see this properly! #Testing #VideoTest',
+        'postImage': 'assets/images/post_image.png',
+        'videoPath':
+            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        'mediaType': PostMediaType.video,
+        'likes': 35,
+        'comments': 11,
       },
       {
         'profileImage': 'assets/images/story_logo3.png',
         'username': 'User Three',
         'date': '22 Jan 2025 2:20 pm',
         'description': 'New project coming soon! Stay tuned for updates...',
-        'postImage': 'assets/images/story_image3.png',
+        'postImage': 'assets/images/post_image.png',
         'likes': 203,
         'comments': 54,
       },
+      // Multi-image post
       {
-        'profileImage': 'assets/images/shopping.svg',
+        'profileImage': 'assets/images/story_logo1.png',
+        'username': 'Photo Gallery',
+        'date': '21 Jan 2025 11:30 am',
+        'description':
+            'Swipe through to see all the amazing photos from our latest adventure! Each image tells a different part of the story. #PhotoGallery #Adventure #Memories',
+        'postImage': 'assets/images/post_image.png',
+        'mediaType': PostMediaType.multiImage,
+        'additionalImages': [
+          'assets/images/post_image.png',
+          'assets/images/post_image.png',
+          'assets/images/post_image.png',
+        ],
+        'likes': 521,
+        'comments': 104,
+      },
+      {
+        'profileImage': 'assets/images/story_logo1.png',
         'username': 'Happening Bazar',
         'date': '21 Jan 2025 11:30 am',
         'description':
@@ -72,7 +124,7 @@ class SocialFeedWidget extends StatelessWidget {
     ];
 
     return ListView(
-      controller: scrollController,
+      controller: widget.scrollController,
       padding: const EdgeInsets.only(
           bottom: 120), // Increase bottom padding for the floating nav bar
       children: [
@@ -86,45 +138,82 @@ class SocialFeedWidget extends StatelessWidget {
         const TabBarWidget(),
 
         // Multiple posts
-        ...posts.map((post) => PostCardWidget(
-              profileImage: post['profileImage'] as String,
-              username: post['username'] as String,
-              date: post['date'] as String,
-              description: post['description'] as String,
-              postImage: post['postImage'] as String,
-              likes: post['likes'] as int,
-              comments: post['comments'] as int,
-              onTap: () => _navigateToPostDetail(context, post),
-            )),
+        ...posts.map((post) {
+          final String username = post['username'] as String;
+
+          return PostCardWidget(
+            profileImage: post['profileImage'] as String,
+            username: username,
+            date: post['date'] as String,
+            description: post['description'] as String,
+            postImage: post['postImage'] as String,
+            likes: post['likes'] as int,
+            comments: post['comments'] as int,
+            mediaType: post.containsKey('mediaType')
+                ? post['mediaType'] as PostMediaType
+                : PostMediaType.image,
+            videoPath: post.containsKey('videoPath')
+                ? post['videoPath'] as String
+                : null,
+            additionalImages: post.containsKey('additionalImages')
+                ? (post['additionalImages'] as List<String>)
+                : null,
+            isFollowing: _isFollowing(username),
+            onFollowChanged: (isFollowing) =>
+                _handleFollowChanged(username, isFollowing),
+            onTap: () => _navigateToPostDetail(context, post),
+          );
+        }),
       ],
     );
   }
 
   void _navigateToPostDetail(BuildContext context, Map<String, Object> post) {
     // Save current scroll position before navigating
-    final currentScrollPosition = scrollController.position.pixels;
+    final currentScrollPosition = widget.scrollController.position.pixels;
+    final String username = post['username'] as String;
 
     // Create a callback function to restore scroll position
     void onBack() {
       Navigator.of(context).pop();
       // Restore scroll position after returning
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (scrollController.hasClients) {
-          scrollController.jumpTo(currentScrollPosition);
+        if (widget.scrollController.hasClients) {
+          widget.scrollController.jumpTo(currentScrollPosition);
         }
       });
     }
 
+    // Determine media type
+    final PostMediaType mediaType = post.containsKey('mediaType')
+        ? post['mediaType'] as PostMediaType
+        : PostMediaType.image;
+
+    // Get video path if applicable
+    final String? videoPath =
+        post.containsKey('videoPath') ? post['videoPath'] as String : null;
+
+    // Get additional images if applicable
+    final List<String>? additionalImages = post.containsKey('additionalImages')
+        ? post['additionalImages'] as List<String>
+        : null;
+
     // Navigate using direct route for better control over the back navigation
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => PostDetailPage(
-          username: post['username'] as String,
+        builder: (context) => PostDetailPageWithZoom(
+          username: username,
           followers: '15k',
           postImage: post['postImage'] as String,
           profileImage: post['profileImage'] as String,
           description: post['description'] as String,
           location: 'Location',
+          mediaType: mediaType,
+          videoPath: videoPath,
+          additionalImages: additionalImages,
+          isFollowing: _isFollowing(username),
+          onFollowChanged: (isFollowing) =>
+              _handleFollowChanged(username, isFollowing),
           onBack: onBack,
         ),
       ),
@@ -199,21 +288,21 @@ class SocialFeedWidget extends StatelessWidget {
             ),
           ),
           // Test Description Button
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const TestDescriptionPage(),
-                ),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.amber,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              minimumSize: const Size(30, 30),
-            ),
-            child: const Text('Test', style: TextStyle(fontSize: 12)),
-          ),
+          // ElevatedButton(
+          //   onPressed: () {
+          //     Navigator.of(context).push(
+          //       MaterialPageRoute(
+          //         builder: (context) => const TestDescriptionPage(),
+          //       ),
+          //     );
+          //   },
+          //   style: ElevatedButton.styleFrom(
+          //     backgroundColor: Colors.amber,
+          //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          //     minimumSize: const Size(30, 30),
+          //   ),
+          //   child: const Text('Test', style: TextStyle(fontSize: 12)),
+          // ),
           const SizedBox(width: 5),
           // Notification bell
           const Icon(
@@ -233,7 +322,7 @@ class SocialFeedWidget extends StatelessWidget {
   }
 
   Widget _buildStoriesRow(BuildContext context) {
-    final storyGroups = StoryGroup.getDemoStoryGroups();
+    final stories = StoryService.getStories();
 
     return Container(
       height: 218,
@@ -243,11 +332,12 @@ class SocialFeedWidget extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         physics:
             const ClampingScrollPhysics(), // Prevent parent scroll interference
-        itemCount: storyGroups.length,
+        itemCount: stories.length,
         itemBuilder: (context, index) {
+          final story = stories[index];
           return StoryCardWidget(
-            storyGroup: storyGroups[index],
-            groupIndex: index,
+            story: story,
+            storyIndex: index,
           );
         },
       ),

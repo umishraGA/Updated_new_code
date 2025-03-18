@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:myapp/features/comments/comments.dart';
+import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
+import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
+import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
 
 import 'widgets/SimpleReadMoreWidget.dart';
 
@@ -12,6 +15,11 @@ class PostDetailPage extends StatefulWidget {
   final String description;
   final String location;
   final VoidCallback onBack;
+  final PostMediaType mediaType;
+  final List<String>? additionalImages;
+  final String? videoPath;
+  final bool isFollowing;
+  final Function(bool)? onFollowChanged;
 
   const PostDetailPage({
     super.key,
@@ -22,6 +30,11 @@ class PostDetailPage extends StatefulWidget {
     required this.description,
     required this.location,
     required this.onBack,
+    this.mediaType = PostMediaType.image,
+    this.additionalImages,
+    this.videoPath,
+    this.isFollowing = false,
+    this.onFollowChanged,
   });
 
   @override
@@ -40,6 +53,7 @@ class _PostDetailPageState extends State<PostDetailPage>
   bool _showBigHeart = false;
   bool _showDetails = true; // Whether to show post details overlay
   bool _showInitialTooltip = true; // Show initial tooltip
+  bool _isFollowing = false;
 
   // Image viewing controls
   final TransformationController _transformationController =
@@ -50,6 +64,7 @@ class _PostDetailPageState extends State<PostDetailPage>
   void initState() {
     super.initState();
     _loadCommentCount();
+    _isFollowing = widget.isFollowing;
 
     // Initialize animation controller for like heart animation
     _animationController = AnimationController(
@@ -255,6 +270,91 @@ class _PostDetailPageState extends State<PostDetailPage>
     }
   }
 
+  void _toggleFollow() {
+    final newFollowState = !_isFollowing;
+    setState(() {
+      _isFollowing = newFollowState;
+    });
+
+    // Notify parent widget about follow state change
+    if (widget.onFollowChanged != null) {
+      widget.onFollowChanged!(newFollowState);
+    }
+  }
+
+  Widget _buildMediaContent() {
+    switch (widget.mediaType) {
+      case PostMediaType.image:
+        return GestureDetector(
+          onTap: _toggleDetails,
+          onDoubleTapDown: _handleDoubleTap,
+          onDoubleTap: () {}, // Empty callback to prevent default behavior
+          onLongPress: _doubleTapLike,
+          child: InteractiveViewer(
+            transformationController: _transformationController,
+            minScale: 0.8,
+            maxScale: 6.0,
+            onInteractionStart: _onInteractionStart,
+            onInteractionEnd: _onInteractionEnd,
+            panEnabled: true,
+            scaleEnabled: true,
+            constrained: true,
+            clipBehavior: Clip.none,
+            child: Container(
+              width: double.infinity,
+              height: double.infinity,
+              color: Colors.white,
+              child: Hero(
+                tag: 'image-${widget.postImage}',
+                child: Center(
+                  child: Image.asset(
+                    widget.postImage,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.center,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: double.infinity,
+                        height: double.infinity,
+                        color: Colors.grey.shade200,
+                        child: const Center(
+                          child: Icon(
+                            Icons.image_not_supported,
+                            color: Colors.grey,
+                            size: 64,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+      case PostMediaType.video:
+        return VideoPostWidget(
+          videoPath: widget.videoPath ??
+              'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+          autoPlay: true,
+          showControls: true,
+          thumbnailImage: widget.postImage,
+          onTap: _toggleDetails,
+        );
+
+      case PostMediaType.multiImage:
+        final allImages = [widget.postImage, ...?widget.additionalImages];
+        return GestureDetector(
+          onTap: _toggleDetails,
+          child: MultiImagePostWidget(
+            imagePaths: allImages,
+            height: double.infinity,
+            onTap: (_) => _toggleDetails(),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Generate a unique post ID based on the post image
@@ -272,55 +372,7 @@ class _PostDetailPageState extends State<PostDetailPage>
           // Full screen image with zoom capability
           Positioned.fill(
             // Ensure the image container fills the entire screen
-            child: GestureDetector(
-              onTap: _toggleDetails,
-              onDoubleTapDown:
-                  _handleDoubleTap, // Handle double tap for zooming
-              onDoubleTap: () {}, // Empty callback to prevent default behavior
-              onLongPress:
-                  _doubleTapLike, // Trigger like animation on long press
-              child: InteractiveViewer(
-                transformationController: _transformationController,
-                minScale: 0.8,
-                maxScale: 6.0, // Higher max scale for deeper zoom
-                onInteractionStart: _onInteractionStart,
-                onInteractionEnd: _onInteractionEnd,
-                panEnabled: true,
-                scaleEnabled: true,
-                constrained: true, // Ensure image fits screen initially
-                clipBehavior:
-                    Clip.none, // Allow content to extend beyond boundaries
-                child: Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  color: Colors.white,
-                  child: Hero(
-                    tag: 'image-${widget.postImage}',
-                    child: Center(
-                      child: Image.asset(
-                        widget.postImage,
-                        fit: BoxFit.contain, // Show full image without cropping
-                        alignment: Alignment.center,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: double.infinity,
-                            height: double.infinity,
-                            color: Colors.grey.shade200,
-                            child: const Center(
-                              child: Icon(
-                                Icons.image_not_supported,
-                                color: Colors.grey,
-                                size: 64,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: _buildMediaContent(),
           ),
 
           // Animated heart overlay on double tap
@@ -421,9 +473,13 @@ class _PostDetailPageState extends State<PostDetailPage>
                     Row(
                       children: [
                         OutlinedButton(
-                          onPressed: () {},
+                          onPressed: _toggleFollow,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.black,
+                            foregroundColor:
+                                _isFollowing ? Colors.white : Colors.black,
+                            backgroundColor: _isFollowing
+                                ? Colors.black
+                                : Colors.transparent,
                             side: const BorderSide(color: Colors.black),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(7),
@@ -432,12 +488,13 @@ class _PostDetailPageState extends State<PostDetailPage>
                                 horizontal: 16, vertical: 0),
                             minimumSize: const Size(80, 30),
                           ),
-                          child: const Text(
-                            'Follow',
+                          child: Text(
+                            _isFollowing ? 'Following' : 'Follow',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
+                              color: _isFollowing ? Colors.white : Colors.black,
                             ),
                           ),
                         ),

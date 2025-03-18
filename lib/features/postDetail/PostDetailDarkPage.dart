@@ -1,0 +1,445 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:myapp/features/comments/comments.dart';
+import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
+import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
+import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
+
+import 'widgets/SimpleReadMoreWidget.dart';
+
+class PostDetailDarkPage extends StatefulWidget {
+  final String username;
+  final String followers;
+  final String postImage;
+  final String profileImage;
+  final String description;
+  final String location;
+  final VoidCallback onBack;
+  final PostMediaType mediaType;
+  final List<String>? additionalImages;
+  final String? videoPath;
+  final bool isFollowing;
+  final Function(bool)? onFollowChanged;
+
+  const PostDetailDarkPage({
+    super.key,
+    required this.username,
+    required this.followers,
+    required this.postImage,
+    required this.profileImage,
+    required this.description,
+    required this.location,
+    required this.onBack,
+    this.mediaType = PostMediaType.image,
+    this.additionalImages,
+    this.videoPath,
+    this.isFollowing = false,
+    this.onFollowChanged,
+  });
+
+  @override
+  State<PostDetailDarkPage> createState() => _PostDetailDarkPageState();
+}
+
+class _PostDetailDarkPageState extends State<PostDetailDarkPage>
+    with SingleTickerProviderStateMixin {
+  final TextEditingController _commentController = TextEditingController();
+  final CommentsService _commentsService = CommentsService();
+  bool _isLiked = false;
+  int _likeCount = 23; // Default like count
+  int _commentCount = 0;
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  bool _showBigHeart = false;
+  bool _isFollowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCommentCount();
+    _isFollowing = widget.isFollowing;
+
+    // Initialize animation controller for like heart animation
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    // Create scale animation
+    _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+
+    // Add status listener to reset big heart animation
+    _animationController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) {
+            setState(() {
+              _showBigHeart = false;
+            });
+          }
+        });
+      }
+    });
+
+    // Listen for comment changes
+    _commentsService.addListener(_updateCommentCount);
+
+    // Set system UI overlay style for light theme
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+    ));
+  }
+
+  void _loadCommentCount() {
+    final String postId = widget.postImage.hashCode.toString();
+    _commentCount = _commentsService.getCommentCount(postId);
+  }
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    _animationController.dispose();
+    _commentsService.removeListener(_updateCommentCount);
+
+    // Restore system UI overlay style when leaving
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+    ));
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
+
+    super.dispose();
+  }
+
+  void _updateCommentCount() {
+    final String postId = widget.postImage.hashCode.toString();
+    final newCount = _commentsService.getCommentCount(postId);
+
+    if (newCount != _commentCount) {
+      setState(() {
+        _commentCount = newCount;
+      });
+    }
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _isLiked = !_isLiked;
+      if (_isLiked) {
+        _likeCount += 1;
+      } else {
+        _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+      }
+    });
+  }
+
+  void _toggleFollow() {
+    final newFollowState = !_isFollowing;
+    setState(() {
+      _isFollowing = newFollowState;
+    });
+
+    // Notify parent widget about follow state change
+    if (widget.onFollowChanged != null) {
+      widget.onFollowChanged!(newFollowState);
+    }
+  }
+
+  void _showComments(BuildContext context, String postId) {
+    CommentsBottomSheet.show(context, postId);
+  }
+
+  Widget _buildMediaContent() {
+    switch (widget.mediaType) {
+      case PostMediaType.image:
+        return GestureDetector(
+          child: Container(
+            width: double.infinity,
+            height: MediaQuery.of(context)
+                .size
+                .width, // Use screen width for a square aspect ratio
+            color: Colors.white,
+            child: Hero(
+              tag: 'image-${widget.postImage}',
+              child: Center(
+                child: Image.asset(
+                  widget.postImage,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: 300, // Fixed height to match PostCardWidget
+                  alignment: Alignment.center,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: double.infinity,
+                      height: 300, // Fixed height to match PostCardWidget
+                      color: Colors.grey.shade200,
+                      child: const Center(
+                        child: Icon(
+                          Icons.image_not_supported,
+                          color: Colors.grey,
+                          size: 64,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+      case PostMediaType.video:
+        return VideoPostWidget(
+          videoPath: widget.videoPath ??
+              'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+          autoPlay: true,
+          showControls: true,
+          thumbnailImage: widget.postImage,
+          onTap: () {},
+        );
+
+      case PostMediaType.multiImage:
+        final allImages = [widget.postImage, ...?widget.additionalImages];
+        return MultiImagePostWidget(
+          imagePaths: allImages,
+          height: 300, // Fixed height to match PostCardWidget
+          onTap: (_) {},
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Generate a unique post ID based on the post image
+    final String postId = widget.postImage.hashCode.toString();
+    final double statusBarHeight = MediaQuery.of(context).padding.top;
+    final screenSize = MediaQuery.of(context).size;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Top bar with back button and username (Red header)
+          Container(
+            color: const Color(0xFFEE3342), // Red background
+            padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Back button
+                GestureDetector(
+                  onTap: widget.onBack,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: Colors.black12,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.keyboard_arrow_left,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+
+                // Username and followers
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.username,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                      Text(
+                        '${widget.followers} Followers',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // More options - 3 dots vertically aligned
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 4,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 4,
+                      height: 4,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      width: 4,
+                      height: 4,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 30),
+
+          // Media content - Not expanded, just fixed height
+          SizedBox(
+            width: double.infinity,
+            height: 300, // Fixed height to match PostCardWidget
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Main image content
+                _buildMediaContent(),
+
+                // Animated heart overlay on double tap
+                if (_showBigHeart)
+                  AnimatedBuilder(
+                    animation: _scaleAnimation,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _scaleAnimation.value,
+                        child: Icon(
+                          Icons.favorite,
+                          color: Colors.red.withOpacity(0.8),
+                          size: 120,
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+
+          // Details directly below the post (Light theme)
+          Container(
+            width: double.infinity,
+            color: Colors.white,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Brand section
+                Row(
+                  children: [
+                    // Brand logo
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: Image.asset(
+                          widget.profileImage,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+
+                    // Brand name and location
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Brand Name",
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                        Text(
+                          "Location",
+                          style: TextStyle(
+                            color: Colors.black.withOpacity(0.7),
+                            fontSize: 14,
+                            fontFamily: 'Poppins',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 16),
+
+                // Description with Read more button
+                SimpleReadMoreWidget(
+                  text: widget.description,
+                  trimLines: 2,
+                  style: TextStyle(
+                    color: Colors.black.withOpacity(0.9),
+                    fontSize: 16,
+                    fontFamily: 'Poppins',
+                    height: 1.4,
+                  ),
+                  trimCollapsedButtonStyle: const TextStyle(
+                    color: Color(0xFFEE3342), // Red "more" text to match header
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    fontFamily: 'Poppins',
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Remaining space to push everything up
+          Expanded(child: Container()),
+        ],
+      ),
+    );
+  }
+}

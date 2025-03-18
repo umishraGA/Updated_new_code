@@ -1,35 +1,52 @@
 import 'package:flutter/material.dart';
-import 'package:myapp/features/story/StoryModel.dart';
-import 'package:myapp/features/story/StoryViewerPage.dart';
+
+import '../../../features/story/models/StoryModel.dart';
+import '../../../features/story/services/StoryService.dart';
+import '../../../features/story/views/StoryViewSequential.dart';
 
 class StoryCardWidget extends StatelessWidget {
-  final StoryGroup storyGroup;
-  final int groupIndex;
+  final StoryModel story;
+  final int storyIndex;
 
   const StoryCardWidget({
     super.key,
-    required this.storyGroup,
-    required this.groupIndex,
+    required this.story,
+    required this.storyIndex,
   });
 
   @override
   Widget build(BuildContext context) {
-    final Story firstStory = storyGroup.stories.first;
-    final bool hasMultipleStories = storyGroup.stories.length > 1;
-
     return Hero(
-      tag: 'story_${storyGroup.userProfileImage}_$groupIndex',
+      tag: 'story_${story.username}_$storyIndex',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
+            // Get all stories
+            final allStories = StoryService.getStories();
+
+            // Group stories by username
+            final Map<String, List<StoryModel>> storiesByUser = {};
+            final List<String> usernames = [];
+
+            for (var s in allStories) {
+              if (!storiesByUser.containsKey(s.username)) {
+                storiesByUser[s.username] = [];
+                usernames.add(s.username);
+              }
+              storiesByUser[s.username]!.add(s);
+            }
+
+            // Find the index of the current user
+            final userIndex = usernames.indexOf(story.username);
+
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => StoryViewerPage(
-                  initialStoryImage: firstStory.imageUrl,
-                  logoImage: storyGroup.userProfileImage,
-                  initialGroupIndex: groupIndex,
+                builder: (context) => StoryViewSequential(
+                  allStoriesByUser: storiesByUser,
+                  usernames: usernames,
+                  initialUserIndex: userIndex,
                 ),
               ),
             );
@@ -57,7 +74,7 @@ class StoryCardWidget extends StatelessWidget {
                 children: [
                   // Story background image
                   Image.asset(
-                    firstStory.imageUrl,
+                    story.mediaUrl,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -106,9 +123,8 @@ class StoryCardWidget extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 24,
                         backgroundColor: Colors.white,
-                        backgroundImage:
-                            AssetImage(storyGroup.userProfileImage),
-                        onBackgroundImageError: (exception, stackTrace) {},
+                        backgroundImage: AssetImage(story.profileImage),
+                        onBackgroundImageError: (_, __) {},
                       ),
                     ),
                   ),
@@ -120,7 +136,7 @@ class StoryCardWidget extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        storyGroup.username,
+                        story.username,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white,
@@ -132,28 +148,6 @@ class StoryCardWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Multiple stories indicator
-                  if (hasMultipleStories)
-                    Positioned(
-                      top: 12,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF426DB3),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${storyGroup.stories.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),

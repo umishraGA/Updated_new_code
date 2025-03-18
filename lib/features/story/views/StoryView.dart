@@ -1,0 +1,784 @@
+import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+
+import '../models/StoryModel.dart';
+
+class StoryView extends StatefulWidget {
+  final List<StoryModel> stories;
+  final int initialIndex;
+  final VoidCallback? onNext; // Callback when all stories are done
+  final VoidCallback? onPrevious; // Callback to show previous user's stories
+  final VoidCallback? onClose; // Callback when user taps close button
+  final bool disableGestures; // Whether to disable gesture detection
+
+  const StoryView({
+    super.key,
+    required this.stories,
+    this.initialIndex = 0,
+    this.onNext,
+    this.onPrevious,
+    this.onClose,
+    this.disableGestures = false,
+  });
+
+  @override
+  State<StoryView> createState() => _StoryViewState();
+}
+
+class _StoryViewState extends State<StoryView>
+    with SingleTickerProviderStateMixin {
+  late PageController _pageController;
+  VideoPlayerController? _videoController;
+  int _currentIndex = 0;
+  double _progress = 0.0;
+  bool _isPaused = false;
+  bool _isVideoLoading = false;
+  bool _hasVideoError = false;
+  String _debugInfo = '';
+  late AnimationController _loadingAnimationController;
+
+  // Define story durations
+  static const Duration _imageDuration = Duration(seconds: 5);
+  static const Duration _progressInterval = Duration(milliseconds: 50);
+
+  // Add properties for slide-down animation
+  double _dragOffset = 0.0;
+  double _dragOpacity = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _pageController = PageController(initialPage: widget.initialIndex);
+    _loadingAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+
+    // Delay slightly to ensure the widget is fully built
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (mounted) {
+        _initializeStory();
+      }
+    });
+  }
+
+  void _initializeStory() {
+    final currentStory = widget.stories[_currentIndex];
+    debugPrint(
+        "Initializing story: ${currentStory.id}, media type: ${currentStory.mediaType}, videoUrl: ${currentStory.videoUrl}");
+
+    setState(() {
+      _hasVideoError = false;
+      _debugInfo = '';
+      _progress = 0.0;
+    });
+
+    if (currentStory.mediaType == StoryMediaType.video &&
+        currentStory.videoUrl != null) {
+      _initializeVideo(currentStory.videoUrl!);
+    } else {
+      // For image stories, we'll simulate progress
+      _simulateProgress();
+    }
+  }
+
+  void _simulateProgress() {
+    // Reset progress
+    setState(() {
+      _progress = 0.0;
+    });
+
+    // Calculate the interval steps
+    final totalSteps =
+        _imageDuration.inMilliseconds ~/ _progressInterval.inMilliseconds;
+    final stepIncrement = 1.0 / totalSteps;
+
+    Future.doWhile(() async {
+      if (!mounted || _isPaused) {
+        await Future.delayed(_progressInterval);
+        return true;
+      }
+
+      if (_progress >= 1.0) {
+        _moveToNextStory();
+        return false;
+      }
+
+      setState(() {
+        _progress += stepIncrement;
+      });
+
+      await Future.delayed(_progressInterval);
+      return true;
+    });
+  }
+
+  void _initializeVideo(String videoUrl) {
+    // Clean up any existing controller
+    if (_videoController != null) {
+      _videoController!.removeListener(_updateProgress);
+      _videoController!.dispose();
+      _videoController = null;
+    }
+
+    setState(() {
+      _isVideoLoading = true;
+      _progress = 0.0;
+      _hasVideoError = false;
+      _debugInfo = 'Loading: $videoUrl';
+    });
+
+    debugPrint("Initializing video: $videoUrl");
+
+    try {
+      // Fix video URL if it's using HTTP instead of HTTPS
+      if (videoUrl.startsWith('http:')) {
+        videoUrl = videoUrl.replaceFirst('http:', 'https:');
+        debugPrint("Fixed URL to HTTPS: $videoUrl");
+      }
+
+      // Create a new controller
+      _videoController = VideoPlayerController.network(
+        videoUrl,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+
+      _videoController!.initialize().then((_) {
+        debugPrint(
+            "Video initialized successfully: ${_videoController!.value.size}");
+
+        if (!mounted) return;
+
+        setState(() {
+          _isVideoLoading = false;
+          _debugInfo = 'Successfully loaded video';
+        });
+
+        if (_videoController!.value.isInitialized) {
+          _videoController!.addListener(_updateProgress);
+          _videoController!.addListener(_checkVideoCompletion);
+          _videoController!.play();
+
+          // Force a rebuild
+          setState(() {});
+        } else {
+          setState(() {
+            _hasVideoError = true;
+            _debugInfo = 'Video initialized but not ready';
+          });
+        }
+      }).catchError((error) {
+        debugPrint("Error initializing video: $error");
+        if (!mounted) return;
+
+        setState(() {
+          _isVideoLoading = false;
+          _hasVideoError = true;
+          _debugInfo = 'Error: $error';
+        });
+      });
+
+      // Add timeout
+      Future.delayed(const Duration(seconds: 15), () {
+        if (_isVideoLoading && mounted) {
+          debugPrint("Video loading timed out");
+          setState(() {
+            _isVideoLoading = false;
+            _hasVideoError = true;
+            _debugInfo = 'Video loading timed out';
+          });
+        }
+      });
+    } catch (error) {
+      debugPrint("Error creating video controller: $error");
+      if (!mounted) return;
+
+      setState(() {
+        _isVideoLoading = false;
+        _hasVideoError = true;
+        _debugInfo = 'Error: $error';
+      });
+    }
+  }
+
+  void _updateProgress() {
+    if (!mounted) return;
+
+    try {
+      if (_videoController != null &&
+          _videoController!.value.isInitialized &&
+          _videoController!.value.duration.inMilliseconds > 0) {
+        final progress = _videoController!.value.position.inMilliseconds /
+            _videoController!.value.duration.inMilliseconds;
+
+        setState(() {
+          _progress = progress.clamp(0.0, 1.0);
+        });
+      }
+    } catch (e) {
+      debugPrint("Error updating progress: $e");
+    }
+  }
+
+  void _checkVideoCompletion() {
+    if (!mounted) return;
+
+    try {
+      if (_videoController != null &&
+          _videoController!.value.isInitialized &&
+          _videoController!.value.position >=
+              _videoController!.value.duration) {
+        // Video completed, move to next story
+        _moveToNextStory();
+      }
+    } catch (e) {
+      debugPrint("Error checking video completion: $e");
+    }
+  }
+
+  void _moveToNextStory() {
+    debugPrint("Moving to next story: $_currentIndex ${widget.stories.length}");
+    if (_currentIndex < widget.stories.length - 1) {
+      _pageController.animateToPage(
+        _currentIndex + 1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      // Last story for this user, call the onNext callback
+      if (widget.onNext != null) {
+        widget.onNext!();
+      } else {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
+  void _moveToPreviousStory() {
+    if (_currentIndex > 0) {
+      _pageController.animateToPage(
+        _currentIndex - 1,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      // First story for this user, call the onPrevious callback
+      if (widget.onPrevious != null) {
+        widget.onPrevious!();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_videoController != null) {
+      _videoController!.removeListener(_updateProgress);
+      _videoController!.removeListener(_checkVideoCompletion);
+      _videoController!.dispose();
+    }
+    _pageController.dispose();
+    _loadingAnimationController.dispose();
+    super.dispose();
+  }
+
+  void _handleTapDown(TapDownDetails details) {
+    // If gestures are disabled, don't respond
+    if (widget.disableGestures) return;
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final tapPosition = details.globalPosition.dx;
+
+    // Check if the tap is in the top-right corner (close button area)
+    final topPadding = MediaQuery.of(context).padding.top;
+    if (tapPosition > screenWidth - 60 &&
+        details.globalPosition.dy < topPadding + 100) {
+      // This is likely trying to tap the close button - ignore
+      return;
+    }
+
+    if (tapPosition < screenWidth * 0.3) {
+      // Left 30% of screen - go to previous story
+      _moveToPreviousStory();
+    } else if (tapPosition > screenWidth * 0.7) {
+      // Right 30% of screen - go to next story
+      _moveToNextStory();
+    } else {
+      // Middle 40% - toggle pause
+      setState(() {
+        _isPaused = !_isPaused;
+      });
+
+      if (_isPaused) {
+        _videoController?.pause();
+      } else {
+        _videoController?.play();
+      }
+    }
+  }
+
+  void _handleLongPressStart(LongPressStartDetails details) {
+    setState(() {
+      _isPaused = true;
+    });
+    _videoController?.pause();
+  }
+
+  void _handleLongPressEnd(LongPressEndDetails details) {
+    setState(() {
+      _isPaused = false;
+    });
+    _videoController?.play();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentStory = widget.stories[_currentIndex];
+
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          // Main content with gesture detection for story navigation
+          GestureDetector(
+            onTapDown: _handleTapDown,
+            onLongPressStart: _handleLongPressStart,
+            onLongPressEnd: _handleLongPressEnd,
+            child: Stack(
+              children: [
+                // Story Content
+                GestureDetector(
+                  // Enhanced vertical drag for interactive dismissal
+                  onVerticalDragStart: (_) {
+                    setState(() {
+                      _dragOffset = 0;
+                      _dragOpacity = 1.0;
+                    });
+                  },
+                  onVerticalDragUpdate: (details) {
+                    // Only handle downward drags
+                    if (details.delta.dy > 0) {
+                      setState(() {
+                        // Update drag offset for animation
+                        _dragOffset += details.delta.dy;
+
+                        // Calculate opacity based on drag distance
+                        // Reduce opacity more aggressively
+                        _dragOpacity =
+                            1.0 - (_dragOffset / 300).clamp(0.0, 0.8);
+                      });
+                    }
+                  },
+                  onVerticalDragEnd: (details) {
+                    // Lower threshold and higher velocity sensitivity for easier dismissal
+                    if (_dragOffset > 80 ||
+                        details.velocity.pixelsPerSecond.dy > 80) {
+                      // Immediate visual feedback before actual dismissal
+                      setState(() {
+                        _dragOffset += 100; // Push it further down
+                        _dragOpacity = 0.2; // Fade it out more
+                      });
+
+                      // Short delay to show the animation before dismissing
+                      Future.delayed(const Duration(milliseconds: 100), () {
+                        if (widget.onClose != null) {
+                          widget.onClose!();
+                        } else {
+                          Navigator.of(context).pop();
+                        }
+                      });
+                    } else {
+                      // Otherwise, animate back to original position with spring effect
+                      setState(() {
+                        _dragOffset = 0;
+                        _dragOpacity = 1.0;
+                      });
+                    }
+                  },
+                  // Apply both translation and scale for better visual effect
+                  child: Transform(
+                    transform: Matrix4.identity()
+                      ..translate(0.0, _dragOffset)
+                      ..scale(1.0 -
+                          (_dragOffset / 1000)
+                              .clamp(0.0, 0.1)), // Subtle scaling effect
+                    alignment: Alignment.center,
+                    child: Opacity(
+                      opacity: _dragOpacity,
+                      child: PageView.builder(
+                        controller: _pageController,
+                        onPageChanged: (index) {
+                          setState(() {
+                            _currentIndex = index;
+                            _progress = 0.0;
+                          });
+                          _initializeStory();
+                        },
+                        itemCount: widget.stories.length,
+                        itemBuilder: (context, index) {
+                          final story = widget.stories[index];
+                          return _buildStoryContent(story);
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Story Progress Indicators - animated with the drag
+                Positioned(
+                  top: 48 + (_dragOffset * 0.5),
+                  left: 8,
+                  right: 8, // Full width progress bar
+                  child: Opacity(
+                    opacity: _dragOpacity,
+                    child: Row(
+                      children: List.generate(
+                        widget.stories.length,
+                        (index) => Expanded(
+                          child: Container(
+                            height: 3,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(1.5),
+                            ),
+                            child: index == _currentIndex
+                                ? FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: _progress,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                            BorderRadius.circular(1.5),
+                                      ),
+                                    ),
+                                  )
+                                : FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor:
+                                        index < _currentIndex ? 1.0 : 0.0,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                            BorderRadius.circular(1.5),
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // User Info - animated with the drag
+                Positioned(
+                  top: 75 + (_dragOffset * 0.5),
+                  left: 16,
+                  child: Opacity(
+                    opacity: _dragOpacity,
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundImage:
+                              AssetImage(currentStory.profileImage),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          currentStory.username,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        if (currentStory.mediaType == StoryMediaType.video)
+                          Row(
+                            children: [
+                              const SizedBox(width: 8),
+                              Text(
+                                _isVideoLoading
+                                    ? "Loading..."
+                                    : (_hasVideoError ? "Error" : ""),
+                                style: TextStyle(
+                                  color: _hasVideoError
+                                      ? Colors.red
+                                      : Colors.white70,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Pause indicator
+                if (_isPaused)
+                  const Center(
+                    child: Icon(
+                      Icons.pause_circle_filled,
+                      color: Colors.white54,
+                      size: 80,
+                    ),
+                  ),
+
+                // Tap navigation hint overlay (only shown for 2 seconds on first load)
+                _buildTapNavigationHint(),
+              ],
+            ),
+          ),
+
+          // Close button - animated with the drag
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding:
+                    EdgeInsets.only(top: 12 + (_dragOffset * 0.3), right: 8),
+                child: Opacity(
+                  opacity: _dragOpacity,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        if (widget.onClose != null) {
+                          widget.onClose!();
+                        } else {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.black26,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTapNavigationHint() {
+    return FutureBuilder<bool>(
+      future: Future.delayed(const Duration(milliseconds: 100), () => true),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return const SizedBox.shrink();
+
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 1.0, end: 0.0),
+          duration: const Duration(seconds: 2),
+          builder: (context, value, child) => Opacity(
+            opacity: value,
+            child: child,
+          ),
+          child: Container(
+            color: Colors.black.withOpacity(0.3),
+            child: Stack(
+              children: [
+                // Left arrow
+                Positioned(
+                  left: 20,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.arrow_back_ios,
+                          color: Colors.white70,
+                          size: 24,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Previous',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Right arrow
+                Positioned(
+                  right: 20,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.arrow_forward_ios,
+                          color: Colors.white70,
+                          size: 24,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Next',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Center tap
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.touch_app,
+                        color: Colors.white70,
+                        size: 24,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Hold to pause',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.7),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStoryContent(StoryModel story) {
+    // For video stories
+    if (story.mediaType == StoryMediaType.video && story.videoUrl != null) {
+      // Show loading state
+      if (_isVideoLoading) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Show static image while loading
+            Image.asset(
+              story.mediaUrl,
+              fit: BoxFit.cover,
+            ),
+            Container(
+              color: Colors.black.withOpacity(0.5),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(
+                      color: Colors.white,
+                      backgroundColor: Colors.white.withOpacity(0.3),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Loading video...",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      // Show video player if initialized
+      if (_videoController != null &&
+          _videoController!.value.isInitialized &&
+          !_hasVideoError) {
+        return Container(
+          color: Colors.black,
+          child: Center(
+            child: AspectRatio(
+              aspectRatio: _videoController!.value.aspectRatio,
+              child: VideoPlayer(_videoController!),
+            ),
+          ),
+        );
+      } else if (_hasVideoError) {
+        // Show error state
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Show static image on error
+            Image.asset(
+              story.mediaUrl,
+              fit: BoxFit.cover,
+            ),
+            Container(
+              color: Colors.black.withOpacity(0.7),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.red,
+                      size: 40,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      "Video couldn't be played",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (story.videoUrl != null) {
+                          _initializeVideo(story.videoUrl!);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+    }
+
+    // For image stories
+    return Image.asset(
+      story.mediaUrl,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+    );
+  }
+}

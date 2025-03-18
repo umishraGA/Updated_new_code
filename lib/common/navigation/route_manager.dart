@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/postDetail/PostDetailPage.dart';
+import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 
 class RouteManager {
   static const String mainPage = '/main';
@@ -17,7 +18,7 @@ class RouteManager {
         if (settings.arguments is Map<String, dynamic>) {
           final args = settings.arguments as Map<String, dynamic>;
           return MaterialPageRoute(
-            builder: (_) => PostDetailPage(
+            builder: (_) => PostDetailPageWithZoom(
               username: args['username'] as String,
               followers: args['followers'] as String,
               postImage: args['postImage'] as String,

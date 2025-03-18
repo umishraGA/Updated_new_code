@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
   final String imagePath;
   final Function() onClose;
+  final List<String>? additionalImages;
+  final bool isMultiImage;
 
   const FullScreenImageViewer({
     super.key,
     required this.imagePath,
     required this.onClose,
+    this.additionalImages,
+    this.isMultiImage = false,
   });
 
   @override
@@ -169,44 +174,9 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer>
       body: Stack(
         children: [
           // Main image viewer with zoom capability
-          GestureDetector(
-            onDoubleTap: () {}, // Intercept double tap to use custom handler
-            onDoubleTapDown: _handleDoubleTapDown,
-            onTap: _handleTap,
-            child: InteractiveViewer(
-              transformationController: _transformationController,
-              minScale: _minScale,
-              maxScale: _maxScale,
-              onInteractionStart: _onInteractionStart,
-              onInteractionEnd: _onInteractionEnd,
-              panEnabled: true,
-              scaleEnabled: true,
-              boundaryMargin: const EdgeInsets.all(double.infinity),
-              child: Center(
-                child: Hero(
-                  tag: 'image-${widget.imagePath}',
-                  child: Image.asset(
-                    widget.imagePath,
-                    fit: BoxFit.contain,
-                    width: double.infinity,
-                    height: double.infinity,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey.shade900,
-                        child: const Center(
-                          child: Icon(
-                            Icons.image_not_supported,
-                            color: Colors.white54,
-                            size: 64,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
-          ),
+          widget.isMultiImage && widget.additionalImages != null
+              ? _buildMultiImageViewer()
+              : _buildSingleImageViewer(),
 
           // Close button - only visible when not zooming
           if (_showControls)
@@ -250,13 +220,25 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer>
                       color: Colors.black.withOpacity(0.6),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Pinch to zoom • Double tap to zoom in/out • Tap to toggle controls',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'Poppins',
-                        fontSize: 14,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.touch_app,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          widget.isMultiImage
+                              ? 'Swipe to view more images • Double tap to zoom'
+                              : 'Double tap to zoom • Pinch to adjust view',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -264,6 +246,58 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer>
             ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSingleImageViewer() {
+    return GestureDetector(
+      onDoubleTap: () {}, // Intercept double tap to use custom handler
+      onDoubleTapDown: _handleDoubleTapDown,
+      onTap: _handleTap,
+      child: InteractiveViewer(
+        transformationController: _transformationController,
+        minScale: _minScale,
+        maxScale: _maxScale,
+        onInteractionStart: _onInteractionStart,
+        onInteractionEnd: _onInteractionEnd,
+        panEnabled: true,
+        scaleEnabled: true,
+        boundaryMargin: const EdgeInsets.all(double.infinity),
+        child: Center(
+          child: Hero(
+            tag: 'image-${widget.imagePath}',
+            child: Image.asset(
+              widget.imagePath,
+              fit: BoxFit.contain,
+              width: double.infinity,
+              height: double.infinity,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: Colors.grey.shade900,
+                  child: const Center(
+                    child: Icon(
+                      Icons.image_not_supported,
+                      color: Colors.white54,
+                      size: 64,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMultiImageViewer() {
+    final allImages = [widget.imagePath, ...?widget.additionalImages];
+
+    return MultiImagePostWidget(
+      imagePaths: allImages,
+      height: double.infinity,
+      borderRadius: BorderRadius.zero,
+      onTap: (_) => _handleTap(),
     );
   }
 }
