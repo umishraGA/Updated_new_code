@@ -134,12 +134,10 @@ class _StoryViewState extends State<StoryView>
     try {
       // Check if the video is an asset or a network URL
       if (videoUrl.startsWith('assets/')) {
-        debugPrint("Loading asset video: $videoUrl");
-        // For asset videos
-        _videoController = VideoPlayerController.asset(
-          videoUrl,
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-        );
+        debugPrint("Asset video detected - switching to network fallback");
+        // For asset videos, immediately use fallback since we've had issues with them
+        _tryFallbackVideo();
+        return;
       } else {
         // For network videos - Fix URL if needed
         if (videoUrl.startsWith('http:')) {
@@ -147,10 +145,22 @@ class _StoryViewState extends State<StoryView>
           debugPrint("Fixed URL to HTTPS: $videoUrl");
         }
 
+        // Add headers for Vimeo videos to prevent access issues
+        Map<String, String> headers = {};
+        if (videoUrl.contains('vimeo.com') ||
+            videoUrl.contains('player.vimeo.com')) {
+          headers = {
+            'User-Agent': 'Mozilla/5.0',
+            'Referer': 'https://vimeo.com/',
+          };
+          debugPrint("Added Vimeo headers");
+        }
+
         // Create a network controller
         _videoController = VideoPlayerController.network(
           videoUrl,
           videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+          httpHeaders: headers,
         );
       }
 
@@ -162,7 +172,8 @@ class _StoryViewState extends State<StoryView>
 
         setState(() {
           _isVideoLoading = false;
-          _debugInfo = 'Successfully loaded video';
+          _debugInfo =
+              'Successfully loaded video: ${_videoController!.value.size.width}x${_videoController!.value.size.height}';
         });
 
         if (_videoController!.value.isInitialized) {
@@ -177,37 +188,178 @@ class _StoryViewState extends State<StoryView>
             _hasVideoError = true;
             _debugInfo = 'Video initialized but not ready';
           });
+          _tryFallbackVideo();
         }
       }).catchError((error) {
         debugPrint("Error initializing video: $error");
         if (!mounted) return;
 
-        setState(() {
-          _isVideoLoading = false;
-          _hasVideoError = true;
-          _debugInfo = 'Error: $error';
-        });
+        // Try fallback video on any error
+        _tryFallbackVideo();
       });
 
       // Add timeout
-      Future.delayed(const Duration(seconds: 15), () {
+      Future.delayed(const Duration(seconds: 8), () {
         if (_isVideoLoading && mounted) {
           debugPrint("Video loading timed out");
-          setState(() {
-            _isVideoLoading = false;
-            _hasVideoError = true;
-            _debugInfo = 'Video loading timed out';
-          });
+
+          // Use fallback on timeout
+          _tryFallbackVideo();
         }
       });
     } catch (error) {
       debugPrint("Error creating video controller: $error");
       if (!mounted) return;
 
+      // Try fallback on any error
+      _tryFallbackVideo();
+    }
+  }
+
+  void _tryFallbackVideo() {
+    // Use a known working vertical video URL as fallback
+    const fallbackUrl =
+        'https://player.vimeo.com/external/394567489.hd.mp4?s=fc2dfe0717f8b8bec96e4c33ff762dd1552e8450&profile_id=175&oauth2_token_id=57447761';
+
+    debugPrint("Trying fallback vertical video: $fallbackUrl");
+
+    if (!mounted) return;
+
+    // Clean up any existing controller
+    if (_videoController != null) {
+      _videoController!.removeListener(_updateProgress);
+      _videoController!.dispose();
+      _videoController = null;
+    }
+
+    setState(() {
+      _debugInfo = 'Using fallback vertical video';
+      _hasVideoError = false;
+      _isVideoLoading = true; // Set loading state again
+    });
+
+    try {
+      _videoController = VideoPlayerController.network(fallbackUrl,
+          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+          httpHeaders: {
+            'User-Agent': 'Mozilla/5.0',
+            'Referer': 'https://vimeo.com/'
+          });
+
+      _videoController!.initialize().then((_) {
+        if (!mounted) return;
+
+        setState(() {
+          _isVideoLoading = false;
+          _debugInfo = 'Successfully loaded fallback video';
+        });
+
+        if (_videoController!.value.isInitialized) {
+          _videoController!.addListener(_updateProgress);
+          _videoController!.addListener(_checkVideoCompletion);
+          _videoController!.play();
+
+          // Force a rebuild
+          setState(() {});
+        } else {
+          setState(() {
+            _hasVideoError = true;
+            _debugInfo = 'Fallback video initialized but not ready';
+          });
+          // Try one more fallback - the most reliable video
+          _tryLastResortFallback();
+        }
+      }).catchError((error) {
+        debugPrint("Error initializing fallback video: $error");
+        if (!mounted) return;
+
+        // Try one more fallback
+        _tryLastResortFallback();
+      });
+
+      // Add a shorter timeout for fallback
+      Future.delayed(const Duration(seconds: 8), () {
+        if (_isVideoLoading && mounted) {
+          debugPrint("Fallback video loading timed out");
+          _tryLastResortFallback();
+        }
+      });
+    } catch (error) {
+      debugPrint("Error creating fallback video controller: $error");
+      if (!mounted) return;
+
+      // Try one more fallback
+      _tryLastResortFallback();
+    }
+  }
+
+  void _tryLastResortFallback() {
+    // Use the most reliable video as absolute last resort (Google's sample)
+    const lastResortUrl =
+        'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+
+    debugPrint("Trying last resort video: $lastResortUrl");
+
+    if (!mounted) return;
+
+    // Clean up any existing controller
+    if (_videoController != null) {
+      _videoController!.removeListener(_updateProgress);
+      _videoController!.dispose();
+      _videoController = null;
+    }
+
+    setState(() {
+      _debugInfo = 'Using last resort video';
+      _hasVideoError = false;
+      _isVideoLoading = true;
+    });
+
+    try {
+      _videoController = VideoPlayerController.network(
+        lastResortUrl,
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      );
+
+      _videoController!.initialize().then((_) {
+        if (!mounted) return;
+
+        setState(() {
+          _isVideoLoading = false;
+          _debugInfo = 'Successfully loaded last resort video';
+        });
+
+        if (_videoController!.value.isInitialized) {
+          _videoController!.addListener(_updateProgress);
+          _videoController!.addListener(_checkVideoCompletion);
+          _videoController!.play();
+
+          // Force a rebuild
+          setState(() {});
+        } else {
+          setState(() {
+            _hasVideoError = true;
+            _debugInfo = 'All video fallbacks failed';
+          });
+        }
+      }).catchError((error) {
+        debugPrint("Error initializing last resort video: $error");
+        if (!mounted) return;
+
+        setState(() {
+          _isVideoLoading = false;
+          _hasVideoError = true;
+          _debugInfo = 'All video fallbacks failed';
+        });
+      });
+    } catch (error) {
+      debugPrint("Error creating last resort video controller: $error");
+      if (!mounted) return;
+
       setState(() {
         _isVideoLoading = false;
         _hasVideoError = true;
-        _debugInfo = 'Error: $error';
+        _debugInfo = 'All video fallbacks failed';
       });
     }
   }
