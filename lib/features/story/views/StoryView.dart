@@ -45,6 +45,13 @@ class _StoryViewState extends State<StoryView>
   double _dragOffset = 0.0;
   double _dragOpacity = 1.0;
 
+  // Comment and reaction properties
+  final TextEditingController _commentController = TextEditingController();
+  final ValueNotifier<String?> _selectedReaction = ValueNotifier<String?>(null);
+  // Map to store comments for each story ID
+  final Map<String, ValueNotifier<List<String>>> _storyComments = {};
+  final ScrollController _commentsScrollController = ScrollController();
+
   @override
   void initState() {
     super.initState();
@@ -441,6 +448,16 @@ class _StoryViewState extends State<StoryView>
     }
     _pageController.dispose();
     _loadingAnimationController.dispose();
+    _commentController.dispose();
+    _selectedReaction.dispose();
+
+    // Dispose all comment notifiers
+    for (final commentNotifier in _storyComments.values) {
+      commentNotifier.dispose();
+    }
+    _storyComments.clear();
+
+    _commentsScrollController.dispose();
     super.dispose();
   }
 
@@ -733,8 +750,365 @@ class _StoryViewState extends State<StoryView>
               ),
             ),
           ),
+
+          // Add Facebook-style comment bar and emoji reactions at bottom
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: _buildStoryInteractionBar(currentStory),
+          ),
         ],
       ),
+    );
+  }
+
+  // New method to build the comment and emoji reaction bar
+  Widget _buildStoryInteractionBar(StoryModel story) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            Colors.black.withOpacity(0.7),
+            Colors.black.withOpacity(0.3),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.3, 0.7],
+        ),
+      ),
+      padding: EdgeInsets.only(
+          left: 12,
+          right: 12,
+          top: 12,
+          bottom: MediaQuery.of(context).padding.bottom + 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Comments display area
+          ValueListenableBuilder<List<String>>(
+            valueListenable: _getCommentsForStory(story.id),
+            builder: (context, commentsList, _) {
+              // Don't show anything if there are no comments
+              if (commentsList.isEmpty) {
+                return const SizedBox.shrink();
+              }
+
+              return Container(
+                // Fixed height container only when comments exist
+                height: 150,
+                margin: const EdgeInsets.only(bottom: 16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    // Fully transparent background
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  // Show comments with newest at the bottom
+                  child: ListView.builder(
+                    controller: _commentsScrollController,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    // Reverse the list to show newest at bottom
+                    reverse: true,
+                    itemCount: commentsList.length,
+                    itemBuilder: (context, index) {
+                      // Reverse the index to get newest at bottom
+                      final reversedIndex = commentsList.length - 1 - index;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const CircleAvatar(
+                              radius: 14,
+                              backgroundImage:
+                                  AssetImage('assets/images/story_logo1.png'),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "You",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text(
+                                      commentsList[reversedIndex],
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+
+          // Main interaction bar
+          Container(
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Row(
+              children: [
+                // User profile image
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, right: 4),
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: Colors.white.withOpacity(0.3), width: 1),
+                    ),
+                    child: const CircleAvatar(
+                      radius: 14,
+                      backgroundImage:
+                          AssetImage('assets/images/story_logo1.png'),
+                    ),
+                  ),
+                ),
+
+                // Text field with send button inside
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.centerRight,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: TextField(
+                          controller: _commentController,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: InputDecoration(
+                            hintText: 'Reply to ${story.username}...',
+                            hintStyle: TextStyle(
+                              color: Colors.white.withOpacity(0.5),
+                              fontWeight: FontWeight.w300,
+                              fontSize: 14,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.08),
+                            contentPadding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 12),
+                            // Add padding to the right to make room for the send button
+                            suffixIcon: const SizedBox(width: 40),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              borderSide: BorderSide.none,
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              borderSide: BorderSide(
+                                  color: Colors.blue.withOpacity(0.3),
+                                  width: 1),
+                            ),
+                          ),
+                          onSubmitted: (text) {
+                            if (text.trim().isNotEmpty) {
+                              _getCommentsForStory(story.id).value = [
+                                ..._getCommentsForStory(story.id).value,
+                                text
+                              ];
+                              _commentController.clear();
+                              // Safe scrolling - check if controller is attached first
+                              Future.delayed(const Duration(milliseconds: 100),
+                                  () {
+                                if (_commentsScrollController.hasClients) {
+                                  _commentsScrollController.animateTo(
+                                    0, // Scroll to top when reversed list
+                                    duration: const Duration(milliseconds: 300),
+                                    curve: Curves.easeOut,
+                                  );
+                                }
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                      // Send button inside the TextField (simplified)
+                      Positioned(
+                        right: 8,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(30),
+                            onTap: () {
+                              final text = _commentController.text;
+                              if (text.trim().isNotEmpty) {
+                                _getCommentsForStory(story.id).value = [
+                                  ..._getCommentsForStory(story.id).value,
+                                  text
+                                ];
+                                _commentController.clear();
+                                // Safe scrolling - check if controller is attached first
+                                Future.delayed(
+                                    const Duration(milliseconds: 100), () {
+                                  if (_commentsScrollController.hasClients) {
+                                    _commentsScrollController.animateTo(
+                                      0, // Scroll to top when reversed list
+                                      duration:
+                                          const Duration(milliseconds: 300),
+                                      curve: Curves.easeOut,
+                                    );
+                                  }
+                                });
+                              }
+                            },
+                            child: const Icon(
+                              Icons.send_rounded,
+                              color: Colors.blue,
+                              size: 22,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Horizontally scrollable emoji reactions
+                SizedBox(
+                  height: 50,
+                  width: 170,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      children: [
+                        _buildReactionButton('❤️', 'Love'),
+                        _buildReactionButton('😂', 'Haha'),
+                        _buildReactionButton('😮', 'Wow'),
+                        _buildReactionButton('👍', 'Like'),
+                        _buildReactionButton('😢', 'Sad'),
+                        _buildReactionButton('😡', 'Angry'),
+                        _buildReactionButton('🎉', 'Celebrate'),
+                        _buildReactionButton('🔥', 'Fire'),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Helper method to build each reaction button
+  Widget _buildReactionButton(String emoji, String label) {
+    return ValueListenableBuilder<String?>(
+      valueListenable: _selectedReaction,
+      builder: (context, selected, _) {
+        final isSelected = selected == emoji;
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () {
+                if (isSelected) {
+                  _selectedReaction.value = null;
+                } else {
+                  _selectedReaction.value = emoji;
+                  // Show a small visual feedback when selecting
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Row(
+                        children: [
+                          Text(emoji, style: const TextStyle(fontSize: 18)),
+                          const SizedBox(width: 8),
+                          Text('You reacted with $label'),
+                        ],
+                      ),
+                      backgroundColor: Colors.blueGrey.shade800,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      duration: const Duration(milliseconds: 800),
+                    ),
+                  );
+                }
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? Colors.blue.withOpacity(0.3)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20),
+                  border: isSelected
+                      ? Border.all(
+                          color: Colors.blue.withOpacity(0.5), width: 1.5)
+                      : null,
+                  boxShadow: isSelected
+                      ? [
+                          BoxShadow(
+                            color: Colors.blue.withOpacity(0.2),
+                            blurRadius: 5,
+                            spreadRadius: 1,
+                          )
+                        ]
+                      : null,
+                ),
+                child: Text(
+                  emoji,
+                  style: TextStyle(
+                    fontSize: 22,
+                    shadows: isSelected
+                        ? [
+                            Shadow(
+                              color: Colors.blue.withOpacity(0.5),
+                              blurRadius: 8,
+                            )
+                          ]
+                        : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -987,5 +1361,13 @@ class _StoryViewState extends State<StoryView>
       width: double.infinity,
       height: double.infinity,
     );
+  }
+
+  // Helper method to get or create a comment list for a story
+  ValueNotifier<List<String>> _getCommentsForStory(String storyId) {
+    if (!_storyComments.containsKey(storyId)) {
+      _storyComments[storyId] = ValueNotifier<List<String>>([]);
+    }
+    return _storyComments[storyId]!;
   }
 }
