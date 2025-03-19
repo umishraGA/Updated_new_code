@@ -54,6 +54,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
   bool _showBigHeart = false;
   bool _showDetails = true; // Whether to show post details overlay
   bool _showInitialTooltip = true; // Show initial tooltip
+  bool _isBookmarked = false; // Track bookmark state
 
   // Image viewing controls
   final TransformationController _transformationController =
@@ -280,6 +281,12 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
       _animationController.reset();
       _animationController.forward();
     }
+  }
+
+  void _toggleBookmark() {
+    setState(() {
+      _isBookmarked = !_isBookmarked;
+    });
   }
 
   @override
@@ -623,10 +630,15 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                               const Spacer(),
 
                               // Bookmark button
-                              Image.asset(
-                                "assets/images/bookmark.png",
-                                width: 24,
-                                height: 24,
+                              GestureDetector(
+                                onTap: _toggleBookmark,
+                                child: Icon(
+                                  _isBookmarked
+                                      ? Icons.bookmark
+                                      : Icons.bookmark_border,
+                                  color: Colors.black,
+                                  size: 24,
+                                ),
                               ),
                             ],
                           ),
@@ -751,9 +763,8 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             child: VideoPostWidget(
               videoPath: widget.videoPath ??
                   'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-              autoPlay: true,
-              showControls: true,
-              thumbnailImage: widget.postImage,
+              thumbnailPath: widget.postImage,
+              onDoubleTap: _doubleTapLike,
               onTap: _toggleDetails,
             ),
           ),

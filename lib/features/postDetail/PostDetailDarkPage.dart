@@ -52,6 +52,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
   late Animation<double> _scaleAnimation;
   bool _showBigHeart = false;
   bool _isFollowing = false;
+  bool _isBookmarked = false; // Track bookmark state
 
   @override
   void initState() {
@@ -144,6 +145,21 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     });
   }
 
+  void _doubleTapLike() {
+    // Only animate if not already liked
+    if (!_isLiked) {
+      setState(() {
+        _isLiked = true;
+        _likeCount += 1;
+        _showBigHeart = true;
+      });
+
+      // Play animation
+      _animationController.reset();
+      _animationController.forward();
+    }
+  }
+
   void _toggleFollow() {
     final newFollowState = !_isFollowing;
     setState(() {
@@ -154,6 +170,12 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     if (widget.onFollowChanged != null) {
       widget.onFollowChanged!(newFollowState);
     }
+  }
+
+  void _toggleBookmark() {
+    setState(() {
+      _isBookmarked = !_isBookmarked;
+    });
   }
 
   void _showComments(BuildContext context, String postId) {
@@ -203,9 +225,8 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
         return VideoPostWidget(
           videoPath: widget.videoPath ??
               'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-          autoPlay: true,
-          showControls: true,
-          thumbnailImage: widget.postImage,
+          thumbnailPath: widget.postImage,
+          onDoubleTap: _doubleTapLike,
           onTap: () {},
         );
 
@@ -221,11 +242,9 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
 
   @override
   Widget build(BuildContext context) {
-    // Generate a unique post ID based on the post image
-    final String postId = widget.postImage.hashCode.toString();
     final double statusBarHeight = MediaQuery.of(context).padding.top;
-    final screenSize = MediaQuery.of(context).size;
-    const Color primaryRed = Color(0xFFEE3342);
+    // Remove unused variables
+    const Color primaryRed = Color(0xFFEE3342); // Used in SimpleReadMoreWidget
 
     return Scaffold(
       backgroundColor: Colors.white,

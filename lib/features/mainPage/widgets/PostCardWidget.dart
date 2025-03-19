@@ -53,6 +53,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
     with SingleTickerProviderStateMixin {
   bool _isLiked = false;
   bool _isFollowing = false;
+  bool _isBookmarked = false;
   int _likeCount = 0;
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
@@ -182,11 +183,6 @@ class _PostCardWidgetState extends State<PostCardWidget>
     );
   }
 
-  // Remove the options dialog and directly open full screen
-  void _handleImageTap() {
-    _openFullScreenImage(context);
-  }
-
   void _toggleFollow() {
     final newFollowState = !_isFollowing;
     setState(() {
@@ -197,6 +193,23 @@ class _PostCardWidgetState extends State<PostCardWidget>
     if (widget.onFollowChanged != null) {
       widget.onFollowChanged!(newFollowState);
     }
+  }
+
+  void _toggleBookmark() {
+    setState(() {
+      _isBookmarked = !_isBookmarked;
+    });
+    // Show a short feedback message
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_isBookmarked
+            ? 'Post saved to your bookmarks'
+            : 'Post removed from your bookmarks'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   void _navigateToPostDetail(BuildContext context) {
@@ -259,7 +272,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withAlpha(153),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Icon(
@@ -277,10 +290,9 @@ class _PostCardWidgetState extends State<PostCardWidget>
         return VideoPostWidget(
           videoPath: widget.videoPath ??
               'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-          autoPlay: false,
-          showControls: false,
-          thumbnailImage: widget.postImage,
-          onTap: () => widget.onTap?.call(),
+          thumbnailPath: widget.postImage,
+          onDoubleTap: _doubleTapLike,
+          onTap: widget.onTap,
         );
 
       case PostMediaType.multiImage:
@@ -451,7 +463,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                           scale: _scaleAnimation.value,
                           child: Icon(
                             Icons.favorite,
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withAlpha(204),
                             size: 120,
                           ),
                         );
@@ -542,10 +554,13 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   ),
 
                 // Bookmark button
-                Image.asset(
-                  "assets/images/bookmark.png",
-                  width: 24,
-                  height: 24,
+                GestureDetector(
+                  onTap: _toggleBookmark,
+                  child: Icon(
+                    _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    color: Colors.black,
+                    size: 24,
+                  ),
                 ),
               ],
             ),

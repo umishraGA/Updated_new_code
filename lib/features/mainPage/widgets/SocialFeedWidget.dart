@@ -70,6 +70,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
         'mediaType': PostMediaType.video,
         'likes': 452,
         'comments': 87,
+        // This video will auto-play when it becomes visible in the scroll view
       },
       // Another test video post with a different video file
       {
@@ -84,6 +85,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
         'mediaType': PostMediaType.video,
         'likes': 35,
         'comments': 11,
+        // This video will auto-play when it becomes visible in the scroll view
       },
       {
         'profileImage': 'assets/images/story_logo3.png',

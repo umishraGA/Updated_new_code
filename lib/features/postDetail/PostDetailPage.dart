@@ -54,6 +54,7 @@ class _PostDetailPageState extends State<PostDetailPage>
   bool _showDetails = true; // Whether to show post details overlay
   bool _showInitialTooltip = true; // Show initial tooltip
   bool _isFollowing = false;
+  bool _isBookmarked = false; // Track bookmark state
 
   // Image viewing controls
   final TransformationController _transformationController =
@@ -282,6 +283,12 @@ class _PostDetailPageState extends State<PostDetailPage>
     }
   }
 
+  void _toggleBookmark() {
+    setState(() {
+      _isBookmarked = !_isBookmarked;
+    });
+  }
+
   Widget _buildMediaContent() {
     switch (widget.mediaType) {
       case PostMediaType.image:
@@ -336,9 +343,8 @@ class _PostDetailPageState extends State<PostDetailPage>
         return VideoPostWidget(
           videoPath: widget.videoPath ??
               'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-          autoPlay: true,
-          showControls: true,
-          thumbnailImage: widget.postImage,
+          thumbnailPath: widget.postImage,
+          onDoubleTap: _doubleTapLike,
           onTap: _toggleDetails,
         );
 
@@ -649,10 +655,15 @@ class _PostDetailPageState extends State<PostDetailPage>
                         const Spacer(),
 
                         // Bookmark button
-                        Image.asset(
-                          "assets/images/bookmark.png",
-                          width: 24,
-                          height: 24,
+                        GestureDetector(
+                          onTap: _toggleBookmark,
+                          child: Icon(
+                            _isBookmarked
+                                ? Icons.bookmark
+                                : Icons.bookmark_border,
+                            color: Colors.black,
+                            size: 24,
+                          ),
                         ),
                       ],
                     ),
