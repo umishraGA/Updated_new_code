@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/settings/SettingsPage.dart';
+import 'package:myapp/features/utsav/views/UtsavPage.dart';
 
 import 'widgets/LocationSearchWidget.dart';
 import 'widgets/SocialFeedWidget.dart';
@@ -89,7 +90,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
             ),
       const Placeholder(color: Colors.orange),
       const Placeholder(color: Colors.green),
-      const Placeholder(color: Colors.blue),
+      const UtsavPage(),
       const SettingsPage(),
     ];
 

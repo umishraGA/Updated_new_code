@@ -51,6 +51,9 @@ class _StoryViewState extends State<StoryView>
   // Map to store comments for each story ID
   final Map<String, ValueNotifier<List<String>>> _storyComments = {};
   final ScrollController _commentsScrollController = ScrollController();
+  // Keyboard detection
+  final FocusNode _commentFocusNode = FocusNode();
+  bool _isKeyboardVisible = false;
 
   @override
   void initState() {
@@ -62,12 +65,33 @@ class _StoryViewState extends State<StoryView>
       duration: const Duration(seconds: 2),
     )..repeat();
 
+    // Set up keyboard listener
+    _commentFocusNode.addListener(_onFocusChange);
+
     // Delay slightly to ensure the widget is fully built
     Future.delayed(const Duration(milliseconds: 100), () {
       if (mounted) {
         _initializeStory();
       }
     });
+  }
+
+  void _onFocusChange() {
+    if (_commentFocusNode.hasFocus) {
+      // When the text field gets focus, mark keyboard as visible
+      setState(() {
+        _isKeyboardVisible = true;
+      });
+    } else {
+      // When focus is lost, give some time for keyboard to dismiss
+      Future.delayed(const Duration(milliseconds: 100), () {
+        if (mounted && !_commentFocusNode.hasFocus) {
+          setState(() {
+            _isKeyboardVisible = false;
+          });
+        }
+      });
+    }
   }
 
   void _initializeStory() {
@@ -450,6 +474,8 @@ class _StoryViewState extends State<StoryView>
     _loadingAnimationController.dispose();
     _commentController.dispose();
     _selectedReaction.dispose();
+    _commentFocusNode.removeListener(_onFocusChange);
+    _commentFocusNode.dispose();
 
     // Dispose all comment notifiers
     for (final commentNotifier in _storyComments.values) {
@@ -512,10 +538,12 @@ class _StoryViewState extends State<StoryView>
 
   @override
   Widget build(BuildContext context) {
-    final currentStory = widget.stories[_currentIndex];
+    final StoryModel currentStory = widget.stories[_currentIndex];
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Scaffold(
       backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: false, // Prevent automatic resizing
       body: Stack(
         children: [
           // Main content with gesture detection for story navigation
@@ -752,8 +780,13 @@ class _StoryViewState extends State<StoryView>
           ),
 
           // Add Facebook-style comment bar and emoji reactions at bottom
-          Positioned(
-            bottom: 0,
+          AnimatedPositioned(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            // Position based on keyboard visibility using our controller
+            bottom: _isKeyboardVisible
+                ? 100 // Position 100px above keyboard when visible
+                : 0, // At bottom when keyboard is hidden
             left: 0,
             right: 0,
             child: _buildStoryInteractionBar(currentStory),
@@ -763,117 +796,135 @@ class _StoryViewState extends State<StoryView>
     );
   }
 
-  // New method to build the comment and emoji reaction bar
+  // Updated emoji reaction section with more distinctive background
   Widget _buildStoryInteractionBar(StoryModel story) {
+    // Get keyboard height directly from MediaQuery
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
           colors: [
-            Colors.black.withOpacity(0.7),
-            Colors.black.withOpacity(0.3),
+            Colors.black.withOpacity(0.95), // More solid background at bottom
+            Colors.black.withOpacity(0.85),
+            Colors.black.withOpacity(0.6),
             Colors.transparent,
           ],
-          stops: const [0.0, 0.3, 0.7],
+          stops: const [0.0, 0.3, 0.6, 0.9],
         ),
       ),
       padding: EdgeInsets.only(
           left: 12,
           right: 12,
-          top: 12,
-          bottom: MediaQuery.of(context).padding.bottom + 8),
+          top: _isKeyboardVisible
+              ? 4
+              : 10, // Reduce top padding when keyboard is visible
+          bottom: _isKeyboardVisible
+              ? 8 // Less padding when keyboard is visible
+              : MediaQuery.of(context).padding.bottom + 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Comments display area
-          ValueListenableBuilder<List<String>>(
-            valueListenable: _getCommentsForStory(story.id),
-            builder: (context, commentsList, _) {
-              // Don't show anything if there are no comments
-              if (commentsList.isEmpty) {
-                return const SizedBox.shrink();
-              }
+          // Comments display area - hide when keyboard is visible to save space
+          if (!_isKeyboardVisible)
+            ValueListenableBuilder<List<String>>(
+              valueListenable: _getCommentsForStory(story.id),
+              builder: (context, commentsList, _) {
+                // Don't show anything if there are no comments
+                if (commentsList.isEmpty) {
+                  return const SizedBox.shrink();
+                }
 
-              return Container(
-                // Fixed height container only when comments exist
-                height: 150,
-                margin: const EdgeInsets.only(bottom: 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    // Fully transparent background
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  // Show comments with newest at the bottom
-                  child: ListView.builder(
-                    controller: _commentsScrollController,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    // Reverse the list to show newest at bottom
-                    reverse: true,
-                    itemCount: commentsList.length,
-                    itemBuilder: (context, index) {
-                      // Reverse the index to get newest at bottom
-                      final reversedIndex = commentsList.length - 1 - index;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const CircleAvatar(
-                              radius: 14,
-                              backgroundImage:
-                                  AssetImage('assets/images/story_logo1.png'),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    "You",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.15),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Text(
-                                      commentsList[reversedIndex],
-                                      style: const TextStyle(
+                return Container(
+                  // Fixed height container only when comments exist
+                  height: 150,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      // Add a slight background to make comments pop
+                      color: Colors.black.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    // Show comments with newest at the bottom
+                    child: ListView.builder(
+                      controller: _commentsScrollController,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      // Reverse the list to show newest at bottom
+                      reverse: true,
+                      itemCount: commentsList.length,
+                      itemBuilder: (context, index) {
+                        // Reverse the index to get newest at bottom
+                        final reversedIndex = commentsList.length - 1 - index;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const CircleAvatar(
+                                radius: 14,
+                                backgroundImage:
+                                    AssetImage('assets/images/story_logo1.png'),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      "You",
+                                      style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        // Use a slightly blue tint for better visibility
+                                        color: Colors.blueGrey.shade900
+                                            .withOpacity(0.7),
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Text(
+                                        commentsList[reversedIndex],
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
+                );
+              },
+            ),
 
           // Main interaction bar
           Container(
-            height: 50,
+            height: 60, // Increased height
             decoration: BoxDecoration(
-              color: Colors.transparent,
+              // Use more vibrant background with a subtle blue tint
+              color: _isKeyboardVisible
+                  ? Colors.blueGrey.shade900
+                      .withOpacity(0.9) // More opaque when keyboard visible
+                  : Colors.blueGrey.shade900.withOpacity(0.7),
               borderRadius: BorderRadius.circular(30),
+              // Add subtle border for definition
+              border:
+                  Border.all(color: Colors.white.withOpacity(0.1), width: 0.5),
             ),
             child: Row(
               children: [
@@ -885,7 +936,7 @@ class _StoryViewState extends State<StoryView>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: Colors.white.withOpacity(0.3), width: 1),
+                          color: Colors.white.withOpacity(0.5), width: 1),
                     ),
                     child: const CircleAvatar(
                       radius: 14,
@@ -904,20 +955,23 @@ class _StoryViewState extends State<StoryView>
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: TextField(
                           controller: _commentController,
+                          focusNode:
+                              _commentFocusNode, // Use our focus node for keyboard detection
                           style: const TextStyle(color: Colors.white),
                           decoration: InputDecoration(
                             hintText: 'Reply to ${story.username}...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withOpacity(0.6),
                               fontWeight: FontWeight.w300,
                               fontSize: 14,
                             ),
                             border: InputBorder.none,
                             isDense: true,
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.08),
+                            // Darken text field background for contrast
+                            fillColor: Colors.black.withOpacity(0.5),
                             contentPadding: const EdgeInsets.symmetric(
-                                vertical: 10, horizontal: 12),
+                                vertical: 12, horizontal: 12),
                             // Add padding to the right to make room for the send button
                             suffixIcon: const SizedBox(width: 40),
                             enabledBorder: OutlineInputBorder(
@@ -927,7 +981,7 @@ class _StoryViewState extends State<StoryView>
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(20),
                               borderSide: BorderSide(
-                                  color: Colors.blue.withOpacity(0.3),
+                                  color: Colors.blue.withOpacity(0.5),
                                   width: 1),
                             ),
                           ),
@@ -949,6 +1003,9 @@ class _StoryViewState extends State<StoryView>
                                   );
                                 }
                               });
+
+                              // Unfocus to hide keyboard after submitting
+                              _commentFocusNode.unfocus();
                             }
                           },
                         ),
@@ -980,11 +1037,14 @@ class _StoryViewState extends State<StoryView>
                                     );
                                   }
                                 });
+
+                                // Unfocus to hide keyboard after sending
+                                _commentFocusNode.unfocus();
                               }
                             },
                             child: const Icon(
                               Icons.send_rounded,
-                              color: Colors.blue,
+                              color: Colors.lightBlueAccent,
                               size: 22,
                             ),
                           ),
@@ -994,34 +1054,36 @@ class _StoryViewState extends State<StoryView>
                   ),
                 ),
 
-                // Horizontally scrollable emoji reactions
-                SizedBox(
-                  height: 50,
-                  width: 170,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      children: [
-                        _buildReactionButton('❤️', 'Love'),
-                        _buildReactionButton('😂', 'Haha'),
-                        _buildReactionButton('😮', 'Wow'),
-                        _buildReactionButton('👍', 'Like'),
-                        _buildReactionButton('😢', 'Sad'),
-                        _buildReactionButton('😡', 'Angry'),
-                        _buildReactionButton('🎉', 'Celebrate'),
-                        _buildReactionButton('🔥', 'Fire'),
-                      ],
+                // Reduced to only three emoji reactions - hide when keyboard is visible to save space
+                if (!_isKeyboardVisible)
+                  SizedBox(
+                    height: 50,
+                    width: 120, // Narrower since we now only have 3 emojis
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        // Dark blue-grey tint with higher opacity
+                        color: Colors.blueGrey.shade900.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(24),
+                        // Add subtle shadow for depth
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 3,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _buildReactionButton('👍', 'Like'),
+                          _buildReactionButton('❤️', 'Love'),
+                          _buildReactionButton('🔥', 'Fire'),
+                        ],
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
