@@ -338,7 +338,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   Container(
                     margin: const EdgeInsets.only(top: 8, bottom: 8),
                     width: double.infinity,
-                    height: widget.mediaType == PostMediaType.video ? 230 : 300,
+                    height: widget.mediaType == PostMediaType.video ? 250 : 300,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: Stack(
