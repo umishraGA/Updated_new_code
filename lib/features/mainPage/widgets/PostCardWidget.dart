@@ -233,6 +233,138 @@ class _PostCardWidgetState extends State<PostCardWidget>
     // Pre-cache images for smoother transitions
     precacheImage(AssetImage(widget.postImage), context);
 
+    // For multi-image posts, pre-cache all images
+    if (widget.mediaType == PostMediaType.multiImage &&
+        widget.additionalImages != null) {
+      for (final image in widget.additionalImages!) {
+        precacheImage(AssetImage(image), context);
+      }
+    }
+
+    // Get the position and size of the current post media for container transform
+    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null) {
+      // Fallback if we can't get the post dimensions
+      _navigateWithFade(context);
+      return;
+    }
+
+    // Get the position of the post in the global coordinate system
+    final Offset position = renderBox.localToGlobal(Offset.zero);
+
+    // Get the size of the post
+    final Size size = renderBox.size;
+
+    // Create a Rect representing the post's position and size
+    final Rect sourceRect = Rect.fromLTWH(
+      position.dx,
+      position.dy,
+      size.width,
+      300, // Fixed height of post image
+    );
+
+    // Get the screen size for the destination rect
+    final Size screenSize = MediaQuery.of(context).size;
+
+    // The destination rect will be the full screen
+    final Rect destinationRect = Rect.fromLTWH(
+      0,
+      0,
+      screenSize.width,
+      screenSize.height,
+    );
+
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            PostDetailPageWithZoom(
+          username: widget.username,
+          followers: '15k',
+          postImage: widget.postImage,
+          profileImage: widget.profileImage,
+          description: widget.description,
+          location: 'Location',
+          mediaType: widget.mediaType,
+          videoPath: widget.videoPath,
+          additionalImages: widget.mediaType == PostMediaType.multiImage
+              ? widget.additionalImages
+              : null,
+          isFollowing: _isFollowing,
+          onFollowChanged: widget.onFollowChanged,
+          onBack: () => Navigator.pop(context),
+        ),
+        transitionDuration:
+            const Duration(milliseconds: 300), // Shortened from 400ms
+        reverseTransitionDuration:
+            const Duration(milliseconds: 250), // Shortened from 350ms
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Faster animation curve
+          var curvedAnimation = CurvedAnimation(
+            parent: animation,
+            curve: Curves.fastOutSlowIn, // More natural motion curve
+            reverseCurve: Curves.fastOutSlowIn,
+          );
+
+          // Optimized rect tween with custom curve
+          final rectTween = RectTween(
+            begin: sourceRect,
+            end: destinationRect,
+          );
+
+          // Optimized fade animation
+          final fadeTween = Tween<double>(
+            begin: 0.0,
+            end: 1.0,
+          ).chain(CurveTween(curve: Curves.easeOut)); // Smoother fade-in
+
+          // For the background color transition
+          final colorTween = ColorTween(
+            begin: Colors.transparent,
+            end: Colors.white,
+          );
+
+          return RepaintBoundary(
+            // Reduce repainting
+            child: Stack(
+              children: [
+                // Animate the background color
+                AnimatedBuilder(
+                  animation: animation,
+                  builder: (context, child) {
+                    return Container(
+                      color: colorTween.evaluate(curvedAnimation),
+                    );
+                  },
+                ),
+
+                // Container transform animation
+                AnimatedBuilder(
+                  animation: curvedAnimation,
+                  builder: (context, child) {
+                    final rect = rectTween.evaluate(curvedAnimation);
+                    if (rect == null) return const SizedBox();
+
+                    return Positioned.fromRect(
+                      rect: rect,
+                      child: FadeTransition(
+                        opacity: fadeTween.animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: child,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  // Fallback navigation with fade animation
+  void _navigateWithFade(BuildContext context) {
     Navigator.push(
       context,
       PageRouteBuilder(
@@ -256,12 +388,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
         transitionDuration: const Duration(milliseconds: 300),
         reverseTransitionDuration: const Duration(milliseconds: 300),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // Use smooth easeInOut curve like MultiImagePostWidget
           var curve = Curves.easeInOut;
           var curvedAnimation =
               CurvedAnimation(parent: animation, curve: curve);
 
-          // Combine fade and subtle scale for smooth transition
           return FadeTransition(
             opacity:
                 Tween<double>(begin: 0.0, end: 1.0).animate(curvedAnimation),

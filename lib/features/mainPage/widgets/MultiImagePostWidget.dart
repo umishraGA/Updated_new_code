@@ -6,6 +6,7 @@ class MultiImagePostWidget extends StatefulWidget {
   final BorderRadius? borderRadius;
   final Function(int)? onTap;
   final VoidCallback? onDoubleTap; // Add double tap callback for liking
+  final bool isDetailView; // Flag to indicate if this is in detail view
 
   const MultiImagePostWidget({
     super.key,
@@ -14,6 +15,7 @@ class MultiImagePostWidget extends StatefulWidget {
     this.borderRadius,
     this.onTap,
     this.onDoubleTap, // For handling likes on double tap
+    this.isDetailView = false, // Default to feed view
   });
 
   @override
@@ -188,11 +190,41 @@ class _MultiImagePostWidgetState extends State<MultiImagePostWidget>
                         onInteractionEnd: _onInteractionEnd,
                         child: Hero(
                           tag: 'multi-image-${widget.imagePaths[index]}',
+                          // Use flightShuttleBuilder for custom transitions
+                          flightShuttleBuilder: (
+                            BuildContext flightContext,
+                            Animation<double> animation,
+                            HeroFlightDirection flightDirection,
+                            BuildContext fromHeroContext,
+                            BuildContext toHeroContext,
+                          ) {
+                            // Create a smoother transition with proper sizing
+                            return AnimatedBuilder(
+                              animation: animation,
+                              builder: (context, child) {
+                                return Material(
+                                  color: Colors.transparent,
+                                  child: Image.asset(
+                                    widget.imagePaths[index],
+                                    fit: widget.isDetailView
+                                        ? BoxFit.contain
+                                        : BoxFit.cover,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    gaplessPlayback: true,
+                                  ),
+                                );
+                              },
+                            );
+                          },
                           child: Image.asset(
                             widget.imagePaths[index],
-                            fit: BoxFit.fitWidth,
+                            fit: widget.isDetailView
+                                ? BoxFit.contain
+                                : BoxFit.cover,
                             width: double.infinity,
                             height: widget.height,
+                            gaplessPlayback: true,
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
                                 width: double.infinity,
@@ -209,7 +241,7 @@ class _MultiImagePostWidgetState extends State<MultiImagePostWidget>
                       ),
 
                       // Zoom indicator (only visible when not zoomed in)
-                      if (!_isZooming)
+                      if (!_isZooming && !widget.isDetailView)
                         Padding(
                           padding: const EdgeInsets.all(12.0),
                           child: Container(

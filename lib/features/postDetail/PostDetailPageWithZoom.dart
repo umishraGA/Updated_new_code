@@ -628,64 +628,87 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
           if (_showDetails) ...[
             // Top bar with back button and username - with slide-in animation
             AnimatedPositioned(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutQuart,
               top: 0,
               left: 0,
               right: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withOpacity(0.97),
-                      Colors.white.withOpacity(0.9),
-                      Colors.white.withOpacity(0.0),
-                    ],
-                    stops: const [0.0, 0.6, 1.0],
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                builder: (context, value, child) {
+                  return Transform.translate(
+                    offset: Offset(0, -20 * (1 - value)), // Slide down effect
+                    child: Opacity(
+                      opacity: value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.97),
+                        Colors.white.withOpacity(0.9),
+                        Colors.white.withOpacity(0.0),
+                      ],
+                      stops: const [0.0, 0.6, 1.0],
+                    ),
                   ),
-                ),
-                padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Back button
-                    GestureDetector(
-                      onTap: widget.onBack,
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.black,
-                          size: 16,
+                  padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Back button
+                      GestureDetector(
+                        onTap: () {
+                          // Set _showDetails to false for smoother exit animation
+                          setState(() {
+                            _showDetails = false;
+                          });
+                          // Small delay before navigation
+                          Future.delayed(const Duration(milliseconds: 150), () {
+                            widget.onBack();
+                          });
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade200,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: Colors.black,
+                            size: 16,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
+                      const SizedBox(width: 16),
 
-                    // Username and followers (expanded section)
-                    const Expanded(
-                        child: SizedBox(
-                      width: 10,
-                    )),
+                      // Username and followers (expanded section)
+                      const Expanded(
+                          child: SizedBox(
+                        width: 10,
+                      )),
 
-                    // More options icon
-                    const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.more_vert,
-                          size: 24,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                  ],
+                      // More options icon
+                      const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.more_vert,
+                            size: 24,
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -697,103 +720,117 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
               bottom: 0,
               left: 0,
               right: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [
-                      Colors.white.withOpacity(0.97),
-                      Colors.white.withOpacity(0.9),
-                      Colors.white.withOpacity(0.0),
-                    ],
-                    stops: const [0.0, 0.6, 1.0],
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0.0, end: 1.0),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOut,
+                builder: (context, value, child) {
+                  return Transform.translate(
+                    offset: Offset(0, 30 * (1 - value)), // Slide up effect
+                    child: Opacity(
+                      opacity: value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        Colors.white.withOpacity(0.97),
+                        Colors.white.withOpacity(0.9),
+                        Colors.white.withOpacity(0.0),
+                      ],
+                      stops: const [0.0, 0.6, 1.0],
+                    ),
                   ),
-                ),
-                padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Description with Read more/less button
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: SimpleReadMoreWidget(
-                        text: widget.description,
-                        trimLines: 3,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontFamily: 'Poppins',
-                          height: 1.4,
-                        ),
-                        trimCollapsedButtonStyle: const TextStyle(
-                          color: primaryRed,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          fontFamily: 'Poppins',
+                  padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Description with Read more/less button
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: SimpleReadMoreWidget(
+                          text: widget.description,
+                          trimLines: 3,
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontFamily: 'Poppins',
+                            height: 1.4,
+                          ),
+                          trimCollapsedButtonStyle: const TextStyle(
+                            color: primaryRed,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontFamily: 'Poppins',
+                          ),
                         ),
                       ),
-                    ),
 
-                    // Location
-                    if (widget.location.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              color: Colors.grey.shade700,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                widget.location,
+                      // Location
+                      if (widget.location.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.location_on,
+                                color: Colors.grey.shade700,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  widget.location,
+                                  style: TextStyle(
+                                    color: Colors.grey.shade700,
+                                    fontSize: 14,
+                                    fontFamily: 'Poppins',
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Media type indicator
+                      if (widget.mediaType != PostMediaType.image)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            children: [
+                              Icon(
+                                widget.mediaType == PostMediaType.video
+                                    ? Icons.videocam
+                                    : Icons.photo_library,
+                                color: Colors.grey.shade700,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                widget.mediaType == PostMediaType.video
+                                    ? 'Video'
+                                    : 'Gallery',
                                 style: TextStyle(
                                   color: Colors.grey.shade700,
                                   fontSize: 14,
                                   fontFamily: 'Poppins',
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
 
-                    // Media type indicator
-                    if (widget.mediaType != PostMediaType.image)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          children: [
-                            Icon(
-                              widget.mediaType == PostMediaType.video
-                                  ? Icons.videocam
-                                  : Icons.photo_library,
-                              color: Colors.grey.shade700,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              widget.mediaType == PostMediaType.video
-                                  ? 'Video'
-                                  : 'Gallery',
-                              style: TextStyle(
-                                color: Colors.grey.shade700,
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                    // Action bar
-                    _buildActionBar(context),
-                  ],
+                      // Action bar
+                      _buildActionBar(context),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -878,12 +915,20 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
               color: Colors.white,
               child: Hero(
                 tag: 'image-${widget.postImage}',
+                createRectTween: (begin, end) {
+                  // Create a custom RectTween for smoother animation
+                  return RectTween(
+                    begin: begin,
+                    end: end,
+                  );
+                },
                 child: Center(
                   child: Image.asset(
                     widget.postImage,
                     fit: BoxFit
                         .contain, // Use contain for proper zooming experience
                     alignment: Alignment.center,
+                    gaplessPlayback: true, // Prevent image flicker
                     frameBuilder:
                         (context, child, frame, wasSynchronouslyLoaded) {
                       // This creates a smoother transition by matching the initial layout
@@ -946,6 +991,10 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                 imagePaths: allImages,
                 height: double.infinity,
                 onTap: (_) => _toggleDetails(),
+                borderRadius:
+                    BorderRadius.zero, // Remove border radius in detail view
+                isDetailView:
+                    true, // Flag this as detail view for proper transitions
               ),
             ),
           ),
