@@ -22,6 +22,45 @@ class SocialFeedWidget extends StatefulWidget {
 class _SocialFeedWidgetState extends State<SocialFeedWidget> {
   // Map to track follow state for each user
   final Map<String, bool> _followStates = {};
+  bool _isTabBarSticky = false;
+  final GlobalKey _tabBarKey = GlobalKey();
+  double _tabBarPosition = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Add listener to detect when tab bar should become sticky
+    widget.scrollController.addListener(_updateTabBarPosition);
+  }
+
+  @override
+  void dispose() {
+    widget.scrollController.removeListener(_updateTabBarPosition);
+    super.dispose();
+  }
+
+  void _updateTabBarPosition() {
+    final RenderBox? renderBox =
+        _tabBarKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox != null) {
+      final tabBarPosition = renderBox.localToGlobal(Offset.zero).dy;
+      final topPadding = MediaQuery.of(context).padding.top;
+
+      // Add top padding to the threshold to account for system status bar
+      if (tabBarPosition <= (kToolbarHeight + topPadding) && !_isTabBarSticky) {
+        setState(() {
+          _isTabBarSticky = true;
+          _tabBarPosition = tabBarPosition;
+        });
+      } else if (tabBarPosition > (kToolbarHeight + topPadding) &&
+          _isTabBarSticky) {
+        setState(() {
+          _isTabBarSticky = false;
+        });
+      }
+    }
+  }
 
   void _handleFollowChanged(String username, bool isFollowing) {
     setState(() {
@@ -125,47 +164,71 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
       },
     ];
 
-    return ListView(
-      controller: widget.scrollController,
-      padding: const EdgeInsets.only(
-          bottom: 120), // Increase bottom padding for the floating nav bar
+    return Stack(
       children: [
-        // Top bar with location and profile
-        _buildTopBar(context),
+        // Main content
+        ListView(
+          controller: widget.scrollController,
+          padding: const EdgeInsets.only(bottom: 120),
+          children: [
+            // Top bar with location and profile
+            _buildTopBar(context),
 
-        // Stories row
-        _buildStoriesRow(context),
+            // Stories row
+            _buildStoriesRow(context),
 
-        // Tab bar (For you / Following)
-        const TabBarWidget(),
+            // Tab bar placeholder for height (real tab bar will be in stack)
+            Container(
+              key: _tabBarKey,
+              child: const TabBarWidget(),
+            ),
 
-        // Multiple posts
-        ...posts.map((post) {
-          final String username = post['username'] as String;
+            // Multiple posts
+            ...posts.map((post) {
+              final String username = post['username'] as String;
+              final String postId =
+                  post['postImage'].toString().hashCode.toString();
 
-          return PostCardWidget(
-            profileImage: post['profileImage'] as String,
-            username: username,
-            date: post['date'] as String,
-            description: post['description'] as String,
-            postImage: post['postImage'] as String,
-            likes: post['likes'] as int,
-            comments: post['comments'] as int,
-            mediaType: post.containsKey('mediaType')
-                ? post['mediaType'] as PostMediaType
-                : PostMediaType.image,
-            videoPath: post.containsKey('videoPath')
-                ? post['videoPath'] as String
-                : null,
-            additionalImages: post.containsKey('additionalImages')
-                ? (post['additionalImages'] as List<String>)
-                : null,
-            isFollowing: _isFollowing(username),
-            onFollowChanged: (isFollowing) =>
-                _handleFollowChanged(username, isFollowing),
-            onTap: () => _navigateToPostDetail(context, post),
-          );
-        }),
+              return PostCardWidget(
+                profileImage: post['profileImage'] as String,
+                username: username,
+                date: post['date'] as String,
+                description: post['description'] as String,
+                postImage: post['postImage'] as String,
+                likes: post['likes'] as int,
+                comments: post['comments'] as int,
+                mediaType: post.containsKey('mediaType')
+                    ? post['mediaType'] as PostMediaType
+                    : PostMediaType.image,
+                videoPath: post.containsKey('videoPath')
+                    ? post['videoPath'] as String
+                    : null,
+                additionalImages: post.containsKey('additionalImages')
+                    ? (post['additionalImages'] as List<String>)
+                    : null,
+                isFollowing: _isFollowing(username),
+                onFollowChanged: (isFollowing) =>
+                    _handleFollowChanged(username, isFollowing),
+                onTap: () => _navigateToPostDetail(context, post),
+              );
+            }),
+          ],
+        ),
+
+        // Sticky tab bar
+        if (_isTabBarSticky)
+          Positioned(
+            top: MediaQuery.of(context).padding.top,
+            left: 0,
+            right: 0,
+            child: Material(
+              elevation: 2,
+              child: Container(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: const TabBarWidget(),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -241,7 +304,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
           GestureDetector(
             onTap: () => _navigateToLocationSearch(context),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: const Color(0xFF426DB3).withOpacity(0.23),
                 borderRadius: BorderRadius.circular(4),
@@ -261,7 +324,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
                 Row(
                   children: [
                     const Text(
-                      'John Doe',
+                      'Charbag',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 18,

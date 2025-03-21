@@ -98,7 +98,8 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       backgroundColor: theme.colorScheme.surface,
       // Remove the app bar since we're including it in the content
       body: SafeArea(
-        child: screens[_selectedIndex],
+        bottom: false,
+        child: screens[_selectedIndex], // Don't add padding at the bottom
       ),
       bottomNavigationBar: _showLocationSearch
           ? null
@@ -106,13 +107,13 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               animation: _hideBottomBarAnimController,
               builder: (context, child) {
                 return Transform.translate(
-                  offset: Offset(0, _hideBottomBarAnimController.value * 100),
+                  offset: Offset(0, _hideBottomBarAnimController.value * 150),
                   child: child,
                 );
               },
               child: _buildBottomNavBar(theme),
             ),
-      extendBody: true,
+      extendBody: true, // Extend content behind the bottom navigation bar
       resizeToAvoidBottomInset: true,
     );
   }

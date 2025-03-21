@@ -235,6 +235,8 @@ class _CommentsSectionState extends State<CommentsSection> {
                               hintText: 'Write a reply...',
                               hintStyle: TextStyle(fontSize: 13),
                               border: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              enabledBorder: InputBorder.none,
                               contentPadding:
                                   EdgeInsets.symmetric(vertical: 10),
                             ),

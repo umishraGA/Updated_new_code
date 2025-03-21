@@ -212,6 +212,8 @@ class _CommentInputWidgetState extends State<CommentInputWidget> {
                         fontSize: 14,
                       ),
                       border: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      enabledBorder: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     textCapitalization: TextCapitalization.sentences,

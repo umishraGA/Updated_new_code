@@ -318,6 +318,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                             fontFamily: 'Poppins',
                           ),
                           border: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
                           contentPadding:
                               const EdgeInsets.symmetric(vertical: 12),
                         ),

@@ -56,8 +56,9 @@ class _TabBarWidgetState extends State<TabBarWidget> {
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.black,//isSelected ? theme.colorScheme.primary : Colors.grey,
-              fontWeight: isSelected ? FontWeight.w500 : FontWeight.w600,
+              color: Colors
+                  .black, //isSelected ? theme.colorScheme.primary : Colors.grey,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               fontSize: 16,
             ),
           ),
