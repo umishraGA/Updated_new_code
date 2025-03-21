@@ -24,7 +24,11 @@ class MultiImagePostWidget extends StatefulWidget {
 
 class _MultiImagePostWidgetState extends State<MultiImagePostWidget>
     with SingleTickerProviderStateMixin {
-  final PageController _pageController = PageController();
+  final PageController _pageController = PageController(
+    initialPage: 0,
+    viewportFraction: 1.0,
+    keepPage: true,
+  );
   late TransformationController _transformationController;
   late AnimationController _animationController;
   Animation<Matrix4>? _animation;
@@ -47,6 +51,29 @@ class _MultiImagePostWidgetState extends State<MultiImagePostWidget>
           _transformationController.value = _animation!.value;
         }
       });
+
+    // Jump to first page immediately without animation
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(MultiImagePostWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // If image paths changed, reset to the first page
+    if (oldWidget.imagePaths != widget.imagePaths) {
+      _currentPage = 0;
+      // Jump to first page without animation when content changes
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(0);
+        }
+      });
+    }
   }
 
   @override
@@ -166,6 +193,11 @@ class _MultiImagePostWidgetState extends State<MultiImagePostWidget>
                 }
               });
             },
+            // Prevent initial animation by setting this to false
+            padEnds: false,
+            // Ensure viewport fraction is 1.0 to avoid partial visibility of adjacent pages
+            pageSnapping: true,
+            clipBehavior: Clip.none,
             itemBuilder: (context, index) {
               return GestureDetector(
                 onDoubleTap:

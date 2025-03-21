@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
+import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
 import 'package:myapp/features/settings/SettingsPage.dart';
 import 'package:myapp/features/utsav/views/UtsavPage.dart';
-
-import 'widgets/LocationSearchWidget.dart';
-import 'widgets/SocialFeedWidget.dart';
 
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
@@ -69,6 +68,20 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     });
   }
 
+  void _hideBottomBar() {
+    setState(() {
+      _isBottomBarVisible = false;
+      _hideBottomBarAnimController.forward();
+    });
+  }
+
+  void _showBottomBar() {
+    setState(() {
+      _isBottomBarVisible = true;
+      _hideBottomBarAnimController.reverse();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -84,7 +97,17 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               children: [
                 // Scrollable content
                 Expanded(
-                  child: SocialFeedWidget(scrollController: _scrollController),
+                  child: SocialFeedWidget(
+                    scrollController: _scrollController,
+                    onDetailViewVisible: (isVisible) {
+                      // Hide the bottom navigation bar when detail view is visible
+                      if (isVisible) {
+                        _hideBottomBar();
+                      } else {
+                        _showBottomBar();
+                      }
+                    },
+                  ),
                 ),
               ],
             ),
