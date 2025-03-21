@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
@@ -47,10 +46,10 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
     // Add listener to detect when tab bar should become sticky
     widget.scrollController.addListener(_updateTabBarPosition);
 
-    // Initialize animation controller for transitions
+    // Initialize animation controller for transitions with smoother timing
     _transitionController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 250),
     );
 
     _fadeAnimation = Tween<double>(
@@ -58,44 +57,23 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
       end: 0.0,
     ).animate(CurvedAnimation(
       parent: _transitionController,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Curves.easeOutQuart,
+      reverseCurve: Curves.easeInQuart,
     ));
-
-    // Set full screen mode when widget initializes
-    _setFullScreen();
   }
 
   @override
   void dispose() {
     widget.scrollController.removeListener(_updateTabBarPosition);
     _transitionController.dispose();
-    // Restore system UI when widget is disposed
-    _restoreSystemUI();
     super.dispose();
-  }
-
-  // Set full screen mode by hiding system UI
-  void _setFullScreen() {
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [], // Hide both status bar and navigation bar
-    );
-  }
-
-  // Restore system UI when leaving the screen
-  void _restoreSystemUI() {
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values, // Show all system overlays
-    );
   }
 
   void _updateTabBarPosition() {
     final RenderBox? renderBox =
         _tabBarKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null) {
-      final tabBarPosition = renderBox.localToGlobal(Offset.zero).dy + 30;
+      final tabBarPosition = renderBox.localToGlobal(Offset.zero).dy + 56;
       final topPadding = MediaQuery.of(context).padding.top;
 
       // Add top padding to the threshold to account for system status bar
@@ -219,10 +197,25 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
       onWillPop: () async {
         // If showing post detail, go back to feed instead of exiting app
         if (_showingPostDetail) {
+          // Notify parent widget that detail view is closing
+          widget.onDetailViewVisible?.call(false);
+
+          // Start smooth exit animation sequence
           setState(() {
-            _showingPostDetail = false;
+            _isPostDetailExiting = true;
           });
-          _transitionController.reverse();
+
+          // Wait for exit animations to complete before changing view state
+          await Future.delayed(const Duration(milliseconds: 200));
+
+          if (mounted) {
+            setState(() {
+              _showingPostDetail = false;
+              _isPostDetailExiting = false; // Reset flag
+            });
+            _transitionController.reverse();
+          }
+
           return false;
         }
         return true;
@@ -299,22 +292,17 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
                             // Save post detail and start transition
                             _postDetail = post;
 
-                            // Begin fade out animation of main content
-                            _transitionController.forward();
-
                             // Notify parent widget that detail view will be shown
                             widget.onDetailViewVisible?.call(true);
 
-                            // Show the detail view after a short delay for smoother transition
-                            Future.delayed(const Duration(milliseconds: 50),
-                                () {
-                              if (mounted) {
-                                setState(() {
-                                  _showingPostDetail = true;
-                                  // Start with detail appearing to scale up
-                                  _isPostDetailExiting = false;
-                                });
-                              }
+                            // Begin fade out animation of main content
+                            _transitionController.forward();
+
+                            // Show the detail view immediately with exit animation set to false
+                            // This ensures the detail view is shown with proper initial animation state
+                            setState(() {
+                              _showingPostDetail = true;
+                              _isPostDetailExiting = false;
                             });
                           },
                         );
@@ -358,9 +346,6 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
 
     // Save post detail for viewing
     _postDetail = post;
-
-    // Ensure fullscreen is maintained during transition
-    _setFullScreen();
 
     // Start fade out animation then show detail view
     _transitionController.forward().then((_) {
@@ -571,71 +556,77 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
     final post = _postDetail;
     final String username = post['username'] as String;
 
-    // Ensure fullscreen is maintained
-    _setFullScreen();
+    // Use TweenAnimationBuilder for a more controlled initial animation when opening
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.95, end: 1.0),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      builder: (context, scale, child) {
+        // Only apply the scale animation when opening, not when closing
+        final effectiveScale = _isPostDetailExiting ? 0.9 : scale;
 
-    return AnimatedOpacity(
-      opacity: _isPostDetailExiting ? 0.0 : 1.0,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-      child: AnimatedScale(
-        scale: _isPostDetailExiting ? 0.95 : 1.0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        child: Material(
-          color: Colors.white,
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            left: false,
-            right: false,
-            child: PostDetailPageWithZoom(
-              key: const ValueKey('detail-page'),
-              username: username,
-              followers: '15k',
-              postImage: post['postImage'] as String,
-              profileImage: post['profileImage'] as String,
-              description: post['description'] as String,
-              location: 'Location',
-              mediaType: post.containsKey('mediaType')
-                  ? post['mediaType'] as PostMediaType
-                  : PostMediaType.image,
-              videoPath: post.containsKey('videoPath')
-                  ? post['videoPath'] as String
-                  : '',
-              additionalImages: post.containsKey('additionalImages')
-                  ? (post['additionalImages'] as List<String>)
-                  : [],
-              isFollowing: _isFollowing(username),
-              onFollowChanged: (isFollowing) =>
-                  _handleFollowChanged(username, isFollowing),
-              onBack: () {
-                // Notify parent widget that detail view is closing
-                widget.onDetailViewVisible?.call(false);
+        return AnimatedOpacity(
+          opacity: _isPostDetailExiting ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          child: Transform.scale(
+            scale: effectiveScale,
+            child: Material(
+              color: Colors.white,
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                left: false,
+                right: false,
+                child: PostDetailPageWithZoom(
+                  key: const ValueKey('detail-page'),
+                  username: username,
+                  followers: '15k',
+                  postImage: post['postImage'] as String,
+                  profileImage: post['profileImage'] as String,
+                  description: post['description'] as String,
+                  location: 'Location',
+                  mediaType: post.containsKey('mediaType')
+                      ? post['mediaType'] as PostMediaType
+                      : PostMediaType.image,
+                  videoPath: post.containsKey('videoPath')
+                      ? post['videoPath'] as String
+                      : '',
+                  additionalImages: post.containsKey('additionalImages')
+                      ? (post['additionalImages'] as List<String>)
+                      : [],
+                  isFollowing: _isFollowing(username),
+                  onFollowChanged: (isFollowing) =>
+                      _handleFollowChanged(username, isFollowing),
+                  onBack: () {
+                    // Notify parent widget that detail view is closing
+                    widget.onDetailViewVisible?.call(false);
 
-                // Start smooth exit animation sequence
-                setState(() {
-                  _isPostDetailExiting = true;
-                });
-
-                // Wait for exit animations to complete before changing view state
-                Future.delayed(const Duration(milliseconds: 250), () {
-                  if (mounted) {
-                    // Reset post detail visibility
+                    // Start smooth exit animation sequence
                     setState(() {
-                      _showingPostDetail = false;
-                      _isPostDetailExiting = false; // Reset flag
+                      _isPostDetailExiting = true;
                     });
 
-                    // Start the fade animation for the main content
-                    _transitionController.reverse();
-                  }
-                });
-              },
+                    // Wait for exit animations to complete before changing view state
+                    Future.delayed(const Duration(milliseconds: 200), () {
+                      if (mounted) {
+                        // Reset post detail visibility
+                        setState(() {
+                          _showingPostDetail = false;
+                          _isPostDetailExiting = false; // Reset flag
+                        });
+
+                        // Start the fade animation for the main content
+                        _transitionController.reverse();
+                      }
+                    });
+                  },
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

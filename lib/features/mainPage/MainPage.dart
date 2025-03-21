@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
 import 'package:myapp/features/settings/SettingsPage.dart';
@@ -46,13 +47,34 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
         }
       }
     });
+
+    // Set full screen mode for edge-to-edge experience
+    _setFullScreen();
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
     _hideBottomBarAnimController.dispose();
+    // Restore system UI when disposing
+    _restoreSystemUI();
     super.dispose();
+  }
+
+  // Set full screen mode by hiding system UI
+  void _setFullScreen() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.immersiveSticky,
+      overlays: [], // Hide both status bar and navigation bar
+    );
+  }
+
+  // Restore system UI when leaving the screen
+  void _restoreSystemUI() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values, // Show all system overlays
+    );
   }
 
   void _onItemTapped(int index) {
@@ -120,10 +142,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       // Remove the app bar since we're including it in the content
-      body: SafeArea(
-        bottom: false,
-        child: screens[_selectedIndex], // Don't add padding at the bottom
-      ),
+      body: screens[_selectedIndex], // Don't wrap in SafeArea for edge-to-edge
       bottomNavigationBar: _showLocationSearch
           ? null
           : AnimatedBuilder(
@@ -137,6 +156,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               child: _buildBottomNavBar(theme),
             ),
       extendBody: true, // Extend content behind the bottom navigation bar
+      extendBodyBehindAppBar: true, // Extend content behind the app bar area
       resizeToAvoidBottomInset: true,
     );
   }
