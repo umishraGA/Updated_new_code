@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
@@ -19,12 +20,19 @@ class SocialFeedWidget extends StatefulWidget {
   State<SocialFeedWidget> createState() => _SocialFeedWidgetState();
 }
 
-class _SocialFeedWidgetState extends State<SocialFeedWidget> {
+class _SocialFeedWidgetState extends State<SocialFeedWidget>
+    with SingleTickerProviderStateMixin {
   // Map to track follow state for each user
   final Map<String, bool> _followStates = {};
   bool _isTabBarSticky = false;
   final GlobalKey _tabBarKey = GlobalKey();
   double _tabBarPosition = 0.0;
+  bool _showingPostDetail = false;
+  Map<String, Object> _postDetail = {};
+
+  // Animation controller for smoother transitions
+  late AnimationController _transitionController;
+  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
@@ -32,19 +40,56 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
 
     // Add listener to detect when tab bar should become sticky
     widget.scrollController.addListener(_updateTabBarPosition);
+
+    // Initialize animation controller for transitions
+    _transitionController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    _fadeAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(
+      parent: _transitionController,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    ));
+
+    // Set full screen mode when widget initializes
+    _setFullScreen();
   }
 
   @override
   void dispose() {
     widget.scrollController.removeListener(_updateTabBarPosition);
+    _transitionController.dispose();
+    // Restore system UI when widget is disposed
+    _restoreSystemUI();
     super.dispose();
+  }
+
+  // Set full screen mode by hiding system UI
+  void _setFullScreen() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.immersiveSticky,
+      overlays: [], // Hide both status bar and navigation bar
+    );
+  }
+
+  // Restore system UI when leaving the screen
+  void _restoreSystemUI() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values, // Show all system overlays
+    );
   }
 
   void _updateTabBarPosition() {
     final RenderBox? renderBox =
         _tabBarKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox != null) {
-      final tabBarPosition = renderBox.localToGlobal(Offset.zero).dy;
+      final tabBarPosition = renderBox.localToGlobal(Offset.zero).dy + 30;
       final topPadding = MediaQuery.of(context).padding.top;
 
       // Add top padding to the threshold to account for system status bar
@@ -164,39 +209,173 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
       },
     ];
 
-    return Stack(
-      children: [
-        // Main content
-        ListView(
-          controller: widget.scrollController,
-          padding: const EdgeInsets.only(bottom: 120),
+    return WillPopScope(
+      onWillPop: () async {
+        // If showing post detail, go back to feed instead of exiting app
+        if (_showingPostDetail) {
+          setState(() {
+            _showingPostDetail = false;
+          });
+          _transitionController.reverse();
+          return false;
+        }
+        return true;
+      },
+      child: SafeArea(
+        // Don't add padding to edges for true full screen experience
+        top: false,
+        bottom: false,
+        left: false,
+        right: false,
+        child: Stack(
           children: [
-            // Top bar with location and profile
-            _buildTopBar(context),
+            // Main content - always rendered but with adjustable opacity
+            AnimatedBuilder(
+              animation: _fadeAnimation,
+              builder: (context, child) {
+                return Opacity(
+                  opacity: _fadeAnimation.value,
+                  child: IgnorePointer(
+                    // Disable interaction when detail view is showing
+                    ignoring: _showingPostDetail,
+                    child: child,
+                  ),
+                );
+              },
+              child: Stack(
+                children: [
+                  // Main content
+                  ListView.builder(
+                    key: const PageStorageKey<String>('feed-list-view'),
+                    controller: widget.scrollController,
+                    // Add padding at top to avoid status bar overlap
+                    padding: const EdgeInsets.only(bottom: 120),
+                    itemCount:
+                        posts.length + 3, // Top bar, stories, tab bar + posts
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        return _buildTopBar(context);
+                      } else if (index == 1) {
+                        return _buildStoriesRow(context);
+                      } else if (index == 2) {
+                        return Container(
+                          key: _tabBarKey,
+                          child: const TabBarWidget(),
+                        );
+                      } else {
+                        final post = posts[index - 3];
+                        final String username = post['username'] as String;
+                        final String postId =
+                            post['postImage'].toString().hashCode.toString();
 
-            // Stories row
-            _buildStoriesRow(context),
+                        return PostCardWidget(
+                          key: ValueKey('post-$postId'),
+                          profileImage: post['profileImage'] as String,
+                          username: username,
+                          date: post['date'] as String,
+                          description: post['description'] as String,
+                          postImage: post['postImage'] as String,
+                          likes: post['likes'] as int,
+                          comments: post['comments'] as int,
+                          mediaType: post.containsKey('mediaType')
+                              ? post['mediaType'] as PostMediaType
+                              : PostMediaType.image,
+                          videoPath: post.containsKey('videoPath')
+                              ? post['videoPath'] as String
+                              : null,
+                          additionalImages: post.containsKey('additionalImages')
+                              ? (post['additionalImages'] as List<String>)
+                              : null,
+                          isFollowing: _isFollowing(username),
+                          onFollowChanged: (isFollowing) =>
+                              _handleFollowChanged(username, isFollowing),
+                          onTap: () {
+                            // Save post detail and start transition
+                            _postDetail = post;
+                            _transitionController.forward();
 
-            // Tab bar placeholder for height (real tab bar will be in stack)
-            Container(
-              key: _tabBarKey,
-              child: const TabBarWidget(),
+                            // Wait for animation to complete before showing detail
+                            Future.delayed(const Duration(milliseconds: 300),
+                                () {
+                              setState(() {
+                                _showingPostDetail = true;
+                              });
+                            });
+                          },
+                        );
+                      }
+                    },
+                  ),
+
+                  // Sticky tab bar
+                  if (_isTabBarSticky)
+                    Positioned(
+                      top: 0, // Position at top of screen in full screen mode
+                      left: 0,
+                      right: 0,
+                      child: Material(
+                        elevation: 2,
+                        child: Container(
+                          // Add additional top padding for status bar
+                          padding: EdgeInsets.only(
+                              top: MediaQuery.of(context).padding.top),
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          child: const TabBarWidget(),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
 
-            // Multiple posts
-            ...posts.map((post) {
-              final String username = post['username'] as String;
-              final String postId =
-                  post['postImage'].toString().hashCode.toString();
+            // Post detail view with animation
+            if (_showingPostDetail) _buildPostDetailView(),
+          ],
+        ),
+      ),
+    );
+  }
 
-              return PostCardWidget(
-                profileImage: post['profileImage'] as String,
+  void _navigateToPostDetail(BuildContext context, Map<String, Object> post) {
+    // Save current scroll position before navigating
+    final currentScrollPosition = widget.scrollController.position.pixels;
+    final String username = post['username'] as String;
+
+    // Save post detail for viewing
+    _postDetail = post;
+
+    // Ensure fullscreen is maintained during transition
+    _setFullScreen();
+
+    // Start fade out animation then show detail view
+    _transitionController.forward().then((_) {
+      setState(() {
+        _showingPostDetail = true;
+      });
+
+      // Navigate using optimized page route
+      Navigator.of(context).push(
+        PageRouteBuilder(
+          // Make the page transparent for our own animation
+          opaque: false,
+          barrierColor: Colors.transparent,
+          // Use minimal duration since we're handling our own animation
+          transitionDuration: const Duration(milliseconds: 100),
+          reverseTransitionDuration: const Duration(milliseconds: 100),
+          pageBuilder: (context, animation, secondaryAnimation) => Material(
+            type: MaterialType.transparency,
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              left: false,
+              right: false,
+              child: PostDetailPageWithZoom(
                 username: username,
-                date: post['date'] as String,
-                description: post['description'] as String,
+                followers: '15k',
                 postImage: post['postImage'] as String,
-                likes: post['likes'] as int,
-                comments: post['comments'] as int,
+                profileImage: post['profileImage'] as String,
+                description: post['description'] as String,
+                location: 'Location',
                 mediaType: post.containsKey('mediaType')
                     ? post['mediaType'] as PostMediaType
                     : PostMediaType.image,
@@ -209,80 +388,34 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
                 isFollowing: _isFollowing(username),
                 onFollowChanged: (isFollowing) =>
                     _handleFollowChanged(username, isFollowing),
-                onTap: () => _navigateToPostDetail(context, post),
-              );
-            }),
-          ],
-        ),
+                onBack: () {
+                  Navigator.of(context).pop();
 
-        // Sticky tab bar
-        if (_isTabBarSticky)
-          Positioned(
-            top: MediaQuery.of(context).padding.top,
-            left: 0,
-            right: 0,
-            child: Material(
-              elevation: 2,
-              child: Container(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: const TabBarWidget(),
+                  // Reset state and restore scroll position
+                  setState(() {
+                    _showingPostDetail = false;
+                  });
+
+                  // Reverse animation
+                  _transitionController.reverse();
+
+                  // Restore scroll position
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (widget.scrollController.hasClients) {
+                      widget.scrollController.jumpTo(currentScrollPosition);
+                    }
+                  });
+                },
               ),
             ),
           ),
-      ],
-    );
-  }
-
-  void _navigateToPostDetail(BuildContext context, Map<String, Object> post) {
-    // Save current scroll position before navigating
-    final currentScrollPosition = widget.scrollController.position.pixels;
-    final String username = post['username'] as String;
-
-    // Create a callback function to restore scroll position
-    void onBack() {
-      Navigator.of(context).pop();
-      // Restore scroll position after returning
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (widget.scrollController.hasClients) {
-          widget.scrollController.jumpTo(currentScrollPosition);
-        }
-      });
-    }
-
-    // Determine media type
-    final PostMediaType mediaType = post.containsKey('mediaType')
-        ? post['mediaType'] as PostMediaType
-        : PostMediaType.image;
-
-    // Get video path if applicable
-    final String? videoPath =
-        post.containsKey('videoPath') ? post['videoPath'] as String : null;
-
-    // Get additional images if applicable
-    final List<String>? additionalImages = post.containsKey('additionalImages')
-        ? post['additionalImages'] as List<String>
-        : null;
-
-    // Navigate using direct route for better control over the back navigation
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => PostDetailPageWithZoom(
-          username: username,
-          followers: '15k',
-          postImage: post['postImage'] as String,
-          profileImage: post['profileImage'] as String,
-          description: post['description'] as String,
-          location: 'Location',
-          mediaType: mediaType,
-          videoPath: videoPath,
-          additionalImages: additionalImages,
-          isFollowing: _isFollowing(username),
-          onFollowChanged: (isFollowing) =>
-              _handleFollowChanged(username, isFollowing),
-          onBack: onBack,
+          // No transition effect from PageRouteBuilder - we handle it ourselves
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return child;
+          },
         ),
-      ),
-    );
+      );
+    });
   }
 
   void _navigateToLocationSearch(BuildContext context) {
@@ -297,7 +430,14 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
 
   Widget _buildTopBar(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(left: 18, right: 18, top: 16, bottom: 22),
+      padding: EdgeInsets.only(
+          left: 18,
+          right: 18,
+          top: 16 +
+              MediaQuery.of(context)
+                  .padding
+                  .top, // Add status bar height padding
+          bottom: 22),
       child: Row(
         children: [
           // Location icon and address
@@ -405,6 +545,71 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
             storyIndex: index,
           );
         },
+      ),
+    );
+  }
+
+  // Post detail view within the stack
+  Widget _buildPostDetailView() {
+    if (!_showingPostDetail) return const SizedBox.shrink();
+
+    final post = _postDetail;
+    final String username = post['username'] as String;
+
+    // Ensure fullscreen is maintained
+    _setFullScreen();
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.95, end: 1.0),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: value,
+          child: Opacity(
+            opacity: value,
+            child: child,
+          ),
+        );
+      },
+      child: Material(
+        color: Colors.white,
+        child: SafeArea(
+          top: false,
+          bottom: false,
+          left: false,
+          right: false,
+          child: PostDetailPageWithZoom(
+            key: const ValueKey('detail-page'),
+            username: username,
+            followers: '15k',
+            postImage: post['postImage'] as String,
+            profileImage: post['profileImage'] as String,
+            description: post['description'] as String,
+            location: 'Location',
+            mediaType: post.containsKey('mediaType')
+                ? post['mediaType'] as PostMediaType
+                : PostMediaType.image,
+            videoPath: post.containsKey('videoPath')
+                ? post['videoPath'] as String
+                : '',
+            additionalImages: post.containsKey('additionalImages')
+                ? (post['additionalImages'] as List<String>)
+                : [],
+            isFollowing: _isFollowing(username),
+            onFollowChanged: (isFollowing) =>
+                _handleFollowChanged(username, isFollowing),
+            onBack: () {
+              // First animate out
+              setState(() {
+                _showingPostDetail = false;
+              });
+
+              // Reverse the fade animation
+              _transitionController.reverse();
+            },
+          ),
+        ),
       ),
     );
   }

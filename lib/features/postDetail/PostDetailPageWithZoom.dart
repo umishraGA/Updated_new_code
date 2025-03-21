@@ -146,14 +146,14 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     _transformationController.dispose();
 
     // Restore system UI overlay style when leaving
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ));
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
+    // SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    //   statusBarColor: Colors.transparent,
+    //   statusBarIconBrightness: Brightness.dark,
+    // ));
+    // SystemChrome.setEnabledSystemUIMode(
+    //   SystemUiMode.manual,
+    //   overlays: SystemUiOverlay.values,
+    // );
 
     super.dispose();
   }
@@ -598,297 +598,301 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     const Color primaryRed = Color(0xFFEF3340);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        fit: StackFit.expand, // Make stack fill the entire screen
-        children: [
-          // Main content - centered and full screen
-          Positioned.fill(
-            child: _buildMediaContent(),
-          ),
-
-          // Animated heart overlay on double tap
-          if (_showBigHeart)
-            Center(
-              child: AnimatedBuilder(
-                animation: _scaleAnimation,
-                builder: (context, child) {
-                  return Transform.scale(
-                    scale: _scaleAnimation.value,
-                    child: Icon(
-                      Icons.favorite,
-                      color: Colors.red.withOpacity(0.8),
-                      size: 120,
-                    ),
-                  );
-                },
+        backgroundColor: Colors.white,
+        body: Container(
+          child: Stack(
+            fit: StackFit.expand, // Make stack fill the entire screen
+            children: [
+              // Main content - centered and full screen
+              Positioned.fill(
+                child: _buildMediaContent(),
               ),
-            ),
 
-          if (_showDetails) ...[
-            // Top bar with back button and username - with slide-in animation
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutQuart,
-              top: 0,
-              left: 0,
-              right: 0,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-                builder: (context, value, child) {
-                  return Transform.translate(
-                    offset: Offset(0, -20 * (1 - value)), // Slide down effect
-                    child: Opacity(
-                      opacity: value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withOpacity(0.97),
-                        Colors.white.withOpacity(0.9),
-                        Colors.white.withOpacity(0.0),
-                      ],
-                      stops: const [0.0, 0.6, 1.0],
-                    ),
+              // Animated heart overlay on double tap
+              if (_showBigHeart)
+                Center(
+                  child: AnimatedBuilder(
+                    animation: _scaleAnimation,
+                    builder: (context, child) {
+                      return Transform.scale(
+                        scale: _scaleAnimation.value,
+                        child: Icon(
+                          Icons.favorite,
+                          color: Colors.red.withOpacity(0.8),
+                          size: 120,
+                        ),
+                      );
+                    },
                   ),
-                  padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Back button
-                      GestureDetector(
-                        onTap: () {
-                          // Set _showDetails to false for smoother exit animation
-                          setState(() {
-                            _showDetails = false;
-                          });
-                          // Small delay before navigation
-                          Future.delayed(const Duration(milliseconds: 150), () {
-                            widget.onBack();
-                          });
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_ios_new,
-                            color: Colors.black,
-                            size: 16,
-                          ),
+                ),
+
+              if (_showDetails) ...[
+                // Top bar with back button and username - with slide-in animation
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutQuart,
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                    builder: (context, value, child) {
+                      return Transform.translate(
+                        offset:
+                            Offset(0, -20 * (1 - value)), // Slide down effect
+                        child: Opacity(
+                          opacity: value,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withOpacity(0.97),
+                            Colors.white.withOpacity(0.9),
+                            Colors.white.withOpacity(0.0),
+                          ],
+                          stops: const [0.0, 0.6, 1.0],
                         ),
                       ),
-                      const SizedBox(width: 16),
-
-                      // Username and followers (expanded section)
-                      const Expanded(
-                          child: SizedBox(
-                        width: 10,
-                      )),
-
-                      // More options icon
-                      const Row(
-                        mainAxisSize: MainAxisSize.min,
+                      padding:
+                          EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.more_vert,
-                            size: 24,
-                            color: Colors.black,
+                          // Back button
+                          GestureDetector(
+                            onTap: () {
+                              // Set _showDetails to false for smoother exit animation
+                              setState(() {
+                                _showDetails = false;
+                              });
+                              // Small delay before navigation
+                              Future.delayed(const Duration(milliseconds: 150),
+                                  () {
+                                widget.onBack();
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade200,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                color: Colors.black,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Username and followers (expanded section)
+                          const Expanded(
+                              child: SizedBox(
+                            width: 10,
+                          )),
+
+                          // More options icon
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.more_vert,
+                                size: 24,
+                                color: Colors.black,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            // Bottom controls with slide-up animation
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutQuart,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 350),
-                curve: Curves.easeOut,
-                builder: (context, value, child) {
-                  return Transform.translate(
-                    offset: Offset(0, 30 * (1 - value)), // Slide up effect
-                    child: Opacity(
-                      opacity: value,
-                      child: child,
-                    ),
-                  );
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.white.withOpacity(0.97),
-                        Colors.white.withOpacity(0.9),
-                        Colors.white.withOpacity(0.0),
-                      ],
-                      stops: const [0.0, 0.6, 1.0],
-                    ),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Description with Read more/less button
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: SimpleReadMoreWidget(
-                          text: widget.description,
-                          trimLines: 3,
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
-                            height: 1.4,
-                          ),
-                          trimCollapsedButtonStyle: const TextStyle(
-                            color: primaryRed,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
-                          ),
+                // Bottom controls with slide-up animation
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutQuart,
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOut,
+                    builder: (context, value, child) {
+                      return Transform.translate(
+                        offset: Offset(0, 30 * (1 - value)), // Slide up effect
+                        child: Opacity(
+                          opacity: value,
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.white.withOpacity(0.97),
+                            Colors.white.withOpacity(0.9),
+                            Colors.white.withOpacity(0.0),
+                          ],
+                          stops: const [0.0, 0.6, 1.0],
                         ),
                       ),
-
-                      // Location
-                      if (widget.location.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.location_on,
-                                color: Colors.grey.shade700,
-                                size: 16,
+                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Description with Read more/less button
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            child: SimpleReadMoreWidget(
+                              text: widget.description,
+                              trimLines: 3,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 16,
+                                fontFamily: 'Poppins',
+                                height: 1.4,
                               ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  widget.location,
-                                  style: TextStyle(
+                              trimCollapsedButtonStyle: const TextStyle(
+                                color: primaryRed,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ),
+
+                          // Location
+                          if (widget.location.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.location_on,
                                     color: Colors.grey.shade700,
-                                    fontSize: 14,
-                                    fontFamily: 'Poppins',
+                                    size: 16,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      widget.location,
+                                      style: TextStyle(
+                                        color: Colors.grey.shade700,
+                                        fontSize: 14,
+                                        fontFamily: 'Poppins',
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
 
-                      // Media type indicator
-                      if (widget.mediaType != PostMediaType.image)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Row(
-                            children: [
-                              Icon(
-                                widget.mediaType == PostMediaType.video
-                                    ? Icons.videocam
-                                    : Icons.photo_library,
-                                color: Colors.grey.shade700,
-                                size: 16,
+                          // Media type indicator
+                          if (widget.mediaType != PostMediaType.image)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    widget.mediaType == PostMediaType.video
+                                        ? Icons.videocam
+                                        : Icons.photo_library,
+                                    color: Colors.grey.shade700,
+                                    size: 16,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    widget.mediaType == PostMediaType.video
+                                        ? 'Video'
+                                        : 'Gallery',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade700,
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                widget.mediaType == PostMediaType.video
-                                    ? 'Video'
-                                    : 'Gallery',
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                            ),
 
-                      // Action bar
-                      _buildActionBar(context),
-                    ],
+                          // Action bar
+                          _buildActionBar(context),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+              ],
 
-          // Two-finger zoom indicator - only shown when zooming
-          if (_isZooming && widget.mediaType == PostMediaType.image)
-            Positioned(
-              bottom: 24,
-              left: 0,
-              right: 0,
-              child: Container(
-                width: double.infinity,
-                alignment: Alignment.center,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16.0,
-                    vertical: 8.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.8),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        spreadRadius: 1,
+              // Two-finger zoom indicator - only shown when zooming
+              if (_isZooming && widget.mediaType == PostMediaType.image)
+                Positioned(
+                  bottom: 24,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
                       ),
-                    ],
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.zoom_out_map,
-                        size: 18,
-                        color: Colors.black87,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            spreadRadius: 1,
+                          ),
+                        ],
                       ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Pinch to zoom • Tap to show details',
-                        style: TextStyle(
-                          color: Colors.black87,
-                          fontFamily: 'Poppins',
-                          fontSize: 14,
-                        ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.zoom_out_map,
+                            size: 18,
+                            color: Colors.black87,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Pinch to zoom • Tap to show details',
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontFamily: 'Poppins',
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-          // Reaction selector overlay
-          if (_showReactionBar && _showDetails) _buildReactionSelector(),
-        ],
-      ),
-    );
+              // Reaction selector overlay
+              if (_showReactionBar && _showDetails) _buildReactionSelector(),
+            ],
+          ),
+        ));
   }
 
   Widget _buildMediaContent() {
