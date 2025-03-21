@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/comments/comments.dart';
+import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
@@ -497,6 +498,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 onDoubleTap: _doubleTapLike,
                 onTap: widget.onTap,
                 autoPlay: true,
+                openVideoFrom: OpenVideoFrom.mainPage,
               ),
 
               // Zoom indicator

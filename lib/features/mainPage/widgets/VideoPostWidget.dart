@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -8,6 +9,7 @@ class VideoPostWidget extends StatefulWidget {
   final Function() onDoubleTap;
   final Function()? onTap;
   final bool autoPlay;
+  final OpenVideoFrom openVideoFrom;
 
   const VideoPostWidget({
     super.key,
@@ -16,6 +18,7 @@ class VideoPostWidget extends StatefulWidget {
     required this.onDoubleTap,
     this.onTap,
     this.autoPlay = true,
+    this.openVideoFrom = OpenVideoFrom.postDetail,
   });
 
   @override
@@ -174,7 +177,9 @@ class _VideoPostWidgetState extends State<VideoPostWidget>
             // Video or thumbnail with smooth fade transition
             _isInitialized
                 ? AspectRatio(
-                    aspectRatio: _controller.value.aspectRatio,
+                    aspectRatio: widget.openVideoFrom == OpenVideoFrom.mainPage
+                        ? _controller.value.aspectRatio
+                        : 1.4,
                     child: VideoPlayer(_controller),
                   )
                 : AnimatedOpacity(

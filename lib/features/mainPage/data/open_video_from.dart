@@ -1,0 +1,4 @@
+enum OpenVideoFrom {
+  postDetail,
+  mainPage,
+}
