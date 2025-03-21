@@ -80,24 +80,24 @@ class _PostCardWidgetState extends State<PostCardWidget>
     _commentCount = widget.comments;
     _isFollowing = widget.isFollowing;
 
-    // Initialize animation controller
+    // Optimized animation controller with same curve as MultiImagePostWidget
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
 
-    // Create scale animation
+    // Use easeInOut for smoother animations like MultiImagePostWidget
     _scaleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: Curves.elasticOut,
+        curve: Curves.easeInOut,
       ),
     );
 
     // Add status listener to reset big heart animation
     _animationController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        Future.delayed(const Duration(milliseconds: 500), () {
+        Future.delayed(const Duration(milliseconds: 300), () {
           if (mounted) {
             setState(() {
               _showBigHeart = false;
@@ -150,9 +150,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
         _isLiked = true;
         _likeCount += 1;
         _showBigHeart = true;
+        _selectedReaction = ReactionType.heart;
       });
 
-      // Play animation
+      // Reset and play animation with smooth transition
       _animationController.reset();
       _animationController.forward();
     }
@@ -228,6 +229,9 @@ class _PostCardWidgetState extends State<PostCardWidget>
   }
 
   void _navigateToPostDetail(BuildContext context) {
+    // Pre-cache images for smoother transitions
+    precacheImage(AssetImage(widget.postImage), context);
+
     Navigator.push(
       context,
       PageRouteBuilder(
@@ -251,20 +255,16 @@ class _PostCardWidgetState extends State<PostCardWidget>
         transitionDuration: const Duration(milliseconds: 300),
         reverseTransitionDuration: const Duration(milliseconds: 300),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // Use a curve for natural motion
+          // Use smooth easeInOut curve like MultiImagePostWidget
           var curve = Curves.easeInOut;
           var curvedAnimation =
               CurvedAnimation(parent: animation, curve: curve);
 
-          // Facebook-like animation combining fade and scale
+          // Combine fade and subtle scale for smooth transition
           return FadeTransition(
             opacity:
                 Tween<double>(begin: 0.0, end: 1.0).animate(curvedAnimation),
-            child: ScaleTransition(
-              scale:
-                  Tween<double>(begin: 0.95, end: 1.0).animate(curvedAnimation),
-              child: child,
-            ),
+            child: child,
           );
         },
       ),
@@ -289,117 +289,105 @@ class _PostCardWidgetState extends State<PostCardWidget>
         // Otherwise navigate to post detail
         widget.onTap?.call();
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              offset: const Offset(0, 1),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Post header with profile info
-                _buildPostHeader(),
+      child: RepaintBoundary(
+        // Avoid repainting when parent rebuilds
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                offset: const Offset(0, 1),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Post header with profile info
+                  _buildPostHeader(),
 
-                // Post description
-                if (widget.description.isNotEmpty)
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: SimpleReadMoreWidget(
-                      text: widget.description,
-                      trimLines: 3,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                        fontFamily: 'Poppins',
+                  // Post description
+                  if (widget.description.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      child: SimpleReadMoreWidget(
+                        text: widget.description,
+                        trimLines: 3,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          fontFamily: 'Poppins',
+                        ),
+                        trimExpandedButtonStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Poppins',
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
-                      trimExpandedButtonStyle: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Poppins',
-                        color: theme.colorScheme.primary,
+                    ),
+
+                  // Post media (image, video, or multi-image)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8, bottom: 8),
+                    width: double.infinity,
+                    height: widget.mediaType == PostMediaType.video ? 230 : 300,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Media content based on type
+                          _buildPostMedia(context),
+
+                          // Animated heart overlay on double tap with improved animation
+                          if (_showBigHeart)
+                            AnimatedBuilder(
+                              animation: _scaleAnimation,
+                              builder: (context, child) {
+                                return Transform.scale(
+                                  scale: _scaleAnimation.value,
+                                  child: Container(
+                                    width: 150,
+                                    height: 150,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.1),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.favorite,
+                                        color: Colors.white,
+                                        size: 120 * _scaleAnimation.value,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
                       ),
                     ),
                   ),
 
-                // Post media (image, video, or multi-image)
-                Container(
-                  margin: const EdgeInsets.only(top: 8, bottom: 8),
-                  width: double.infinity,
-                  height: 300,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Media content based on type
-                        _buildPostMedia(),
+                  // Action bar (like, comment, bookmark)
+                  _buildActionBar(context, theme),
 
-                        // Animated heart overlay on double tap
-                        if (_showBigHeart)
-                          AnimatedBuilder(
-                            animation: _scaleAnimation,
-                            builder: (context, child) {
-                              return Transform.scale(
-                                scale: _scaleAnimation.value,
-                                child: Icon(
-                                  Icons.favorite,
-                                  color: Colors.white.withAlpha(204),
-                                  size: 120,
-                                ),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                // Action bar (like, comment, bookmark)
-                _buildActionBar(context, theme),
-
-                // Engagement info (likes and comments count)
-                // Padding(
-                //   padding:
-                //       const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                //   child: Row(
-                //     children: [
-                //       Text(
-                //         '$_likeCount ${_getReactionText(_selectedReaction)}',
-                //         style: const TextStyle(
-                //           fontWeight: FontWeight.w500,
-                //           color: Color(0xFF909090),
-                //         ),
-                //       ),
-                //       const Spacer(),
-                //       Text(
-                //         '$_commentCount comments',
-                //         style: const TextStyle(
-                //           fontWeight: FontWeight.w500,
-                //           color: Color(0xFF909090),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-
-                // Divider
-                const Divider(height: 8, thickness: 0.5),
-              ],
-            ),
-            // Reaction selector overlay
-            if (_showReactionBar) _buildReactionSelector(),
-          ],
+                  // Divider
+                  const Divider(height: 8, thickness: 0.5),
+                ],
+              ),
+              // Reaction selector overlay
+              if (_showReactionBar) _buildReactionSelector(),
+            ],
+          ),
         ),
       ),
     );
@@ -494,64 +482,114 @@ class _PostCardWidgetState extends State<PostCardWidget>
     );
   }
 
-  Widget _buildPostMedia() {
+  Widget _buildPostMedia(BuildContext context) {
     switch (widget.mediaType) {
       case PostMediaType.video:
-        return VideoPostWidget(
-          videoPath: widget.videoPath!,
-          thumbnailPath: widget.postImage,
-          onDoubleTap: _doubleTapLike,
-          onTap: widget.onTap,
-          autoPlay: true,
-        );
-      case PostMediaType.multiImage:
-        final allImages = [widget.postImage, ...?widget.additionalImages];
-        return MultiImagePostWidget(
-          imagePaths: allImages,
-          onTap: (_) => widget.onTap?.call(),
-        );
-      case PostMediaType.image:
-      default:
-        return GestureDetector(
-          onDoubleTap: _doubleTapLike,
-          onTap: widget.onTap,
+        return SizedBox(
+          height: 300,
+          width: double.infinity,
           child: Stack(
-            alignment: Alignment.bottomRight,
             children: [
-              Hero(
-                tag: 'image-${widget.postImage}',
-                child: Image.asset(
-                  widget.postImage,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: 300,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: double.infinity,
-                      height: double.infinity,
-                      color: Colors.grey.shade200,
-                      child: const Center(
-                        child: Icon(Icons.image_not_supported,
-                            size: 50, color: Colors.grey),
-                      ),
-                    );
-                  },
-                ),
+              // Main video
+              VideoPostWidget(
+                videoPath: widget.videoPath!,
+                thumbnailPath: widget.postImage,
+                onDoubleTap: _doubleTapLike,
+                onTap: widget.onTap,
+                autoPlay: true,
               ),
 
               // Zoom indicator
-              Padding(
-                padding: const EdgeInsets.all(12.0),
+              Positioned(
+                bottom: 12,
+                right: 12,
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withAlpha(153),
+                    color: Colors.black.withOpacity(0.6),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Icon(
                     Icons.zoom_out_map,
                     color: Colors.white,
                     size: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      case PostMediaType.multiImage:
+        final allImages = [widget.postImage, ...?widget.additionalImages];
+        return MultiImagePostWidget(
+          imagePaths: allImages,
+          height: 300,
+          onTap: (_) => widget.onTap?.call(),
+          onDoubleTap: _doubleTapLike,
+        );
+      case PostMediaType.image:
+      default:
+        // Using same structure as MultiImagePostWidget for consistency
+        return SizedBox(
+          height: 300,
+          width: double.infinity,
+          child: Stack(
+            children: [
+              // Main image using the same structure as in MultiImagePostWidget
+              GestureDetector(
+                onTap: widget.onTap,
+                onDoubleTap: _doubleTapLike,
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      // Image with hero animation
+                      Hero(
+                        tag: 'image-${widget.postImage}',
+                        child: Image.asset(
+                          widget.postImage,
+                          fit: BoxFit.fitWidth,
+                          width: double.infinity,
+                          height: 300,
+                          gaplessPlayback: true,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              width: double.infinity,
+                              height: double.infinity,
+                              color: Colors.grey.shade200,
+                              child: const Center(
+                                child: Icon(
+                                  Icons.image_not_supported,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // Zoom indicator - exactly as in MultiImagePostWidget
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withOpacity(0.6),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Icon(
+                            Icons.zoom_out_map,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -570,15 +608,13 @@ class _PostCardWidgetState extends State<PostCardWidget>
           GestureDetector(
             onTap: _toggleLike,
             onLongPress: () {
-              setState(() {
-                _showReactionBar = true;
-              });
+              _showReactionSelector();
             },
             child: Row(
               children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
-                  curve: Curves.elasticOut,
+                  curve: Curves.easeInOut,
                   child: _buildReactionIcon(),
                 ),
                 const SizedBox(width: 4),
@@ -622,11 +658,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
           ),
           const SizedBox(width: 16),
 
-          // Share button
-          Image.asset(
-            "assets/images/share.png",
-            width: 24,
-            height: 24,
+          // Share button - using Icon for consistency
+          const Icon(
+            Icons.share,
+            size: 24,
           ),
 
           const Spacer(),
@@ -718,12 +753,15 @@ class _PostCardWidgetState extends State<PostCardWidget>
       child: Center(
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.elasticOut,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
           builder: (context, value, child) {
             return Transform.scale(
               scale: value,
-              child: child,
+              child: Opacity(
+                opacity: value,
+                child: child,
+              ),
             );
           },
           child: Container(
@@ -777,8 +815,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
           });
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          transform: Matrix4.identity()..scale(isSelected ? 1.2 : 1.0),
+          duration: const Duration(milliseconds: 300),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -786,9 +823,20 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 ? _getReactionColor(reaction).withOpacity(0.2)
                 : Colors.transparent,
           ),
-          child: Text(
-            emoji,
-            style: const TextStyle(fontSize: 26),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 1.0, end: isSelected ? 1.2 : 1.0),
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.elasticOut,
+            builder: (context, value, child) {
+              return Transform.scale(
+                scale: value,
+                child: child,
+              );
+            },
+            child: Text(
+              emoji,
+              style: const TextStyle(fontSize: 26),
+            ),
           ),
         ),
       ),
@@ -832,6 +880,13 @@ class _PostCardWidgetState extends State<PostCardWidget>
         _selectedReaction = reaction;
         _isLiked = true;
       }
+    });
+  }
+
+  // Show the reaction selector bar
+  void _showReactionSelector() {
+    setState(() {
+      _showReactionBar = true;
     });
   }
 }
