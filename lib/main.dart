@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:myapp/common/locale/locale_provider.dart';
 import 'package:myapp/common/navigation/route_manager.dart';
 import 'package:myapp/common/responsive/responsive_app.dart';
 import 'package:myapp/common/theme/theme_provider.dart';
 import 'package:myapp/common/theme/themes.dart';
+import 'package:myapp/features/mainPage/MainPage.dart';
+import 'package:myapp/features/splash/splash_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,18 +40,26 @@ class MyApp extends StatelessWidget {
       builder: (context, themeProvider, localeProvider, child) {
         return ResponsiveApp(
           materialApp: MaterialApp(
-            title: 'Init Project',
+            title: 'Happening Bazar',
             theme: AppThemes.lightThemes[themeProvider.colorTheme],
             themeMode: ThemeMode.light,
             locale: localeProvider.locale,
+            debugShowCheckedModeBanner: false,
             localizationsDelegates: const [
-              AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            initialRoute: RouteManager.mainPage,
+            supportedLocales: const [
+              Locale('en', ''), // English
+            ],
+            // Start with splash screen
+            home: SplashScreen(onComplete: () {
+              // This is just a placeholder - navigation happens in SplashScreen
+            }),
+            routes: {
+              RouteManager.mainPage: (context) => const MainPage(),
+            },
             onGenerateRoute: RouteManager.generateRoute,
           ),
         );

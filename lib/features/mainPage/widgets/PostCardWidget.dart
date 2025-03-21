@@ -640,9 +640,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 _showComments(context, widget.postImage.hashCode.toString()),
             child: Row(
               children: [
-                const Icon(
-                  Icons.chat_bubble_outline,
-                  size: 28,
+                Image.asset(
+                  'assets/images/comment.png',
+                  width: 24,
+                  height: 24,
                 ),
                 const SizedBox(width: 4),
                 Text(
@@ -659,9 +660,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
           const SizedBox(width: 16),
 
           // Share button - using Icon for consistency
-          const Icon(
-            Icons.share,
-            size: 24,
+          Image.asset(
+            'assets/images/share.png',
+            width: 22,
+            height: 24,
           ),
 
           const Spacer(),

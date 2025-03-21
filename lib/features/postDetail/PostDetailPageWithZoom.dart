@@ -534,9 +534,10 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             onTap: () => _showComments(context, postId),
             child: Row(
               children: [
-                const Icon(
-                  Icons.chat_bubble_outline,
-                  size: 28,
+                Image.asset(
+                  'assets/images/comment.png',
+                  width: 28,
+                  height: 28,
                 ),
                 const SizedBox(width: 4),
                 Text(

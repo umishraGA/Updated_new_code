@@ -22,9 +22,10 @@ class CommentsButton extends StatelessWidget {
       onTap: () => CommentsBottomSheet.show(context, postId),
       child: Row(
         children: [
-          Icon(
-            Icons.chat_bubble_outline,
-            size: 20,
+          Image.asset(
+            'assets/images/comment.png',
+            width: 20,
+            height: 20,
             color: color ?? Colors.black,
           ),
           const SizedBox(width: 4),
