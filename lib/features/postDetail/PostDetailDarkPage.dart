@@ -7,6 +7,17 @@ import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
 
 import 'widgets/SimpleReadMoreWidget.dart';
 
+// Uncomment if not using the enum from PostCardWidget
+// enum ReactionType {
+//   like,
+//   love,
+//   haha,
+//   wow,
+//   sad,
+//   angry,
+//   heart,
+// }
+
 class PostDetailDarkPage extends StatefulWidget {
   final String username;
   final String followers;
@@ -53,6 +64,10 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
   bool _showBigHeart = false;
   bool _isFollowing = false;
   bool _isBookmarked = false; // Track bookmark state
+  ReactionType? _selectedReaction; // Track selected reaction
+  bool _showReactionBar = false; // Control visibility of reaction selector
+  final GlobalKey _likeButtonKey =
+      GlobalKey(); // Reference for positioning reaction bar
 
   @override
   void initState() {
@@ -137,9 +152,12 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
   void _toggleLike() {
     setState(() {
       _isLiked = !_isLiked;
+
       if (_isLiked) {
+        _selectedReaction = ReactionType.heart;
         _likeCount += 1;
       } else {
+        _selectedReaction = null;
         _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
       }
     });
@@ -150,6 +168,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     if (!_isLiked) {
       setState(() {
         _isLiked = true;
+        _selectedReaction = ReactionType.heart;
         _likeCount += 1;
         _showBigHeart = true;
       });
@@ -182,10 +201,269 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     CommentsBottomSheet.show(context, postId);
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final double statusBarHeight = MediaQuery.of(context).padding.top;
+    // Remove unused variables
+    const Color primaryRed = Color(0xFFEE3342); // Used in SimpleReadMoreWidget
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top bar with back button and username - Updated to match PostDetailPageWithZoom
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.white.withOpacity(0.97),
+                      Colors.white.withOpacity(0.9),
+                      Colors.white.withOpacity(0.0),
+                    ],
+                    stops: const [0.0, 0.6, 1.0],
+                  ),
+                ),
+                padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Back button
+                    GestureDetector(
+                      onTap: widget.onBack,
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade200,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Colors.black,
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    // Username and followers
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            widget.username,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                              fontFamily: 'Poppins',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            '${widget.followers} Followers',
+                            style: TextStyle(
+                              color: Colors.grey.shade700,
+                              fontSize: 14,
+                              fontFamily: 'Poppins',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // More options - 3 dots vertically aligned
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Follow button
+                        OutlinedButton(
+                          onPressed: _toggleFollow,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                _isFollowing ? Colors.white : Colors.black,
+                            backgroundColor: _isFollowing
+                                ? Colors.black
+                                : Colors.transparent,
+                            side: const BorderSide(color: Colors.black),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 0),
+                            minimumSize: const Size(80, 30),
+                          ),
+                          child: Text(
+                            _isFollowing ? 'Following' : 'Follow',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              color: _isFollowing ? Colors.white : Colors.black,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+
+                        // More options icon
+                        const Icon(
+                          Icons.more_vert,
+                          size: 24,
+                          color: Colors.black,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              // Media content - Not expanded, just fixed height
+              SizedBox(
+                width: double.infinity,
+                height: 300, // Fixed height to match PostCardWidget
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Main image content
+                    _buildMediaContent(),
+
+                    // Animated heart overlay on double tap
+                    if (_showBigHeart)
+                      AnimatedBuilder(
+                        animation: _scaleAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: _scaleAnimation.value,
+                            child: Icon(
+                              Icons.favorite,
+                              color: Colors.red.withOpacity(0.8),
+                              size: 120,
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
+              ),
+
+              // Action bar
+              _buildActionBar(context),
+
+              // Details directly below the post (Light theme)
+              Container(
+                width: double.infinity,
+                color: Colors.white,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Brand section
+                    Row(
+                      children: [
+                        // Brand logo
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Image.asset(
+                              widget.profileImage,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+
+                        // Brand name and location
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Brand Name",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                            Text(
+                              "Location",
+                              style: TextStyle(
+                                color: Colors.black.withOpacity(0.7),
+                                fontSize: 14,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Description with Read more button
+                    SimpleReadMoreWidget(
+                      text: widget.description,
+                      trimLines: 2,
+                      style: TextStyle(
+                        color: Colors.black.withOpacity(0.9),
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                        height: 1.4,
+                      ),
+                      trimCollapsedButtonStyle: const TextStyle(
+                        color: Color(
+                            0xFFEE3342), // Red "more" text to match header
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        fontFamily: 'Poppins',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Remaining space to push everything up
+              Expanded(child: Container()),
+            ],
+          ),
+
+          // Reaction selector overlay
+          if (_showReactionBar) _buildReactionSelector(),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMediaContent() {
     switch (widget.mediaType) {
       case PostMediaType.image:
         return GestureDetector(
+          onDoubleTap: _doubleTapLike,
           child: Container(
             width: double.infinity,
             height: MediaQuery.of(context)
@@ -201,6 +479,18 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                   width: double.infinity,
                   height: 300, // Fixed height to match PostCardWidget
                   alignment: Alignment.center,
+                  frameBuilder:
+                      (context, child, frame, wasSynchronouslyLoaded) {
+                    // This creates a smoother transition by matching the initial layout
+                    if (frame == null) {
+                      return Container(
+                        width: double.infinity,
+                        height: double.infinity,
+                        color: Colors.white,
+                      );
+                    }
+                    return child;
+                  },
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
                       width: double.infinity,
@@ -240,244 +530,60 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final double statusBarHeight = MediaQuery.of(context).padding.top;
-    // Remove unused variables
-    const Color primaryRed = Color(0xFFEE3342); // Used in SimpleReadMoreWidget
+  // Add action bar method to the PostDetailDarkPage class
+  Widget _buildActionBar(BuildContext context) {
+    final String postId = widget.postImage.hashCode.toString();
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
         children: [
-          // Top bar with back button and username - Updated to match PostDetailPageWithZoom
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withOpacity(0.97),
-                  Colors.white.withOpacity(0.9),
-                  Colors.white.withOpacity(0.0),
-                ],
-                stops: const [0.0, 0.6, 1.0],
-              ),
-            ),
-            padding: EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
+          // Like button with reactions support
+          GestureDetector(
+            key: _likeButtonKey,
+            onTap: _toggleLike,
+            onLongPress: () {
+              setState(() {
+                _showReactionBar = true;
+              });
+            },
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Back button
-                GestureDetector(
-                  onTap: widget.onBack,
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade200,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new,
-                      color: Colors.black,
-                      size: 16,
-                    ),
-                  ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.elasticOut,
+                  child: _buildReactionIcon(),
                 ),
-                const SizedBox(width: 16),
-
-                // Profile image
-                // CircleAvatar(
-                //   radius: 25,
-                //   backgroundColor: primaryRed,
-                //   backgroundImage: AssetImage(widget.profileImage),
-                // ),
-                // const SizedBox(width: 12),
-
-                // Username and followers
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.username,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          fontFamily: 'Poppins',
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        '${widget.followers} Followers',
-                        style: TextStyle(
-                          color: Colors.grey.shade700,
-                          fontSize: 14,
-                          fontFamily: 'Poppins',
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // More options - 3 dots vertically aligned
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Follow button
-                    OutlinedButton(
-                      onPressed: _toggleFollow,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor:
-                            _isFollowing ? Colors.white : Colors.black,
-                        backgroundColor:
-                            _isFollowing ? Colors.black : Colors.transparent,
-                        side: const BorderSide(color: Colors.black),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 0),
-                        minimumSize: const Size(80, 30),
-                      ),
-                      child: Text(
-                        _isFollowing ? 'Following' : 'Follow',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: _isFollowing ? Colors.white : Colors.black,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-
-                    // More options icon
-                    const Icon(
-                      Icons.more_vert,
-                      size: 24,
-                      color: Colors.black,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // Media content - Not expanded, just fixed height
-          SizedBox(
-            width: double.infinity,
-            height: 300, // Fixed height to match PostCardWidget
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Main image content
-                _buildMediaContent(),
-
-                // Animated heart overlay on double tap
-                if (_showBigHeart)
-                  AnimatedBuilder(
-                    animation: _scaleAnimation,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: _scaleAnimation.value,
-                        child: Icon(
-                          Icons.favorite,
-                          color: Colors.red.withOpacity(0.8),
-                          size: 120,
-                        ),
-                      );
-                    },
-                  ),
-              ],
-            ),
-          ),
-
-          // Details directly below the post (Light theme)
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Brand section
-                Row(
-                  children: [
-                    // Brand logo
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Image.asset(
-                          widget.profileImage,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-
-                    // Brand name and location
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Brand Name",
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            fontFamily: 'Poppins',
-                          ),
-                        ),
-                        Text(
-                          "Location",
-                          style: TextStyle(
-                            color: Colors.black.withOpacity(0.7),
-                            fontSize: 14,
-                            fontFamily: 'Poppins',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Description with Read more button
-                SimpleReadMoreWidget(
-                  text: widget.description,
-                  trimLines: 2,
+                const SizedBox(width: 4),
+                Text(
+                  _likeCount.toString(),
                   style: TextStyle(
-                    color: Colors.black.withOpacity(0.9),
+                    fontWeight: FontWeight.bold,
                     fontSize: 16,
                     fontFamily: 'Poppins',
-                    height: 1.4,
+                    color: _selectedReaction != null
+                        ? _getReactionColor(_selectedReaction!)
+                        : Colors.black,
                   ),
-                  trimCollapsedButtonStyle: const TextStyle(
-                    color: Color(0xFFEE3342), // Red "more" text to match header
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+
+          // Comment button
+          GestureDetector(
+            onTap: () => _showComments(context, postId),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.chat_bubble_outline,
+                  size: 28,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  _commentCount.toString(),
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     fontFamily: 'Poppins',
@@ -486,11 +592,219 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
               ],
             ),
           ),
+          const SizedBox(width: 16),
 
-          // Remaining space to push everything up
-          Expanded(child: Container()),
+          // Share button
+          Image.asset(
+            "assets/images/share.png",
+            width: 24,
+            height: 24,
+          ),
+
+          const Spacer(),
+
+          // Media type indicator
+          if (widget.mediaType == PostMediaType.video)
+            const Padding(
+              padding: EdgeInsets.only(right: 12.0),
+              child: Icon(Icons.videocam, color: Colors.grey, size: 20),
+            )
+          else if (widget.mediaType == PostMediaType.multiImage)
+            const Padding(
+              padding: EdgeInsets.only(right: 12.0),
+              child: Icon(Icons.photo_library, color: Colors.grey, size: 20),
+            ),
+
+          // Bookmark button
+          GestureDetector(
+            onTap: _toggleBookmark,
+            child: Icon(
+              _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+              color: Colors.black,
+              size: 24,
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Widget _buildReactionIcon() {
+    if (_selectedReaction == null) {
+      return Icon(
+        _isLiked ? Icons.favorite : Icons.favorite_border,
+        color: _isLiked ? Colors.red : Colors.black,
+        size: 32,
+      );
+    }
+
+    // Return the selected reaction
+    switch (_selectedReaction) {
+      case ReactionType.like:
+        return const Icon(Icons.thumb_up, color: Colors.blue, size: 28);
+      case ReactionType.love:
+        return const Text('❤️', style: TextStyle(fontSize: 24));
+      case ReactionType.haha:
+        return const Text('😂', style: TextStyle(fontSize: 24));
+      case ReactionType.wow:
+        return const Text('😮', style: TextStyle(fontSize: 24));
+      case ReactionType.sad:
+        return const Text('😢', style: TextStyle(fontSize: 24));
+      case ReactionType.angry:
+        return const Text('😡', style: TextStyle(fontSize: 24));
+      default:
+        return Icon(
+          _isLiked ? Icons.favorite : Icons.favorite_border,
+          color: _isLiked ? Colors.red : Colors.black,
+          size: 32,
+        );
+    }
+  }
+
+  Color _getReactionColor(ReactionType reaction) {
+    switch (reaction) {
+      case ReactionType.like:
+        return Colors.blue;
+      case ReactionType.love:
+        return Colors.red;
+      case ReactionType.haha:
+        return Colors.amber;
+      case ReactionType.wow:
+        return Colors.amber;
+      case ReactionType.sad:
+        return Colors.blue;
+      case ReactionType.angry:
+        return Colors.orange;
+      case ReactionType.heart:
+        return Colors.red;
+      default:
+        return Colors.black;
+    }
+  }
+
+  String _getReactionText(ReactionType? reaction) {
+    if (reaction == null) return 'likes';
+
+    switch (reaction) {
+      case ReactionType.like:
+        return 'likes';
+      case ReactionType.love:
+        return 'loves';
+      case ReactionType.haha:
+        return 'laughs';
+      case ReactionType.wow:
+        return 'wows';
+      case ReactionType.sad:
+        return 'sads';
+      case ReactionType.angry:
+        return 'angers';
+      default:
+        return 'likes';
+    }
+  }
+
+  Widget _buildReactionSelector() {
+    return Positioned(
+      bottom:
+          60, // Changed from 200 to 120 to position it closer to the action bar
+      left: -40,
+      right: 0,
+      child: Center(
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.elasticOut,
+          builder: (context, value, child) {
+            return Transform.scale(
+              scale: value,
+              child: child,
+            );
+          },
+          child: Container(
+            height: 52,
+            width: 320,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildReactionOption(ReactionType.like, '👍', 'Like'),
+                  _buildReactionOption(ReactionType.love, '❤️', 'Love'),
+                  _buildReactionOption(ReactionType.haha, '😂', 'Haha'),
+                  _buildReactionOption(ReactionType.wow, '😮', 'Wow'),
+                  _buildReactionOption(ReactionType.sad, '😢', 'Sad'),
+                  _buildReactionOption(ReactionType.angry, '😡', 'Angry'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReactionOption(
+      ReactionType reaction, String emoji, String tooltip) {
+    final isSelected = _selectedReaction == reaction;
+
+    return Tooltip(
+      message: tooltip,
+      preferBelow: false,
+      verticalOffset: -40,
+      child: GestureDetector(
+        onTap: () {
+          _toggleReaction(reaction);
+          setState(() {
+            _showReactionBar = false;
+          });
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          transform: Matrix4.identity()..scale(isSelected ? 1.2 : 1.0),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected
+                ? _getReactionColor(reaction).withOpacity(0.2)
+                : Colors.transparent,
+          ),
+          child: Text(
+            emoji,
+            style: const TextStyle(fontSize: 26),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _toggleReaction(ReactionType reaction) {
+    setState(() {
+      if (_selectedReaction == reaction) {
+        // Tapping the same reaction removes it
+        _selectedReaction = null;
+        _isLiked = false;
+        _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+      } else {
+        // Setting a different reaction
+        if (_selectedReaction == null) {
+          // If no previous reaction, increment count
+          _likeCount += 1;
+        }
+        _selectedReaction = reaction;
+        _isLiked = true;
+      }
+    });
   }
 }

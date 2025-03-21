@@ -61,7 +61,7 @@ class _MultiImagePostWidgetState extends State<MultiImagePostWidget> {
                         tag: 'multi-image-${widget.imagePaths[index]}',
                         child: Image.asset(
                           widget.imagePaths[index],
-                          fit: BoxFit.cover,
+                          fit: BoxFit.fitWidth,
                           width: double.infinity,
                           height: widget.height,
                           errorBuilder: (context, error, stackTrace) {

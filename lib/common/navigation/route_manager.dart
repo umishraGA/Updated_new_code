@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
-import 'package:myapp/features/postDetail/PostDetailPage.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 
 class RouteManager {

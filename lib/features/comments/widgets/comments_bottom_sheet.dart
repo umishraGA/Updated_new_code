@@ -48,6 +48,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final CommentsService _commentsService = CommentsService();
   final ScrollController _scrollController = ScrollController();
 
+  // Reply state
+  CommentModel? _replyingTo;
+  String? _lastReplyParentId;
+
   @override
   void initState() {
     super.initState();
@@ -71,23 +75,50 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   void _addComment() {
     if (_commentController.text.trim().isEmpty) return;
 
-    final newComment = CommentModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      username: 'You',
-      userImage: 'assets/images/username_comment.png',
-      text: _commentController.text.trim(),
-      timestamp: DateTime.now(),
-    );
+    if (_replyingTo != null) {
+      // Adding a reply
+      final reply = CommentModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        username: 'You',
+        userImage: 'assets/images/username_comment.png',
+        text: _commentController.text.trim(),
+        timestamp: DateTime.now(),
+        parentId: _replyingTo!.id,
+        isReply: true,
+      );
 
-    // Add comment to service
-    _commentsService.addComment(widget.postId, newComment);
+      _commentsService.addReply(widget.postId, _replyingTo!.id, reply);
 
-    setState(() {
-      _comments = _commentsService.getCommentsForPost(widget.postId);
-      _commentController.clear();
-    });
+      // Store the parent comment ID to auto-expand after rebuild
+      final parentId = _replyingTo!.id;
 
-    // Scroll to bottom to show new comment
+      setState(() {
+        _replyingTo = null;
+        _lastReplyParentId = parentId;
+        _comments = _commentsService.getCommentsForPost(widget.postId);
+        _commentController.clear();
+      });
+    } else {
+      // Adding a new comment
+      final newComment = CommentModel(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        username: 'You',
+        userImage: 'assets/images/username_comment.png',
+        text: _commentController.text.trim(),
+        timestamp: DateTime.now(),
+      );
+
+      // Add comment to service
+      _commentsService.addComment(widget.postId, newComment);
+
+      setState(() {
+        _lastReplyParentId = null;
+        _comments = _commentsService.getCommentsForPost(widget.postId);
+        _commentController.clear();
+      });
+    }
+
+    // Scroll to show new content
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -100,6 +131,21 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
     // Hide keyboard after submitting
     FocusScope.of(context).unfocus();
+  }
+
+  void _startReply(CommentModel comment) {
+    setState(() {
+      _replyingTo = comment;
+      _commentController.clear();
+    });
+
+    _focusNode.requestFocus();
+  }
+
+  void _cancelReply() {
+    setState(() {
+      _replyingTo = null;
+    });
   }
 
   @override
@@ -177,7 +223,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                         color: Color(0xFF909090),
                       ),
                       itemBuilder: (context, index) {
-                        return CommentItemWidget(comment: _comments[index]);
+                        return CommentItemWidget(
+                          comment: _comments[index],
+                          postId: widget.postId,
+                          onReply: () => _startReply(_comments[index]),
+                          autoExpandReplyId: _lastReplyParentId,
+                        );
                       },
                     ),
             ),
@@ -186,6 +237,41 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
               color: Color(0xFF909090),
               height: 10,
             ),
+
+            // Reply indicator (only shown when replying)
+            if (_replyingTo != null)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: Colors.blue.withOpacity(0.05),
+                child: Row(
+                  children: [
+                    Text(
+                      'Replying to ${_replyingTo!.username}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 12,
+                        color: Colors.blue,
+                      ),
+                    ),
+                    const Spacer(),
+                    InkWell(
+                      onTap: _cancelReply,
+                      child: const Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
             // Comment input
             Container(
@@ -222,15 +308,18 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       child: TextField(
                         controller: _commentController,
                         focusNode: _focusNode,
-                        decoration: const InputDecoration(
-                          hintText: 'Write your comments.....',
-                          hintStyle: TextStyle(
+                        decoration: InputDecoration(
+                          hintText: _replyingTo != null
+                              ? 'Write a reply...'
+                              : 'Write your comments.....',
+                          hintStyle: const TextStyle(
                             color: Colors.grey,
                             fontSize: 14,
                             fontFamily: 'Poppins',
                           ),
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 12),
                         ),
                         textCapitalization: TextCapitalization.sentences,
                         maxLines: 1,

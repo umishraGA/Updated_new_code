@@ -64,7 +64,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
         'date': '23 Jan 2025 2:30 pm',
         'description':
             'Check out this amazing video I created! Perfect for social media sharing. #VideoContent #CreatorLife',
-        'postImage': 'assets/images/post_image.png',
+        'postImage': 'assets/images/black_image.png',
         'videoPath':
             'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
         'mediaType': PostMediaType.video,
@@ -79,7 +79,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget> {
         'date': '23 Jan 2025 1:15 pm',
         'description':
             'Testing video playback in our app. Let me know if you can see this properly! #Testing #VideoTest',
-        'postImage': 'assets/images/post_image.png',
+        'postImage': 'assets/images/black_image.png',
         'videoPath':
             'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
         'mediaType': PostMediaType.video,
