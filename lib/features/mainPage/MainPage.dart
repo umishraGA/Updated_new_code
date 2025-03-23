@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:myapp/features/listings/views/ListingsPage.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
 import 'package:myapp/features/settings/SettingsPage.dart';
@@ -134,7 +135,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               ],
             ),
       const Placeholder(color: Colors.orange),
-      const Placeholder(color: Colors.green),
+      const ListingsPage(),
       const UtsavPage(),
       const SettingsPage(),
     ];

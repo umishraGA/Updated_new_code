@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 import '../models/UtsavVoucher.dart';
 import 'OrderSummaryPage.dart';
@@ -26,7 +27,7 @@ class UtsavItemDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header with back button
-            _buildHeader(context),
+            const AppHeader(),
 
             // Scrollable content
             Expanded(
@@ -116,9 +117,10 @@ class UtsavItemDetailPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Clinic image
-        SizedBox(
+        Container(
           height: 250,
           width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 20),
           child: Image.asset(
             imagePath,
             fit: BoxFit.cover,
@@ -127,7 +129,7 @@ class UtsavItemDetailPage extends StatelessWidget {
 
         // Clinic title and verification
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
           child: Row(
             children: [
               Expanded(
@@ -135,22 +137,15 @@ class UtsavItemDetailPage extends StatelessWidget {
                   title,
                   style: const TextStyle(
                     fontSize: 24,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
               if (isVerified)
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: Colors.green,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check,
-                    color: Colors.white,
-                    size: 18,
-                  ),
+                Image.asset(
+                  'assets/images/check_icon.png',
+                  width: 24,
+                  height: 24,
                 ),
             ],
           ),
@@ -162,7 +157,8 @@ class UtsavItemDetailPage extends StatelessWidget {
           child: Text(
             location,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 12,
+              fontWeight: FontWeight.w400,
               color: Colors.grey,
             ),
           ),
@@ -173,9 +169,9 @@ class UtsavItemDetailPage extends StatelessWidget {
 
   Widget _buildStatusBar() {
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFEF3340),
+        color: const Color(0xFFED3237),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
@@ -200,8 +196,8 @@ class UtsavItemDetailPage extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
         ),
@@ -209,7 +205,8 @@ class UtsavItemDetailPage extends StatelessWidget {
         Text(
           subtitle,
           style: const TextStyle(
-            fontSize: 14,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
             color: Colors.white70,
           ),
         ),
@@ -234,8 +231,8 @@ class UtsavItemDetailPage extends StatelessWidget {
           child: Text(
             'Available Voucher',
             style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -253,16 +250,30 @@ class UtsavItemDetailPage extends StatelessWidget {
       {required bool isFree, String? price}) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.red.withOpacity(0.3),
-          width: 1.5,
-          style: BorderStyle.solid,
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      // decoration: BoxDecoration(
+      //   border: Border.all(
+      //     color: Colors.red.withOpacity(0.3),
+      //     width: 1.5,
+      //     style: BorderStyle.solid,
+      //   ),
+      //   borderRadius: BorderRadius.circular(12),
+      // ),
       child: Stack(
         children: [
+          Positioned(
+            right: 0,
+            top: 0,
+            child: SizedBox(
+              width: 370,
+              height: 118,
+              child: Image.asset(
+                'assets/images/utsav/banners/discount_offer_card.png',
+                // fit: BoxFit.contain,
+                width: 370,
+                height: 118,
+              ),
+            ),
+          ),
           // Voucher ticket cutout pattern on left
           Positioned(
             left: 0,
@@ -281,7 +292,7 @@ class UtsavItemDetailPage extends StatelessWidget {
 
           // Voucher content
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.only(left: 35, right: 16, top: 16),
             child: Row(
               children: [
                 // Voucher details
@@ -332,18 +343,19 @@ class UtsavItemDetailPage extends StatelessWidget {
                 ),
 
                 // Claim/Get button
-                GestureDetector(
+                Positioned(
+                  top: 100,
+                  child: GestureDetector(
                   onTap: () {
                     // Handle claim or purchase flow
                     _handleClaimVoucher(context, isFree, price);
                   },
                   child: Container(
-                    width: 120,
-                    height: 45,
                     decoration: BoxDecoration(
                       color: const Color(0xFFEF3340),
                       borderRadius: BorderRadius.circular(8),
                     ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
                     child: Center(
                       child: Text(
                         isFree ? 'Claim' : 'Get it for $price',
@@ -355,26 +367,29 @@ class UtsavItemDetailPage extends StatelessWidget {
                     ),
                   ),
                 ),
+                
+                
+                )
               ],
             ),
           ),
 
           // Pink voucher graphic
-          Positioned(
-            right: 60,
-            top: 20,
-            child: Transform.rotate(
-              angle: -0.2,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Colors.pink.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
+          // Positioned(
+          //   right: 60,
+          //   top: 20,
+          //   child: Transform.rotate(
+          //     angle: -0.2,
+          //     child: Container(
+          //       width: 80,
+          //       height: 80,
+          //       decoration: BoxDecoration(
+          //         color: Colors.pink.shade100,
+          //         borderRadius: BorderRadius.circular(8),
+          //       ),
+          //     ),
+          //   ),
+          // ),
         ],
       ),
     );

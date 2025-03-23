@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/location/LocationSearchPage.dart';
 
 import '../models/UtsavCategory.dart';
 import '../utils/UtsavSetup.dart';
-import '../views/MyVouchersPage.dart';
-import '../views/UtsavCategoryPage.dart';
+import 'UtsavCategoryPage.dart';
 import '../widgets/UtsavCategoryCard.dart';
 import '../widgets/UtsavOfferBanner.dart';
 
@@ -16,7 +16,7 @@ class UtsavPage extends StatefulWidget {
 
 class _UtsavPageState extends State<UtsavPage> {
   // Controller for banner page view
-  final PageController _bannerController = PageController();
+  late final PageController _bannerController;
   // Active banner index for dots indicator
   int _activeBannerIndex = 0;
   // Flag to track if assets were checked
@@ -76,6 +76,12 @@ class _UtsavPageState extends State<UtsavPage> {
   @override
   void initState() {
     super.initState();
+    // Initialize banner controller with viewport fraction
+    _bannerController = PageController(
+      viewportFraction:
+          0.8, // Smaller value to show more of adjacent banners on both sides
+      initialPage: 1000, // Start at a large number for infinite effect
+    );
     // Run asset check after widget is built
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkUtsavAssets();
@@ -100,37 +106,7 @@ class _UtsavPageState extends State<UtsavPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFEF3340),
-        elevation: 0,
-        title: const Text(
-          'Utsav',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        actions: [
-          // My Vouchers button
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const MyVouchersPage(),
-                ),
-              );
-            },
-            child: const Text(
-              'My Vouchers',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: null,
       body: RefreshIndicator(
         onRefresh: () async {
           // Pull-to-refresh implementation would go here
@@ -140,11 +116,11 @@ class _UtsavPageState extends State<UtsavPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Custom header with search
+              _buildTopBar(context),
+
               // Banner carousel
               _buildBannerCarousel(),
-
-              // Indicator dots for the banner
-              _buildDotIndicator(),
 
               // Popular categories
               _buildPopularCategories(),
@@ -158,87 +134,84 @@ class _UtsavPageState extends State<UtsavPage> {
     );
   }
 
-  // Combined top bar with search bar
-  Widget _buildTopBarWithSearch(BuildContext context) {
+  Widget _buildTopBar(BuildContext context) {
     return Container(
-      color: const Color(0xFFE13C40), // Red background
-      child: Column(
-        children: [
-          // Top bar with user info
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-            child: Row(
+        decoration: const BoxDecoration(
+          color: Color(0xFFE13C40), // Red background
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(18),
+            bottomRight: Radius.circular(18),
+          ),
+        ),
+        padding: EdgeInsets.only(
+            left: 18,
+            right: 18,
+            top: 16 +
+                MediaQuery.of(context)
+                    .padding
+                    .top, // Add status bar height padding
+            bottom: 22),
+        child: Column(
+          children: [
+            Row(
               children: [
-                // Location icon with background
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.location_on,
-                    color: Colors.white,
-                    size: 28,
+                // Location icon and address
+                GestureDetector(
+                  onTap: () => _navigateToLocationSearch(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.location_on,
+                      color: Colors.white,
+                      size: 30,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 14),
-
-                // Name and location
+                const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            'John Doe',
+                            'Charbag',
                             style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 18,
                               color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                          SizedBox(width: 2),
+                          SizedBox(width: 4),
                           Icon(
                             Icons.arrow_drop_down,
                             color: Colors.white,
-                            size: 28,
+                            size: 36,
                           ),
                         ],
                       ),
-                      SizedBox(height: 1),
                       Text(
                         'Mattyari,Lucknow - 226028',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
-                          fontWeight: FontWeight.w400,
                         ),
                       ),
                     ],
                   ),
                 ),
-
                 // Notification bell
-                const Padding(
-                  padding: EdgeInsets.only(right: 16, left: 8),
-                  child: SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: Icon(
-                      Icons.notifications_outlined,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
+                const Icon(
+                  Icons.notifications_outlined,
+                  color: Colors.white,
+                  size: 30,
                 ),
-
-                // Profile picture
+                const SizedBox(width: 16),
+                // Profile image
                 Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -248,68 +221,76 @@ class _UtsavPageState extends State<UtsavPage> {
                     ),
                   ),
                   child: const CircleAvatar(
-                    radius: 22,
+                    radius: 24,
                     backgroundImage:
                         AssetImage('assets/images/profile_pic.png'),
-                    backgroundColor: Colors.grey,
                   ),
                 ),
               ],
             ),
-          ),
-
-          // Search bar - extends below the red background
-          Container(
-            margin: const EdgeInsets.fromLTRB(24, 0, 24, 30),
-            height: 56,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // Search text
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 24),
-                    child: Text(
-                      'Search Voucher',
-                      style: TextStyle(
-                        color: Colors.grey[500],
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
+            const SizedBox(height: 16),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 8),
+              height: 56,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(6),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  // Search text
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 24),
+                      child: Text(
+                        "Search For 'Wedding Planner'",
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 18,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                // Search icon
-                Padding(
-                  padding: const EdgeInsets.only(right: 20),
-                  child: Icon(
-                    Icons.search,
-                    color: Colors.grey[400],
-                    size: 24,
+                  // Search icon
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20),
+                    child: Icon(
+                      Icons.search,
+                      color: Colors.grey[400],
+                      size: 34,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ));
+  }
+
+  void _navigateToLocationSearch(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const LocationSearchPage(
+          currentLocation: 'Mattyari, Lucknow - 226028',
+        ),
       ),
     );
   }
 
   Widget _buildBannerCarousel() {
     return Container(
-      height: 180,
-      margin: const EdgeInsets.only(top: 16),
+      height: 150, // Slightly reduce height to match image proportion
+      margin: const EdgeInsets.only(top: 24, bottom: 8),
+      padding: const EdgeInsets.symmetric(
+          horizontal: 0), // Remove any horizontal padding
       child: Stack(
         children: [
           // Banner Page View
@@ -317,76 +298,47 @@ class _UtsavPageState extends State<UtsavPage> {
             controller: _bannerController,
             onPageChanged: (index) {
               setState(() {
-                _activeBannerIndex = index;
+                _activeBannerIndex = index % offerBanners.length;
               });
             },
-            itemCount: offerBanners.length,
+            itemCount: null, // Set to null for infinite scrolling
+            padEnds: false, // Remove padding at ends of the list
+            pageSnapping: true, // Ensure pages snap into place
+            physics: const BouncingScrollPhysics(), // Bouncing effect at ends
             itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: UtsavOfferBanner(
-                  imagePath: offerBanners[index],
+              // Calculate the actual index for the current item in our finite list
+              final adjustedIndex = index % offerBanners.length;
+
+              return Container(
+                margin: const EdgeInsets.symmetric(
+                    horizontal: 10), // Adjust margin to show both sides
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: UtsavOfferBanner(
+                    imagePath: offerBanners[adjustedIndex],
+                  ),
                 ),
               );
             },
-          ),
-
-          // Dots indicator
-          Positioned(
-            bottom: 10,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                offerBanners.length,
-                (index) => Container(
-                  width: 8,
-                  height: 8,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: _activeBannerIndex == index
-                        ? const Color(0xFFE13C40)
-                        : Colors.grey.withOpacity(0.5),
-                  ),
-                ),
-              ),
-            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDotIndicator() {
-    return Positioned(
-      bottom: 10,
-      left: 0,
-      right: 0,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(
-          offerBanners.length,
-          (index) => Container(
-            width: 8,
-            height: 8,
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _activeBannerIndex == index
-                  ? const Color(0xFFE13C40)
-                  : Colors.grey.withOpacity(0.5),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildPopularCategories() {
     return const Padding(
-      padding: EdgeInsets.all(16.0),
+      padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 25.0,),
       child: Text(
         'All Utsav Categories',
         style: TextStyle(

@@ -82,6 +82,7 @@ flutter:
     - assets/images/utsav/
     - assets/images/utsav/banners/
     - assets/images/utsav/categories/
+    - assets/images/listings/
     - assets/videos/
 
   # An image asset can refer to one or more resolution-specific "variants", see
