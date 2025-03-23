@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class ResponsiveWrapper extends StatelessWidget {
   final Widget child;
 
@@ -12,7 +11,7 @@ class ResponsiveWrapper extends StatelessWidget {
     // if (height > 800) return 0.9;     // Tall devices
     // if (height > 700) return 0.5;      // Medium-tall devices
     // if (height > 600) return 0.6;      // Medium devices
-    return 0.78;                        // Standard/small devices
+    return 1; // Standard/small devices
   }
 
   @override
@@ -20,15 +19,15 @@ class ResponsiveWrapper extends StatelessWidget {
     final mediaQuery = MediaQuery.of(context);
     print("Media Query:- ${mediaQuery.size.height} ${mediaQuery.size.width}");
     final scale = getScaleFactor(mediaQuery.size.height);
-    
+
     return MediaQuery(
       data: mediaQuery.copyWith(
-        textScaleFactor: scale,
         size: Size(
           mediaQuery.size.width * scale,
           mediaQuery.size.height * scale,
         ),
         padding: mediaQuery.padding * scale,
+        textScaler: TextScaler.linear(scale),
         viewPadding: mediaQuery.viewPadding * scale,
         viewInsets: mediaQuery.viewInsets * scale,
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/UtsavCategory.dart';
 import '../utils/UtsavSetup.dart';
+import '../views/MyVouchersPage.dart';
 import '../views/UtsavCategoryPage.dart';
 import '../widgets/UtsavCategoryCard.dart';
 import '../widgets/UtsavOfferBanner.dart';
@@ -23,42 +24,42 @@ class _UtsavPageState extends State<UtsavPage> {
 
   // Sample categories - you'll replace the image paths later
   final List<UtsavCategory> categories = [
-    UtsavCategory(
+    const UtsavCategory(
       id: '1',
       name: 'Apparel & Fashion',
       imagePath: 'assets/images/utsav/categories/apparel.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '2',
       name: 'Ayuvedic & Medicines',
       imagePath: 'assets/images/utsav/categories/ayurvedic.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '3',
       name: 'Food & Beverages',
       imagePath: 'assets/images/utsav/categories/food.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '4',
       name: 'Apparel & Fashion',
       imagePath: 'assets/images/utsav/categories/apparel.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '5',
       name: 'Ayuvedic & Medicines',
       imagePath: 'assets/images/utsav/categories/ayurvedic.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '6',
       name: 'Food & Beverages',
       imagePath: 'assets/images/utsav/categories/food.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '7',
       name: 'Apparel & Fashion',
       imagePath: 'assets/images/utsav/categories/apparel.png',
     ),
-    UtsavCategory(
+    const UtsavCategory(
       id: '8',
       name: 'Food & Beverages',
       imagePath: 'assets/images/utsav/categories/food.png',
@@ -99,131 +100,59 @@ class _UtsavPageState extends State<UtsavPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Show warning if assets need checking
-            if (!_assetsChecked)
-              UtsavSetup.missingAssetsWarning(
-                onCheckPressed: () => _checkUtsavAssets(),
-              ),
-
-            // Custom top bar with search bar
-            _buildTopBarWithSearch(context),
-
-            // Content area
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Banner carousel - fixed height container
-                    Container(
-                      height: 180,
-                      margin: const EdgeInsets.only(top: 16),
-                      child: Stack(
-                        children: [
-                          // Banner Page View
-                          PageView.builder(
-                            controller: _bannerController,
-                            onPageChanged: (index) {
-                              setState(() {
-                                _activeBannerIndex = index;
-                              });
-                            },
-                            itemCount: offerBanners.length,
-                            itemBuilder: (context, index) {
-                              return Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 16),
-                                child: UtsavOfferBanner(
-                                  imagePath: offerBanners[index],
-                                ),
-                              );
-                            },
-                          ),
-
-                          // Dots indicator
-                          Positioned(
-                            bottom: 10,
-                            left: 0,
-                            right: 0,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(
-                                offerBanners.length,
-                                (index) => Container(
-                                  width: 8,
-                                  height: 8,
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: _activeBannerIndex == index
-                                        ? const Color(0xFFE13C40)
-                                        : Colors.grey.withOpacity(0.5),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Categories section
-                    const Padding(
-                      padding: EdgeInsets.all(16.0),
-                      child: Text(
-                        'All Utsav Categories',
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-                    // Categories grid
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: GridView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 1.1,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                        ),
-                        itemCount: categories.length,
-                        itemBuilder: (context, index) {
-                          return UtsavCategoryCard(
-                            category: categories[index],
-                            onTap: () {
-                              // Navigate to category detail page
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => UtsavCategoryPage(
-                                    category: categories[index],
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-                  ],
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFEF3340),
+        elevation: 0,
+        title: const Text(
+          'Utsav',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        actions: [
+          // My Vouchers button
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MyVouchersPage(),
                 ),
+              );
+            },
+            child: const Text(
+              'My Vouchers',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          // Pull-to-refresh implementation would go here
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Banner carousel
+              _buildBannerCarousel(),
+
+              // Indicator dots for the banner
+              _buildDotIndicator(),
+
+              // Popular categories
+              _buildPopularCategories(),
+
+              // Categories grid
+              _buildCategoriesGrid(),
+            ],
+          ),
         ),
       ),
     );
@@ -373,6 +302,130 @@ class _UtsavPageState extends State<UtsavPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildBannerCarousel() {
+    return Container(
+      height: 180,
+      margin: const EdgeInsets.only(top: 16),
+      child: Stack(
+        children: [
+          // Banner Page View
+          PageView.builder(
+            controller: _bannerController,
+            onPageChanged: (index) {
+              setState(() {
+                _activeBannerIndex = index;
+              });
+            },
+            itemCount: offerBanners.length,
+            itemBuilder: (context, index) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: UtsavOfferBanner(
+                  imagePath: offerBanners[index],
+                ),
+              );
+            },
+          ),
+
+          // Dots indicator
+          Positioned(
+            bottom: 10,
+            left: 0,
+            right: 0,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                offerBanners.length,
+                (index) => Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _activeBannerIndex == index
+                        ? const Color(0xFFE13C40)
+                        : Colors.grey.withOpacity(0.5),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDotIndicator() {
+    return Positioned(
+      bottom: 10,
+      left: 0,
+      right: 0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          offerBanners.length,
+          (index) => Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _activeBannerIndex == index
+                  ? const Color(0xFFE13C40)
+                  : Colors.grey.withOpacity(0.5),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPopularCategories() {
+    return const Padding(
+      padding: EdgeInsets.all(16.0),
+      child: Text(
+        'All Utsav Categories',
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoriesGrid() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 1.1,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+        ),
+        itemCount: categories.length,
+        itemBuilder: (context, index) {
+          return UtsavCategoryCard(
+            category: categories[index],
+            onTap: () {
+              // Navigate to category detail page
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => UtsavCategoryPage(
+                    category: categories[index],
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

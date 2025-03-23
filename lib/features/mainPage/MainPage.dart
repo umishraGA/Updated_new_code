@@ -72,7 +72,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   // Restore system UI when leaving the screen
   void _restoreSystemUI() {
     SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
+      SystemUiMode.immersive,
       overlays: SystemUiOverlay.values, // Show all system overlays
     );
   }

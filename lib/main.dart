@@ -7,6 +7,7 @@ import 'package:myapp/common/theme/theme_provider.dart';
 import 'package:myapp/common/theme/themes.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/splash/splash_screen.dart';
+import 'package:myapp/features/utsav/providers/UtsavVoucherProvider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,6 +21,12 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        ChangeNotifierProvider(create: (_) {
+          final provider = UtsavVoucherProvider();
+          // Initialize with sample data for testing
+          provider.initSampleData();
+          return provider;
+        }),
       ],
       child: MyApp(showHome: showHome),
     ),
