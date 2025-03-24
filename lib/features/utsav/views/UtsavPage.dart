@@ -3,9 +3,9 @@ import 'package:myapp/features/location/LocationSearchPage.dart';
 
 import '../models/UtsavCategory.dart';
 import '../utils/UtsavSetup.dart';
-import 'UtsavCategoryPage.dart';
 import '../widgets/UtsavCategoryCard.dart';
 import '../widgets/UtsavOfferBanner.dart';
+import 'UtsavCategoryPage.dart';
 
 class UtsavPage extends StatefulWidget {
   const UtsavPage({super.key});
@@ -124,6 +124,8 @@ class _UtsavPageState extends State<UtsavPage> {
 
               // Popular categories
               _buildPopularCategories(),
+
+              const SizedBox(height: 16),
 
               // Categories grid
               _buildCategoriesGrid(),
@@ -287,7 +289,7 @@ class _UtsavPageState extends State<UtsavPage> {
 
   Widget _buildBannerCarousel() {
     return Container(
-      height: 150, // Slightly reduce height to match image proportion
+      height: 187, // Slightly reduce height to match image proportion
       margin: const EdgeInsets.only(top: 24, bottom: 8),
       padding: const EdgeInsets.symmetric(
           horizontal: 0), // Remove any horizontal padding
@@ -338,7 +340,11 @@ class _UtsavPageState extends State<UtsavPage> {
 
   Widget _buildPopularCategories() {
     return const Padding(
-      padding: EdgeInsets.only(left: 16.0, right: 16.0, top: 25.0,),
+      padding: EdgeInsets.only(
+        left: 16.0,
+        right: 16.0,
+        top: 25.0,
+      ),
       child: Text(
         'All Utsav Categories',
         style: TextStyle(
