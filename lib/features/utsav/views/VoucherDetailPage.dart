@@ -106,10 +106,13 @@ class VoucherDetailPage extends StatelessWidget {
             Stack(
               children: [
                 // Background image for upper section
-                Image.asset(
-                  'assets/images/utsav/banners/discount_offer_card_payout.png',
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/images/utsav/banners/discount_offer_card_payout.png',
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.fill,
+                  ),
                 ),
 
                 // Semi-transparent overlay for better text readability

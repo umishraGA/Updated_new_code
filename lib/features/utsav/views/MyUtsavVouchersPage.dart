@@ -172,11 +172,13 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
           borderRadius: BorderRadius.circular(10),
           child: Stack(
             children: [
-              // Background image
-              Image.asset(
-                'assets/images/utsav/banners/discount_offer_card.png',
-                width: double.infinity,
-                fit: BoxFit.cover,
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/images/utsav/banners/discount_offer_card.png',
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.fill,
+                ),
               ),
 
               // Content

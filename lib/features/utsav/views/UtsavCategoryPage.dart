@@ -26,31 +26,54 @@ class UtsavCategoryPage extends StatelessWidget {
               showDropdown: true,
             ),
 
-            // Banner ad
-            _buildBannerAd(),
+            // // Banner ad
+            // _buildBannerAd(),
 
-            // Search results count
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '200 Results for your Search',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-              ),
-            ),
+            // // Search results count
+            // const Padding(
+            //   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            //   child: Align(
+            //     alignment: Alignment.centerLeft,
+            //     child: Text(
+            //       '200 Results for your Search',
+            //       style: TextStyle(
+            //         fontSize: 20,
+            //         fontWeight: FontWeight.bold,
+            //         color: Colors.black87,
+            //       ),
+            //     ),
+            //   ),
+            // ),
 
             // Results list (scrollable content)
             Expanded(
               child: ListView.builder(
                 itemCount: 10, // Example count
                 itemBuilder: (context, index) {
-                  return _buildListingItem(context);
+                  if (index == 0) {
+                    return Column(
+                      children: [
+                        _buildBannerAd(),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              '200 Results for your Search',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  } else {
+                    return _buildListingItem(context);
+                  }
                 },
               ),
             ),
@@ -71,7 +94,7 @@ class UtsavCategoryPage extends StatelessWidget {
           image: const DecorationImage(
             image: AssetImage(
                 'assets/images/utsav/banners/limited_time_offer.png'),
-            fit: BoxFit.cover,
+            fit: BoxFit.fill,
           ),
         ),
         child: Container());
@@ -251,13 +274,13 @@ class UtsavCategoryPage extends StatelessWidget {
                           Image.asset(
                             'assets/images/utsav/banners/discount_offer.png',
                             fit: BoxFit.cover,
-                            width: 212,
+                            width: 200,
                             height: 33,
                           ),
                           const Positioned(
                             top: 10,
                             bottom: 0,
-                            left: 70,
+                            left: 60,
                             right: 0,
                             child: SizedBox(
                               height: 32,
@@ -279,8 +302,8 @@ class UtsavCategoryPage extends StatelessWidget {
                           Text(
                             'OCT, 15 2025',
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           Text(

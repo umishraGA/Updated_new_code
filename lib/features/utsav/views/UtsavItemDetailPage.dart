@@ -258,10 +258,13 @@ class UtsavItemDetailPage extends StatelessWidget {
         child: Stack(
           children: [
             // Background image
-            Image.asset(
-              'assets/images/utsav/banners/discount_offer_card.png',
-              width: double.infinity,
-              fit: BoxFit.cover,
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/utsav/banners/discount_offer_card.png',
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.fill,
+              ),
             ),
 
             // Semi-transparent overlay to improve text readability if needed

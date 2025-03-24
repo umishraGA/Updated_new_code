@@ -121,10 +121,13 @@ class OrderSummaryPage extends StatelessWidget {
         child: Stack(
           children: [
             // Background image
-            Image.asset(
-              'assets/images/utsav/banners/discount_offer_card_inner.png',
-              width: double.infinity,
-              fit: BoxFit.cover,
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/utsav/banners/discount_offer_card_inner.png',
+                width: double.infinity,
+                height: double.infinity,
+                fit: BoxFit.fill,
+              ),
             ),
 
             // Semi-transparent overlay for better text readability
