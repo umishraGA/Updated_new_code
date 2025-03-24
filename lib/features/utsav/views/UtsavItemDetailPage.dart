@@ -250,146 +250,140 @@ class UtsavItemDetailPage extends StatelessWidget {
       {required bool isFree, String? price}) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      // decoration: BoxDecoration(
-      //   border: Border.all(
-      //     color: Colors.red.withOpacity(0.3),
-      //     width: 1.5,
-      //     style: BorderStyle.solid,
-      //   ),
-      //   borderRadius: BorderRadius.circular(12),
-      // ),
+      height: 145,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.red.withOpacity(0.3),
+          width: 0,
+          style: BorderStyle.none,
+        ),
+      ),
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned(
-            right: 0,
-            top: 0,
-            child: SizedBox(
-              width: 370,
-              height: 118,
-              child: Image.asset(
-                'assets/images/utsav/banners/discount_offer_card.png',
-                // fit: BoxFit.contain,
-                width: 370,
-                height: 118,
+          // Background image
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              'assets/images/utsav/banners/discount_offer_card.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Semi-transparent overlay to improve text readability if needed
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.white.withOpacity(0.8),
+                  Colors.white.withOpacity(0.6),
+                  Colors.white.withOpacity(0.3),
+                ],
               ),
             ),
           ),
-          // Voucher ticket cutout pattern on left
-          Positioned(
-            left: 0,
-            top: 0,
-            bottom: 0,
-            child: _buildTicketCutout(true),
-          ),
 
-          // Voucher ticket cutout pattern on right
-          Positioned(
-            right: 0,
-            top: 0,
-            bottom: 0,
-            child: _buildTicketCutout(false),
-          ),
-
-          // Voucher content
+          // Content overlay
           Padding(
-            padding: const EdgeInsets.only(left: 35, right: 16, top: 16),
+            padding: const EdgeInsets.all(2.0),
             child: Row(
               children: [
-                // Voucher details
+                // Voucher details - left side
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Voucher worth Rs. 250',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        '10 Sep 2025 - 10 Oct 2025',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Maximum Uses : 5 Time',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      GestureDetector(
-                        onTap: () {
-                          // Show voucher details dialog
-                          _showVoucherDetailsDialog(context);
-                        },
-                        child: const Text(
-                          'View Detail',
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Voucher worth Rs. 250',
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.red,
+                            fontSize: 18,
                             fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                            shadows: [
+                              Shadow(
+                                offset: Offset(0, 0.5),
+                                blurRadius: 1.0,
+                                color: Color.fromARGB(50, 0, 0, 0),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        const Text(
+                          '10 Sep 2025 - 10 Oct 2025',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Maximum Uses : 5 Time',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black54,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        GestureDetector(
+                          onTap: () {
+                            // Show voucher details dialog
+                            _showVoucherDetailsDialog(context);
+                          },
+                          child: const Text(
+                            'View Detail',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
-                // Claim/Get button
-                Positioned(
-                  top: 100,
-                  child: GestureDetector(
-                  onTap: () {
-                    // Handle claim or purchase flow
-                    _handleClaimVoucher(context, isFree, price);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEF3340),
-                      borderRadius: BorderRadius.circular(8),
+                // Right side with claim button
+                Container(
+                  padding: const EdgeInsets.only(right: 16.0),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Handle claim or purchase flow
+                      _handleClaimVoucher(context, isFree, price);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEF3340),
+                      foregroundColor: Colors.white,
+                      elevation: 3,
+                      shadowColor: Colors.black38,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 12),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-                    child: Center(
-                      child: Text(
-                        isFree ? 'Claim' : 'Get it for $price',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    child: const Text(
+                      'Claim',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
                   ),
                 ),
-                
-                
-                )
               ],
             ),
           ),
-
-          // Pink voucher graphic
-          // Positioned(
-          //   right: 60,
-          //   top: 20,
-          //   child: Transform.rotate(
-          //     angle: -0.2,
-          //     child: Container(
-          //       width: 80,
-          //       height: 80,
-          //       decoration: BoxDecoration(
-          //         color: Colors.pink.shade100,
-          //         borderRadius: BorderRadius.circular(8),
-          //       ),
-          //     ),
-          //   ),
-          // ),
         ],
       ),
     );
@@ -697,6 +691,49 @@ class TicketCutoutPainter extends CustomPainter {
         paint,
       );
     }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class DashedBorderPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final double gap;
+
+  DashedBorderPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.gap,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final Path path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, 0, size.width, size.height),
+        const Radius.circular(12),
+      ));
+
+    final Path dashPath = Path();
+    const double dashWidth = 6.0;
+
+    for (double i = 0;
+        i < path.computeMetrics().first.length;
+        i += dashWidth + gap) {
+      dashPath.addPath(
+        path.computeMetrics().first.extractPath(i, i + dashWidth),
+        Offset.zero,
+      );
+    }
+
+    canvas.drawPath(dashPath, paint);
   }
 
   @override
