@@ -20,7 +20,11 @@ class UtsavCategoryPage extends StatelessWidget {
         child: Column(
           children: [
             // Header with red background
-            const AppHeader(),
+            const AppHeader(
+              title: 'Apparel & Fashion',
+              subtitle: 'Mattyari,Lucknow - 226028',
+              showDropdown: true,
+            ),
 
             // Banner ad
             _buildBannerAd(),

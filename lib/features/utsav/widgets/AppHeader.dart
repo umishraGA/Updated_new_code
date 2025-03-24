@@ -1,8 +1,24 @@
-
 import 'package:flutter/material.dart';
 
 class AppHeader extends StatelessWidget {
-  const AppHeader({super.key});
+  final String title;
+  final String? subtitle;
+  final bool showDropdown;
+  final bool showDivider;
+  final List<Widget>? actions;
+  final VoidCallback? onBackPressed;
+  final VoidCallback? onTitleTap;
+
+  const AppHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.showDropdown = false,
+    this.showDivider = true,
+    this.actions,
+    this.onBackPressed,
+    this.onTitleTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,8 +32,10 @@ class AppHeader extends StatelessWidget {
       color: Colors.white,
       child: Column(
         children: [
+          const SizedBox(height: 16),
           Row(
             children: [
+              // Back Button
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -26,7 +44,7 @@ class AppHeader extends StatelessWidget {
                 ),
                 padding: const EdgeInsets.all(8),
                 child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: onBackPressed ?? () => Navigator.of(context).pop(),
                   child: const Icon(
                     Icons.arrow_back_ios_new,
                     color: Color(0xFFBB9F9F),
@@ -35,52 +53,65 @@ class AppHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
+
+              // Title and Subtitle Section
+              Expanded(
+                child: GestureDetector(
+                  onTap: onTitleTap,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                          if (showDropdown)
+                            const Icon(
+                              Icons.arrow_drop_down,
+                              color: Colors.black,
+                            ),
+                        ],
+                      ),
+                      if (subtitle != null)
                         Text(
-                          'Apparel & Fashion',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
+                          subtitle!,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF909090),
                           ),
                         ),
-                        Icon(
-                          Icons.arrow_drop_down,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                    Text(
-                      'Mattyari,Lucknow - 226028',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF909090),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const Icon(
-                Icons.search,
-                color: Color(0xFF909090),
-                size: 28,
-              ),
-              const SizedBox(width: 16),
-              const Icon(
-                Icons.share,
-                color: Color(0xFF909090),
-                size: 28,
-              ),
+
+              // Action Buttons
+              if (actions != null) ...actions!,
+              if (actions == null) ...[
+                const Icon(
+                  Icons.search,
+                  color: Color(0xFF909090),
+                  size: 28,
+                ),
+                const SizedBox(width: 16),
+                const Icon(
+                  Icons.share,
+                  color: Color(0xFF909090),
+                  size: 28,
+                ),
+              ],
             ],
           ),
-          const Divider(
-            color: Color(0xFF909090),
-          ),
+          if (showDivider)
+            const Divider(
+              color: Color(0xFF909090),
+            ),
         ],
       ),
     );

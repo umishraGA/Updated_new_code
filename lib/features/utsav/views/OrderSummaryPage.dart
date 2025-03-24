@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/utsav/views/MyUtsavVouchersPage.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 import 'package:provider/provider.dart';
 
 import '../models/UtsavVoucher.dart';
 import '../providers/UtsavVoucherProvider.dart';
-import 'VoucherDetailPage.dart';
 
 class OrderSummaryPage extends StatelessWidget {
   final UtsavVoucher voucher;
@@ -20,7 +20,9 @@ class OrderSummaryPage extends StatelessWidget {
       appBar: null,
       body: Column(
         children: [
-          const AppHeader(),
+          const AppHeader(
+            title: 'Order Summary',
+          ),
           // Shop details
           Container(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -114,56 +116,51 @@ class OrderSummaryPage extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.red.withOpacity(0),
-          width: 0,
-        ),
-      ),
-      child: Stack(
-        children: [
-          // Background image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Stack(
+          children: [
+            // Background image
+            Image.asset(
               'assets/images/utsav/banners/discount_offer_card_inner.png',
               width: double.infinity,
               fit: BoxFit.cover,
             ),
-          ),
 
-          // Semi-transparent overlay for better text readability
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Colors.white.withOpacity(0.9),
-                  Colors.white.withOpacity(0.7),
-                  Colors.white.withOpacity(0.5),
-                ],
-              ),
-            ),
-          ),
+            // Semi-transparent overlay for better text readability
 
-          // Voucher content
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Voucher title and amount
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        voucher.voucherTitle,
+            // Voucher content
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Voucher title and amount
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          voucher.voucherTitle,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                            shadows: [
+                              Shadow(
+                                offset: Offset(0, 0.5),
+                                blurRadius: 1.0,
+                                color: Color.fromARGB(50, 0, 0, 0),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '₹${voucher.voucherValue.toInt()}',
                         style: const TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: FontWeight.bold,
                           color: Colors.black87,
                           shadows: [
                             Shadow(
@@ -174,70 +171,55 @@ class OrderSummaryPage extends StatelessWidget {
                           ],
                         ),
                       ),
-                    ),
-                    Text(
-                      '₹${voucher.voucherValue.toInt()}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
-                        shadows: [
-                          Shadow(
-                            offset: Offset(0, 0.5),
-                            blurRadius: 1.0,
-                            color: Color.fromARGB(50, 0, 0, 0),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
 
-                // Voucher quantity
-                Row(
-                  children: [
-                    Text(
-                      '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
+                  // Voucher quantity
+                  Row(
+                    children: [
+                      Text(
+                        '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
 
-                // const Divider(height: 32, color: Colors.black26),
+                  // const Divider(height: 32, color: Colors.black26),
 
-                const SizedBox(height: 76),
+                  const SizedBox(height: 70),
 
-                // To pay amount
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'To pay',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black87,
+                  // To pay amount
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'To pay',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '₹${voucher.voucherValue.toInt()}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                      Text(
+                        '₹${voucher.voucherValue.toInt()}',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -253,18 +235,18 @@ class OrderSummaryPage extends StatelessWidget {
           .addAvailableVoucher(claimedVoucher);
 
       // Show a success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Voucher claimed successfully!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   const SnackBar(
+      //     content: Text('Voucher claimed successfully!'),
+      //     backgroundColor: Colors.green,
+      //   ),
+      // );
 
       // Navigate to voucher detail page
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => VoucherDetailPage(voucher: claimedVoucher),
+          builder: (context) => const MyUtsavVouchersPage(),
         ),
       );
     } catch (e) {

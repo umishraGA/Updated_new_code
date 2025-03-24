@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 import '../models/UtsavVoucher.dart';
 
@@ -13,46 +14,13 @@ class VoucherDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFEF3340),
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Order Summary',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        leading: IconButton(
-          icon: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.arrow_back_ios_new,
-              color: Colors.black54,
-              size: 16,
-            ),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.white),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.share, color: Colors.white),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      appBar: null,
       body: Column(
         children: [
+          const AppHeader(
+            title: 'Order Summary',
+            showDivider: true, // Since it has tabs below
+          ),
           // Shop details
           Container(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -85,10 +53,10 @@ class VoucherDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Voucher details card with code and PIN
           _buildVoucherCodeCard(context),
+          // Voucher details card with code and PIN
 
-          const Spacer(),
+          // const Spacer(),
 
           // Terms and conditions
           Padding(
@@ -101,7 +69,7 @@ class VoucherDetailPage extends StatelessWidget {
                 'Terms & Conditions',
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                   color: Color(0xFFEF3340),
                   decoration: TextDecoration.underline,
                 ),
@@ -130,202 +98,203 @@ class VoucherDetailPage extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.red.withOpacity(0.3),
-          width: 1.5,
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          // Upper section
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: Colors.grey.withOpacity(0.3),
-                  width: 1,
-                ),
-              ),
-            ),
-            child: Stack(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Column(
+          children: [
+            // Upper section with background image
+            Stack(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Date and claim status
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          formattedDate,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade100,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'Unclaimed',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.green,
-                              fontWeight: FontWeight.bold,
+                // Background image for upper section
+                Image.asset(
+                  'assets/images/utsav/banners/discount_offer_card_payout.png',
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+
+                // Semi-transparent overlay for better text readability
+
+                // Content overlay
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Date and claim status
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            formattedDate,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.green.shade100,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: const Text(
+                              'Unclaimed',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.green,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
 
-                    // Voucher title and value
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            voucher.voucherTitle,
+                      // Voucher title and value
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              voucher.voucherTitle,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                                shadows: [
+                                  Shadow(
+                                    offset: Offset(0, 0.5),
+                                    blurRadius: 1.0,
+                                    color: Color.fromARGB(50, 0, 0, 0),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '₹${voucher.voucherValue.toInt()}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                              shadows: [
+                                Shadow(
+                                  offset: Offset(0, 0.5),
+                                  blurRadius: 1.0,
+                                  color: Color.fromARGB(50, 0, 0, 0),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        Text(
-                          '₹${voucher.voucherValue.toInt()}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Voucher quantity
-                    Text(
-                      '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
+                        ],
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(height: 8),
 
-                // Pink voucher graphic
-                Positioned(
-                  right: 50,
-                  top: 20,
-                  child: Transform.rotate(
-                    angle: -0.2,
-                    child: Container(
-                      width: 80,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: Colors.pink.shade100,
-                        borderRadius: BorderRadius.circular(8),
+                      // Voucher quantity
+                      Text(
+                        '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
+
+                      const SizedBox(height: 60),
+                      // Lower section with voucher code and PIN
+                      Container(
+                        color: Colors.white,
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          children: [
+                            // Voucher code
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 120,
+                                  child: Text(
+                                    'Voucher Code',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                const Text(
+                                  ':',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Row(
+                                  children: [
+                                    _buildVoucherIcon(),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      voucher.voucherCode ?? '',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Voucher PIN
+                            Row(
+                              children: [
+                                const SizedBox(
+                                  width: 120,
+                                  child: Text(
+                                    'Voucher Pin',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                const Text(
+                                  ':',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Row(
+                                  children: [
+                                    _buildVoucherIcon(),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      voucher.voucherPin ?? '',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-
-          // Lower section with voucher code and PIN
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Voucher code
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 120,
-                      child: Text(
-                        'Voucher Code',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      ':',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Row(
-                      children: [
-                        _buildVoucherIcon(),
-                        const SizedBox(width: 8),
-                        Text(
-                          voucher.voucherCode ?? '',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Voucher PIN
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 120,
-                      child: Text(
-                        'Voucher Pin',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      ':',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Row(
-                      children: [
-                        _buildVoucherIcon(),
-                        const SizedBox(width: 8),
-                        Text(
-                          voucher.voucherPin ?? '',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

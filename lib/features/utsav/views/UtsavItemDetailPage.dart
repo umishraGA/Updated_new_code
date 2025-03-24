@@ -27,7 +27,10 @@ class UtsavItemDetailPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header with back button
-            const AppHeader(),
+            const AppHeader(
+              title: '',
+              showDivider: true, // Since it has tabs below
+            ),
 
             // Scrollable content
             Expanded(
@@ -250,52 +253,27 @@ class UtsavItemDetailPage extends StatelessWidget {
       {required bool isFree, String? price}) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      height: 145,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.red.withOpacity(0.3),
-          width: 0,
-          style: BorderStyle.none,
-        ),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Background image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Image.asset(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Stack(
+          children: [
+            // Background image
+            Image.asset(
               'assets/images/utsav/banners/discount_offer_card.png',
+              width: double.infinity,
               fit: BoxFit.cover,
             ),
-          ),
 
-          // Semi-transparent overlay to improve text readability if needed
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  Colors.white.withOpacity(0.8),
-                  Colors.white.withOpacity(0.6),
-                  Colors.white.withOpacity(0.3),
-                ],
-              ),
-            ),
-          ),
+            // Semi-transparent overlay to improve text readability if needed
 
-          // Content overlay
-          Padding(
-            padding: const EdgeInsets.all(2.0),
-            child: Row(
-              children: [
-                // Voucher details - left side
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+            // Content overlay
+            Padding(
+              padding: const EdgeInsets.only(
+                  top: 16, bottom: 16, right: 16, left: 30),
+              child: Row(
+                children: [
+                  // Voucher details - left side
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -351,40 +329,40 @@ class UtsavItemDetailPage extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
 
-                // Right side with claim button
-                Container(
-                  padding: const EdgeInsets.only(right: 16.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Handle claim or purchase flow
-                      _handleClaimVoucher(context, isFree, price);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFEF3340),
-                      foregroundColor: Colors.white,
-                      elevation: 3,
-                      shadowColor: Colors.black38,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  // Right side with claim button
+                  Container(
+                    padding: const EdgeInsets.only(right: 16.0),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // Handle claim or purchase flow
+                        _handleClaimVoucher(context, isFree, price);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFEF3340),
+                        foregroundColor: Colors.white,
+                        elevation: 3,
+                        shadowColor: Colors.black38,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
-                    ),
-                    child: const Text(
-                      'Claim',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                      child: const Text(
+                        'Claim',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
