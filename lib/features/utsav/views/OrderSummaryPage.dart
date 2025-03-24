@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 import 'package:provider/provider.dart';
 
 import '../models/UtsavVoucher.dart';
@@ -16,46 +17,10 @@ class OrderSummaryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFEF3340),
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Order Summary',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        leading: IconButton(
-          icon: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.arrow_back_ios_new,
-              color: Colors.black54,
-              size: 16,
-            ),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.white),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.share, color: Colors.white),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      appBar: null,
       body: Column(
         children: [
+          const AppHeader(),
           // Shop details
           Container(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -91,13 +56,15 @@ class OrderSummaryPage extends StatelessWidget {
           // Voucher details card
           _buildVoucherCard(context),
 
-          const Spacer(),
+          const SizedBox(
+            height: 30,
+          ),
 
           // Claim voucher button
           Padding(
             padding: const EdgeInsets.all(16),
             child: SizedBox(
-              width: double.infinity,
+              // width: double.infinity,
               height: 50,
               child: ElevatedButton(
                 onPressed: () => _claimVoucher(context),
@@ -131,7 +98,7 @@ class OrderSummaryPage extends StatelessWidget {
                 'Terms & Conditions',
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                   color: Color(0xFFEF3340),
                   decoration: TextDecoration.underline,
                 ),
@@ -148,14 +115,40 @@ class OrderSummaryPage extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.red.withOpacity(0.3),
-          width: 1.5,
-        ),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: Colors.red.withOpacity(0),
+          width: 0,
+        ),
       ),
       child: Stack(
         children: [
+          // Background image
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              'assets/images/utsav/banners/discount_offer_card_inner.png',
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+
+          // Semi-transparent overlay for better text readability
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  Colors.white.withOpacity(0.9),
+                  Colors.white.withOpacity(0.7),
+                  Colors.white.withOpacity(0.5),
+                ],
+              ),
+            ),
+          ),
+
           // Voucher content
           Padding(
             padding: const EdgeInsets.all(16),
@@ -170,7 +163,15 @@ class OrderSummaryPage extends StatelessWidget {
                         voucher.voucherTitle,
                         style: const TextStyle(
                           fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black87,
+                          shadows: [
+                            Shadow(
+                              offset: Offset(0, 0.5),
+                              blurRadius: 1.0,
+                              color: Color.fromARGB(50, 0, 0, 0),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -178,7 +179,15 @@ class OrderSummaryPage extends StatelessWidget {
                       '₹${voucher.voucherValue.toInt()}',
                       style: const TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
+                        shadows: [
+                          Shadow(
+                            offset: Offset(0, 0.5),
+                            blurRadius: 1.0,
+                            color: Color.fromARGB(50, 0, 0, 0),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -192,13 +201,16 @@ class OrderSummaryPage extends StatelessWidget {
                       '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
                       style: const TextStyle(
                         fontSize: 16,
-                        color: Colors.grey,
+                        color: Colors.black54,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
 
-                const Divider(height: 32),
+                // const Divider(height: 32, color: Colors.black26),
+
+                const SizedBox(height: 76),
 
                 // To pay amount
                 Row(
@@ -208,64 +220,21 @@ class OrderSummaryPage extends StatelessWidget {
                       'To pay',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black87,
                       ),
                     ),
                     Text(
                       '₹${voucher.voucherValue.toInt()}',
                       style: const TextStyle(
                         fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black87,
                       ),
                     ),
                   ],
                 ),
               ],
-            ),
-          ),
-
-          // Pink voucher graphic
-          Positioned(
-            right: 50,
-            top: 20,
-            child: Transform.rotate(
-              angle: -0.2,
-              child: Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: Colors.pink.shade100,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
-
-          // Left cutout
-          Positioned(
-            left: -5,
-            top: MediaQuery.of(context).size.height * 0.2,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF5F5F5),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-
-          // Right cutout
-          Positioned(
-            right: -5,
-            top: MediaQuery.of(context).size.height * 0.2,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF5F5F5),
-                shape: BoxShape.circle,
-              ),
             ),
           ),
         ],
