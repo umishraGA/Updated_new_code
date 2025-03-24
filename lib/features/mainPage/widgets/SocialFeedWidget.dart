@@ -629,4 +629,5 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
       },
     );
   }
+
 }

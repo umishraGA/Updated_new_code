@@ -28,8 +28,8 @@ class _RequestQuoteFormState extends State<RequestQuoteForm> {
           const Text(
             "Haven't found what you want ?",
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
               color: Colors.black87,
             ),
           ),
@@ -38,7 +38,7 @@ class _RequestQuoteFormState extends State<RequestQuoteForm> {
             'Post request and get quotations quickly',
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey,
+              color: Color(0xFF909090),
             ),
           ),
           const SizedBox(height: 16),
@@ -107,8 +107,8 @@ class _RequestQuoteFormState extends State<RequestQuoteForm> {
           const SizedBox(height: 16),
 
           // Request for quote button
-          SizedBox(
-            width: double.infinity,
+          Align(
+            alignment: Alignment.center,
             child: ElevatedButton(
               onPressed: _submitQuoteRequest,
               style: ElevatedButton.styleFrom(
@@ -119,11 +119,14 @@ class _RequestQuoteFormState extends State<RequestQuoteForm> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),
-              child: const Text(
-                'Request For Quote',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'Request For Quote',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

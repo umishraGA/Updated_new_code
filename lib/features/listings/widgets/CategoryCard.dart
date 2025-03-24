@@ -75,7 +75,7 @@ class CategoryCard extends StatelessWidget {
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 14,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -87,10 +87,12 @@ class CategoryCard extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(50),
                 ),
+                width: 30,
+                height: 30,
                 child: IconButton(
-                  icon: const Icon(Icons.add, size: 18),
+                  icon: const Icon(Icons.arrow_forward_sharp, size: 18),
                   onPressed: () {
                     // Handle add to selected/favorite category
                   },
