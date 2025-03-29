@@ -4,6 +4,7 @@ import 'package:myapp/features/listings/views/ListingsPage.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
 import 'package:myapp/features/settings/SettingsPage.dart';
+import 'package:myapp/features/spiritual/presentation/screens/spiritual_screen.dart';
 import 'package:myapp/features/utsav/views/UtsavPage.dart';
 
 class MainPage extends StatefulWidget {
@@ -134,8 +135,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                 ),
               ],
             ),
-      const Placeholder(color: Colors.orange),
-      // const Placeholder(color: Colors.orange),
+      const SpiritualScreen(),
       const ListingsPage(),
       const UtsavPage(),
       const SettingsPage(),
