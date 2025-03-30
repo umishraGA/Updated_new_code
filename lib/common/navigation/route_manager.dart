@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
+import 'package:myapp/features/spiritual/presentation/routes/spiritual_routes.dart';
 
 class RouteManager {
   static const String mainPage = '/main';
   static const String postDetailPage = '/post_detail';
+  // Add spiritual routes
+  static const String spiritual = '/spiritual';
+  static const String hinduism = '/spiritual/hinduism';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
+    // First check if it's a spiritual route
+    if (settings.name?.startsWith('/spiritual') == true) {
+      return SpiritualRoutes.generateRoute(settings);
+    }
+
+    // Handle other app routes
     switch (settings.name) {
       case mainPage:
         return MaterialPageRoute(

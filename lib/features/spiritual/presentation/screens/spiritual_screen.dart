@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-import '../widgets/spiritual_app_bar.dart';
+import 'package:myapp/features/common/widgets/TopAppBarCustom.dart';
 
 class SpiritualScreen extends StatelessWidget {
   const SpiritualScreen({super.key});
@@ -10,7 +9,7 @@ class SpiritualScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const SpiritualAppBar(),
+          const TopAppBarCustom(),
           const SizedBox(height: 20),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
@@ -22,7 +21,6 @@ class SpiritualScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -33,37 +31,39 @@ class SpiritualScreen extends StatelessWidget {
                 children: [
                   _ReligionCard(
                     title: 'HINDUISM',
-                    iconPath: 'assets/images/hinduism.png',
+                    iconPath: 'assets/images/spiritual/hinduism.png',
                     color: const Color(0xFFB25D4C),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism');
+                    },
                   ),
                   _ReligionCard(
                     title: 'SIKHISM',
-                    iconPath: 'assets/images/sikhism.png',
+                    iconPath: 'assets/images/spiritual/sikhism.png',
                     color: const Color(0xFF407676),
                     onTap: () {},
                   ),
                   _ReligionCard(
                     title: 'ISLAM',
-                    iconPath: 'assets/images/islam.png',
+                    iconPath: 'assets/images/spiritual/islam.png',
                     color: const Color(0xFF2D5240),
                     onTap: () {},
                   ),
                   _ReligionCard(
                     title: 'BUDDHISM',
-                    iconPath: 'assets/images/buddhism.png',
+                    iconPath: 'assets/images/spiritual/budhism.png',
                     color: const Color(0xFF7D4B77),
                     onTap: () {},
                   ),
                   _ReligionCard(
                     title: 'CHRISTIANITY',
-                    iconPath: 'assets/images/christianity.png',
+                    iconPath: 'assets/images/spiritual/christianity.png',
                     color: const Color(0xFFA13B3B),
                     onTap: () {},
                   ),
                   _ReligionCard(
                     title: 'JAINISM',
-                    iconPath: 'assets/images/jainism.png',
+                    iconPath: 'assets/images/spiritual/jainism.png',
                     color: const Color(0xFF6B4B3B),
                     onTap: () {},
                   ),
@@ -96,24 +96,26 @@ class _ReligionCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: color,
+          // color: color,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: Stack(
+          alignment: Alignment.topCenter,
           children: [
             Image.asset(
               iconPath,
-              height: 80,
-              width: 80,
+              height: 180,
+              width: 180,
             ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
