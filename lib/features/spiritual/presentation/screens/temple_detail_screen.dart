@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/listings/widgets/GalleryGrid.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 import 'package:myapp/features/spiritual/presentation/screens/following_screen.dart';
@@ -101,7 +102,14 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
                 controller: _tabController,
                 children: [
                   const AboutUs(),
-                  _buildGalleryTab(),
+                  GalleryGrid(
+                    images: [
+                      widget.imagePath,
+                      widget.imagePath,
+                      widget.imagePath,
+                      widget.imagePath,
+                    ],
+                  ),
                   DonationPage(imagePath: widget.imagePath),
                   const DarshanPage(),
                   _buildPostsTab(),

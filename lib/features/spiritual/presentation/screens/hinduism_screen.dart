@@ -263,6 +263,7 @@ class HinduismScreen extends StatelessWidget {
                     'assets/images/spiritual/ram_navmi.png',
                   ],
                   height: 160,
+                  viewportFraction: 0.93,
                   margin: EdgeInsets.symmetric(horizontal: 16),
                 ),
 

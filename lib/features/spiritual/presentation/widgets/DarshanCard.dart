@@ -87,6 +87,7 @@ class DarshanCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 4),
                   Text(
                     title,
                     style: const TextStyle(

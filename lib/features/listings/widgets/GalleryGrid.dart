@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 
 class GalleryGrid extends StatelessWidget {
-  const GalleryGrid({super.key});
+  final List<String>? images;
+
+  const GalleryGrid({
+    super.key,
+    this.images,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Sample gallery images - replace with actual image paths
-    final List<String> galleryImages = [
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-      'assets/images/listings/items/food_image.png',
-    ];
+    // Sample gallery images - used if no images are provided
+    final List<String> galleryImages = images ??
+        [
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+          'assets/images/listings/items/food_image.png',
+        ];
 
     return Padding(
       padding: const EdgeInsets.all(16),
