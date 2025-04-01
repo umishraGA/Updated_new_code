@@ -5,6 +5,7 @@ import 'package:myapp/common/navigation/route_manager.dart';
 import 'package:myapp/common/responsive/responsive_app.dart';
 import 'package:myapp/common/theme/theme_provider.dart';
 import 'package:myapp/common/theme/themes.dart';
+import 'package:myapp/features/auth/screens/sign_in_screen.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/splash/splash_screen.dart';
 import 'package:myapp/features/utsav/providers/UtsavVoucherProvider.dart';
@@ -60,12 +61,21 @@ class MyApp extends StatelessWidget {
             supportedLocales: const [
               Locale('en', ''), // English
             ],
-            // Start with splash screen
-            home: SplashScreen(onComplete: () {
-              // This is just a placeholder - navigation happens in SplashScreen
-            }),
+            // Show MainPage if user is signed in, otherwise show SplashScreen
+            home: SplashScreen(
+              onComplete: () {
+                print('onComplete');
+                // Navigate to SignInScreen after splash if not signed in
+                // Navigator.of(context).push(
+                //   MaterialPageRoute(
+                //       builder: (context) =>
+                //           showHome ? const MainPage() : const SignInScreen()),
+                // );
+              },
+            ),
             routes: {
-              RouteManager.mainPage: (context) => const MainPage(),
+              RouteManager.mainPage: (context) =>
+                  showHome ? const MainPage() : const SignInScreen(),
             },
             onGenerateRoute: RouteManager.generateRoute,
           ),
