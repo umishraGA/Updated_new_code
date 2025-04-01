@@ -11,7 +11,7 @@ class ResponsiveWrapper extends StatelessWidget {
     // if (height > 800) return 0.9;     // Tall devices
     // if (height > 700) return 0.5;      // Medium-tall devices
     // if (height > 600) return 0.6;      // Medium devices
-    return 0.87; // Standard/small devices
+    return 0.95; // Standard/small devices
   }
 
   @override

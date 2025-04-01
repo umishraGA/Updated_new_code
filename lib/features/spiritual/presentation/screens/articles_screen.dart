@@ -77,6 +77,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                       ],
                       height: 160,
                       margin: EdgeInsets.symmetric(horizontal: 16),
+                      viewportFraction: 0.93,
                     ),
                     // Latest Posts Section
                     const Padding(
