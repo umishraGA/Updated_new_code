@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:myapp/features/events/screens/events_screen.dart';
 import 'package:myapp/features/listings/views/ListingsPage.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
@@ -138,7 +139,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       const SpiritualScreen(),
       const ListingsPage(),
       const UtsavPage(),
-      const SettingsPage(),
+      const EventsScreen(),
     ];
 
     return Scaffold(
