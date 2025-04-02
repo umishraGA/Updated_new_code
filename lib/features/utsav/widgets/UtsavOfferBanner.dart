@@ -19,7 +19,7 @@ class UtsavOfferBanner extends StatelessWidget {
     // Get screen size for placeholder dimensions
     final size = MediaQuery.of(context).size;
     final bannerWidth = size.width - 32; // Account for margins
-    const bannerHeight = 187.0; //bannerWidth * 2.08; // 16:9 aspect ratio
+    const bannerHeight = 170.0; //bannerWidth * 2.08; // 16:9 aspect ratio
 
     return Container(
       width: bannerWidth,

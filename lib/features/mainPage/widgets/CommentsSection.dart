@@ -124,7 +124,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                   ),
                 ),
                 InkWell(
@@ -165,7 +165,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                           'No comments yet. Be the first to comment!',
                           style: TextStyle(
                             color: Colors.grey,
-                            fontFamily: 'Poppins',
+                            fontFamily: 'FacebookSans',
                           ),
                         ),
                       ),

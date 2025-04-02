@@ -147,7 +147,7 @@ class _PostDetailContentWidgetState extends State<PostDetailContentWidget> {
                         color: textColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                     Text(
@@ -155,7 +155,7 @@ class _PostDetailContentWidgetState extends State<PostDetailContentWidget> {
                       style: TextStyle(
                         color: subtitleColor,
                         fontSize: 14,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                   ],
@@ -173,14 +173,14 @@ class _PostDetailContentWidgetState extends State<PostDetailContentWidget> {
               style: TextStyle(
                 color: textColor,
                 fontSize: 16,
-                fontFamily: 'Poppins',
+                fontFamily: 'FacebookSans',
                 height: 1.4,
               ),
               trimCollapsedButtonStyle: const TextStyle(
                 color: accentColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
-                fontFamily: 'Poppins',
+                fontFamily: 'FacebookSans',
               ),
             ),
           ),

@@ -110,7 +110,7 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -118,7 +118,7 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
                       widget.comment.text,
                       style: const TextStyle(
                         fontSize: 14,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                     const SizedBox(height: 6),

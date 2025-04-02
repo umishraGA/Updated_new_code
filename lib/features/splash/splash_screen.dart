@@ -127,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
                         style: TextStyle(
                           fontSize: 34,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSans',
                           letterSpacing: 1,
                           color: primaryColor, // Deep purple for brand name
                         ),
@@ -141,7 +141,7 @@ class _SplashScreenState extends State<SplashScreen>
                         style: TextStyle(
                           fontSize: 16,
                           color: Colors.grey[700],
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSans',
                         ),
                       ),
 

@@ -29,7 +29,7 @@ class _SimpleReadMoreWidgetState extends State<SimpleReadMoreWidget> {
     TextStyle effectiveTextStyle = widget.style ?? defaultTextStyle.style;
     final TextStyle linkStyle = widget.trimCollapsedButtonStyle ??
         effectiveTextStyle.copyWith(
-          color: const Color(0xFF426DB3),
+          color: const Color(0xFFEF3340),
           fontWeight: FontWeight.bold,
         );
 

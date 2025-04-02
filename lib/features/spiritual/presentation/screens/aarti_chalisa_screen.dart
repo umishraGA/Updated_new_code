@@ -58,21 +58,32 @@ class _AartiChalisaScreenState extends State<AartiChalisaScreen> {
                     // Deity Grid
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 16,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 0.8,
-                        ),
-                        itemCount: _deities.length,
-                        itemBuilder: (context, index) {
-                          return _buildDeityCard(
-                            _deities[index]['name'] ?? '',
-                            _deities[index]['image'] ?? '',
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Calculate optimal width and aspect ratio based on available space
+                          final itemWidth = (constraints.maxWidth - 32) /
+                              3; // 3 columns with 16px spacing
+                          const aspectRatio =
+                              0.75; // Fixed aspect ratio to prevent overflow
+
+                          return GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 3,
+                              crossAxisSpacing: 16,
+                              mainAxisSpacing: 16,
+                              childAspectRatio: aspectRatio,
+                            ),
+                            itemCount: _deities.length,
+                            itemBuilder: (context, index) {
+                              return _buildDeityCard(
+                                _deities[index]['name'] ?? '',
+                                _deities[index]['image'] ?? '',
+                                itemWidth: itemWidth,
+                              );
+                            },
                           );
                         },
                       ),
@@ -87,45 +98,58 @@ class _AartiChalisaScreenState extends State<AartiChalisaScreen> {
     );
   }
 
-  Widget _buildDeityCard(String name, String imagePath) {
+  Widget _buildDeityCard(String name, String imagePath,
+      {required double itemWidth}) {
     return GestureDetector(
       onTap: () {
         // Navigate to deity detail screen
       },
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Image container with red ribbon
-          Stack(
-            children: [
-              // Yellow background container
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF2D1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.asset(
-                    imagePath,
-                    fit: BoxFit.cover,
+          // Image container with proportional height
+          AspectRatio(
+            aspectRatio: 1.0, // Square image
+            child: Container(
+              width: itemWidth,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF2D1),
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
                   ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  imagePath,
+                  fit: BoxFit.cover,
                 ),
               ),
-            ],
+            ),
           ),
 
           const SizedBox(height: 8),
 
-          // Name
-          Text(
-            name,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+          // Name with constrained width to prevent overflow
+          Container(
+            width: itemWidth,
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              name,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'FacebookSans',
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),

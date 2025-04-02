@@ -270,7 +270,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'FacebookSans',
                                 ),
                               ),
                               Text(
@@ -278,7 +278,7 @@ class _StoryViewerPageState extends State<StoryViewerPage> {
                                 style: TextStyle(
                                   color: Colors.white.withOpacity(0.7),
                                   fontSize: 12,
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'FacebookSans',
                                 ),
                               ),
                             ],

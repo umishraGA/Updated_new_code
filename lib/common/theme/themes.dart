@@ -27,7 +27,7 @@ class AppThemes {
         seedColor: themeColors[0],
         brightness: Brightness.light,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Green Theme
     ThemeData(
@@ -36,7 +36,7 @@ class AppThemes {
         seedColor: themeColors[1],
         brightness: Brightness.light,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Blue Theme
     ThemeData(
@@ -45,7 +45,7 @@ class AppThemes {
         seedColor: themeColors[2],
         brightness: Brightness.light,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Red Theme - Updated to match the social media app
     ThemeData(
@@ -107,7 +107,7 @@ class AppThemes {
           borderSide: const BorderSide(color: Color(0xFFEF3340)),
         ),
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Teal Theme
     ThemeData(
@@ -116,7 +116,7 @@ class AppThemes {
         seedColor: themeColors[4],
         brightness: Brightness.light,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Pink Theme
     ThemeData(
@@ -125,7 +125,7 @@ class AppThemes {
         seedColor: themeColors[5],
         brightness: Brightness.light,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
   ];
 
@@ -137,7 +137,7 @@ class AppThemes {
         seedColor: themeColors[0],
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Green Theme
     ThemeData(
@@ -146,7 +146,7 @@ class AppThemes {
         seedColor: themeColors[1],
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Blue Theme
     ThemeData(
@@ -155,7 +155,7 @@ class AppThemes {
         seedColor: themeColors[2],
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Red Theme - Updated to match the social media app
     ThemeData(
@@ -216,7 +216,7 @@ class AppThemes {
           borderSide: const BorderSide(color: Color(0xFFEF3340)),
         ),
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Teal Theme
     ThemeData(
@@ -225,7 +225,7 @@ class AppThemes {
         seedColor: themeColors[4],
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
     // Pink Theme
     ThemeData(
@@ -234,7 +234,7 @@ class AppThemes {
         seedColor: themeColors[5],
         brightness: Brightness.dark,
       ),
-      fontFamily: 'Poppins',
+      fontFamily: 'FacebookSans',
     ),
   ];
 }

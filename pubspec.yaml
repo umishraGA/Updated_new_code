@@ -130,7 +130,34 @@ flutter:
         - asset: assets/fonts/ptSerif/PTSerif-BoldItalic.ttf
           weight: 700
           style: italic
-    - family: FacebookSansRegular
+    - family: FacebookSans
       fonts:
+        - asset: assets/fonts/facebookSans/FacebookSansHairline.ttf
+          weight: 100
+        - asset: assets/fonts/facebookSans/FacebookSansHairlineItalic.ttf
+          weight: 100
+          style: italic
+        - asset: assets/fonts/facebookSans/FacebookSansLight.ttf
+          weight: 300
+        - asset: assets/fonts/facebookSans/FacebookSansLightItalic.ttf
+          weight: 300
+          style: italic
         - asset: assets/fonts/facebookSans/FacebookSansRegular.ttf
-          weight: 500
+          weight: 400
+        - asset: assets/fonts/facebookSans/FacebookSansItalic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/facebookSans/FacebookSansBold.ttf
+          weight: 700
+        - asset: assets/fonts/facebookSans/FacebookSansBoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/facebookSans/FacebookSansHeavy.ttf
+          weight: 900
+        - asset: assets/fonts/facebookSans/FacebookSansHeavyItalic.ttf
+          weight: 900
+          style: italic
+    - family: FacebookNarrowApp
+      fonts:
+        - asset: assets/fonts/facebookSans/FacebookNarrowAppRegular.ttf
+          weight: 400

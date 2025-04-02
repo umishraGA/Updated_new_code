@@ -112,7 +112,7 @@ class _CommentInputWidgetState extends State<CommentInputWidget> {
                     'Your Comments:',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'Poppins',
+                      fontFamily: 'FacebookSans',
                     ),
                   ),
                 ),

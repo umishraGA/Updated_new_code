@@ -34,7 +34,7 @@ class _BannercorousalState extends State<Bannercorousal> {
     super.initState();
     _bannerImages = widget.imagePaths ?? defaultBanners;
     _pageController = PageController(
-      viewportFraction: 0.75, // Reduced to show more of adjacent banners
+      viewportFraction: 0.87, // Reduced to show more of adjacent banners
       initialPage: _currentPage,
     );
 

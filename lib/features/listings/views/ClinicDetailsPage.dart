@@ -541,7 +541,7 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
                 child: Text(
                   _clinicFollowState ? 'Following' : 'Follow',
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                     color: _clinicFollowState ? Colors.white : Colors.black,

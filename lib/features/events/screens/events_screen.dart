@@ -93,7 +93,8 @@ class _EventsScreenState extends State<EventsScreen> {
                 height: 400,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
                   itemCount: featuredEvents.length,
                   itemBuilder: (context, index) {
                     return Container(
@@ -119,7 +120,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 ),
               ),
             ),
-            // const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
             // Grid of Upcoming Events
             Padding(
@@ -141,6 +142,7 @@ class _EventsScreenState extends State<EventsScreen> {
                       ),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
                       itemCount: filteredEvents.length,
                       itemBuilder: (context, index) {
                         return EventCard(

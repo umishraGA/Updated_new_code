@@ -518,7 +518,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
                         : Colors.black,
@@ -545,7 +545,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                   ),
                 ),
               ],
@@ -763,14 +763,14 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                               style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,
-                                fontFamily: 'Poppins',
+                                fontFamily: 'FacebookSans',
                                 height: 1.4,
                               ),
                               trimCollapsedButtonStyle: const TextStyle(
                                 color: primaryRed,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
-                                fontFamily: 'Poppins',
+                                fontFamily: 'FacebookSans',
                               ),
                             ),
                           ),
@@ -793,7 +793,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                                       style: TextStyle(
                                         color: Colors.grey.shade700,
                                         fontSize: 14,
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'FacebookSans',
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -824,7 +824,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                                     style: TextStyle(
                                       color: Colors.grey.shade700,
                                       fontSize: 14,
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'FacebookSans',
                                     ),
                                   ),
                                 ],
@@ -878,7 +878,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                             'Pinch to zoom • Tap to show details',
                             style: TextStyle(
                               color: Colors.black87,
-                              fontFamily: 'Poppins',
+                              fontFamily: 'FacebookSans',
                               fontSize: 14,
                             ),
                           ),

@@ -60,7 +60,7 @@ class _TabBarWidgetState extends State<TabBarWidget> {
                   .black, //isSelected ? theme.colorScheme.primary : Colors.grey,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               fontSize: 16,
-              fontFamily: 'FacebookSansRegular',
+              fontFamily: 'FacebookSans',
             ),
           ),
         ),

@@ -68,7 +68,7 @@ class TestDescriptionPage extends StatelessWidget {
                 trimLines: 3,
                 style: TextStyle(
                   fontSize: 16,
-                  fontFamily: 'Poppins',
+                  fontFamily: 'FacebookSans',
                   height: 1.4,
                 ),
               ),

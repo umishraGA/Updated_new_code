@@ -262,7 +262,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                               color: Colors.black,
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
-                              fontFamily: 'Poppins',
+                              fontFamily: 'FacebookSans',
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -272,7 +272,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                             style: TextStyle(
                               color: Colors.grey.shade700,
                               fontSize: 14,
-                              fontFamily: 'Poppins',
+                              fontFamily: 'FacebookSans',
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -305,7 +305,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                           child: Text(
                             _isFollowing ? 'Following' : 'Follow',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'FacebookSans',
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
                               color: _isFollowing ? Colors.white : Colors.black,
@@ -407,7 +407,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18,
-                                fontFamily: 'Poppins',
+                                fontFamily: 'FacebookSans',
                               ),
                             ),
                             Text(
@@ -415,7 +415,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                               style: TextStyle(
                                 color: Colors.black.withOpacity(0.7),
                                 fontSize: 14,
-                                fontFamily: 'Poppins',
+                                fontFamily: 'FacebookSans',
                               ),
                             ),
                           ],
@@ -432,7 +432,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                       style: TextStyle(
                         color: Colors.black.withOpacity(0.9),
                         fontSize: 16,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                         height: 1.4,
                       ),
                       trimCollapsedButtonStyle: const TextStyle(
@@ -440,7 +440,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                             0xFFEE3342), // Red "more" text to match header
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                   ],
@@ -560,7 +560,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
                         : Colors.black,
@@ -587,7 +587,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSans',
                   ),
                 ),
               ],

@@ -219,7 +219,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      fontFamily: 'Poppins',
+                      fontFamily: 'FacebookSans',
                     ),
                   ),
                 ],
@@ -235,7 +235,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                         style: TextStyle(
                           color: Colors.grey,
                           fontSize: 16,
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSans',
                         ),
                       ),
                     )
@@ -339,7 +339,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           hintStyle: const TextStyle(
                             color: Colors.grey,
                             fontSize: 14,
-                            fontFamily: 'Poppins',
+                            fontFamily: 'FacebookSans',
                           ),
                           border: InputBorder.none,
                           focusedBorder: InputBorder.none,

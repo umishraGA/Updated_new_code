@@ -113,8 +113,8 @@ class _PanchangDetailsScreenState extends State<PanchangDetailsScreen> {
             _buildSection(
               'Nakshatra',
               [
-                _buildTimeRow(
-                    'Uttara Ashadha', '24th 04:18 am to 25th 04:26 am'),
+                // _buildTimeRow(
+                //     'Uttara Ashadha', '24th 04:18 am to 25th 04:26 am'),
                 _buildTimeRow('Shravana', '25th 04:26 am to 26th 03:49 am'),
               ],
             ),

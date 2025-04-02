@@ -75,7 +75,7 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
       // Replace this URL with your actual live stream URL
       _controller = VideoPlayerController.networkUrl(
         Uri.parse(
-            'https://videocdn.cdnpk.net/videos/27b4abe5-f76b-4f85-8175-138e587eef37/horizontal/previews/clear/large.mp4?token=exp=1743557861~hmac=d07e8265a4111c4f6bf0f0fae8559656c51e9ecb538673f71472cff0475e4930'),
+            'https://www.shutterstock.com/shutterstock/videos/1101002587/preview/stock-footage-varanasi-india-jan-ganga-aarti-ceremony-rituals-performed-by-hindu-priests-at-dashashwamedh.webm'),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
 

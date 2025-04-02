@@ -199,7 +199,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
               ? 'Post saved to your bookmarks'
               : 'Post removed from your bookmarks',
           style: const TextStyle(
-            fontFamily: 'FacebookSansRegular',
+            fontFamily: 'FacebookSans',
           ),
         ),
         duration: const Duration(seconds: 1),
@@ -229,7 +229,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
       child: RepaintBoundary(
         // Avoid repainting when parent rebuilds
         child: Container(
-          margin: const EdgeInsets.only(bottom: 16),
+          margin: const EdgeInsets.only(bottom: 0),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -260,12 +260,12 @@ class _PostCardWidgetState extends State<PostCardWidget>
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.4,
-                          fontFamily: 'FacebookSansRegular',
+                          fontFamily: 'FacebookSans',
                         ),
                         trimExpandedButtonStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'FacebookSansRegular',
+                          fontFamily: 'FacebookSans',
                           color: theme.colorScheme.primary,
                         ),
                       ),
@@ -363,7 +363,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        fontFamily: 'FacebookSansRegular',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                     Text(
@@ -371,7 +371,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       style: TextStyle(
                         color: Colors.grey[600],
                         fontSize: 12,
-                        fontFamily: 'FacebookSansRegular',
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
                   ],
@@ -399,7 +399,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
             child: Text(
               widget.isFollowing ? 'Following' : 'Follow',
               style: TextStyle(
-                fontFamily: 'FacebookSansRegular',
+                fontFamily: 'FacebookSans',
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
                 color: widget.isFollowing ? Colors.white : Colors.black,
@@ -561,7 +561,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'FacebookSansRegular',
+                    fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
                         : Colors.black,
@@ -589,7 +589,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'FacebookSansRegular',
+                    fontFamily: 'FacebookSans',
                   ),
                 ),
               ],
@@ -777,7 +777,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
               emoji,
               style: const TextStyle(
                 fontSize: 26,
-                fontFamily: 'FacebookSansRegular',
+                fontFamily: 'FacebookSans',
               ),
             ),
           ),

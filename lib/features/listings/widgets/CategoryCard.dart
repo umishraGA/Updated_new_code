@@ -72,13 +72,14 @@ class CategoryCard extends StatelessWidget {
             // Category name with background blur
             Positioned(
               bottom: 12,
-              left: 12,
-              right: 12,
+              left: 4,
+              right: 4,
               child: Text(
                 category.name,
+                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
                   shadows: [

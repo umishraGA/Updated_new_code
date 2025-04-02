@@ -14,7 +14,7 @@ class MyTestApp extends StatelessWidget {
       title: 'Read More/Less Test',
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        fontFamily: 'Poppins',
+        fontFamily: 'FacebookSans',
       ),
       home: const TestDescriptionPage(),
     );

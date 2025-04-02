@@ -249,7 +249,8 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
                     key: const PageStorageKey<String>('feed-list-view'),
                     controller: widget.scrollController,
                     // Add padding at top to avoid status bar overlap
-                    padding: const EdgeInsets.only(bottom: 120),
+                    padding: EdgeInsets.zero,
+                    // padding: const EdgeInsets.only(bottom: 120, top: 0),
                     itemCount:
                         posts.length + 3, // Top bar, stories, tab bar + posts
                     itemBuilder: (context, index) {

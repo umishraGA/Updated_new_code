@@ -141,7 +141,7 @@ class AppTextStyles {
 
 // Extension for easier usage
 extension TextStyleExtensions on TextStyle {
-  TextStyle get facebookFont => copyWith(fontFamily: 'FacebookSansRegular');
+  TextStyle get facebookFont => copyWith(fontFamily: 'FacebookSans');
 
   TextStyle withOpacity(double opacity) =>
       copyWith(color: color?.withOpacity(opacity));

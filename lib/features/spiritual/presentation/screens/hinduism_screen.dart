@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
@@ -195,11 +197,11 @@ class _HinduismScreenState extends State<HinduismScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Audio Player Section
-                // const AudioPlayerWidget(),
+                const AudioPlayerWidget(),
 
                 // Featured section
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
                   child: Text(
                     'Featured',
                     style: TextStyle(
@@ -210,89 +212,111 @@ class _HinduismScreenState extends State<HinduismScreen> {
                 ),
                 const SizedBox(height: 16),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0),
-                  child: GridView.count(
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    crossAxisCount: 3,
-                    childAspectRatio: 1,
-                    crossAxisSpacing: 0,
-                    mainAxisSpacing: 0,
-                    children: [
-                      _buildFeatureGridCard(
-                        'Temple',
-                        'assets/images/spiritual/temple.png',
-                        context,
-                        onTap: () {
-                          Navigator.push(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Calculate optimal aspect ratio based on available width
+                      final itemWidth = (constraints.maxWidth - 0) /
+                          3; // 3 columns with 8px spacing
+                      final aspectRatio =
+                          itemWidth / (itemWidth + 16); // Add height for text
+
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          childAspectRatio: aspectRatio,
+                          crossAxisSpacing: 0,
+                          mainAxisSpacing: 0,
+                        ),
+                        itemCount: 6,
+                        itemBuilder: (context, index) {
+                          final List<Map<String, Object>> features = [
+                            {
+                              'title': 'Temple',
+                              'imagePath': 'assets/images/spiritual/temple.png',
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const TemplesScreen(),
+                                  ),
+                                );
+                              },
+                            },
+                            {
+                              'title': 'Aarti',
+                              'imagePath': 'assets/images/spiritual/aarti.png',
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const AartiChalisaScreen(),
+                                  ),
+                                );
+                              },
+                            },
+                            {
+                              'title': 'Dharmik Gyan',
+                              'imagePath': 'assets/images/spiritual/book.png',
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const PanchangDetailsScreen(),
+                                  ),
+                                );
+                              },
+                            },
+                            {
+                              'title': 'Articles',
+                              'imagePath':
+                                  'assets/images/spiritual/articles.png',
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const ArticlesScreen(),
+                                  ),
+                                );
+                              },
+                            },
+                            {
+                              'title': 'Festivals',
+                              'imagePath':
+                                  'assets/images/spiritual/festivals.png',
+                              'onTap': () {},
+                            },
+                            {
+                              'title': 'Live Darshan',
+                              'imagePath': 'assets/images/spiritual/book.png',
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const LiveDarshanScreen(),
+                                  ),
+                                );
+                              },
+                            },
+                          ];
+
+                          return _buildFeatureGridCard(
+                            features[index]['title'] as String,
+                            features[index]['imagePath'] as String,
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => const TemplesScreen(),
-                            ),
+                            itemWidth: itemWidth,
+                            onTap: features[index]['onTap'] as VoidCallback,
                           );
                         },
-                      ),
-                      _buildFeatureGridCard(
-                        'Aarti & Chalisa',
-                        'assets/images/spiritual/aarti.png',
-                        context,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const AartiChalisaScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                      _buildFeatureGridCard(
-                        'Dharmik Gyan',
-                        'assets/images/spiritual/book.png',
-                        context,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const PanchangDetailsScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                      _buildFeatureGridCard(
-                        'Articles',
-                        'assets/images/spiritual/articles.png',
-                        context,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const ArticlesScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                      _buildFeatureGridCard(
-                        'Festivals',
-                        'assets/images/spiritual/festivals.png',
-                        context,
-                        onTap: () {},
-                      ),
-                      _buildFeatureGridCard(
-                        'Live Darshan',
-                        'assets/images/spiritual/live.png',
-                        context,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const LiveDarshanScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
 
@@ -358,7 +382,7 @@ class _HinduismScreenState extends State<HinduismScreen> {
                   ],
                   height: 160,
                   // viewportFraction: 0.93,
-                  margin: EdgeInsets.symmetric(horizontal: 16),
+                  margin: EdgeInsets.symmetric(horizontal: 0),
                 ),
 
                 Padding(
@@ -407,43 +431,52 @@ class _HinduismScreenState extends State<HinduismScreen> {
 
   Widget _buildFeatureGridCard(
       String title, String imagePath, BuildContext context,
-      {VoidCallback? onTap}) {
+      {VoidCallback? onTap, double? itemWidth}) {
+    // Default container size if itemWidth not provided
+    final double containerSize = itemWidth != null ? itemWidth * 0.85 : 90;
+
     return GestureDetector(
       onTap: onTap,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 105,
-            height: 105,
+            width: containerSize,
+            height: containerSize,
             decoration: BoxDecoration(
               color: const Color(0xFFFEE7AA), // Light golden background
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
+                  blurRadius: 3,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               child: Image.asset(
                 imagePath,
                 fit: BoxFit.cover,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
+          const SizedBox(height: 6),
+          Container(
+            width: containerSize,
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'FacebookSans',
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
           ),
         ],
       ),
@@ -462,12 +495,16 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   final AudioPlayer _ramPlayer = AudioPlayer();
   final AudioPlayer _hanumanPlayer = AudioPlayer();
   bool _isPlaying = false;
-  String _selectedTab = 'Ram';
+  int _selectedTab = 0; // 0 for Ram, 1 for Hanuman Chalisa
+  // Keep track of active player stream subscriptions
+  StreamSubscription<PlayerState>? _ramPlayerSubscription;
+  StreamSubscription<PlayerState>? _hanumanPlayerSubscription;
 
   @override
   void initState() {
     super.initState();
     _initAudio();
+    _setupPlayerListeners();
   }
 
   Future<void> _initAudio() async {
@@ -479,117 +516,198 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     }
   }
 
+  void _setupPlayerListeners() {
+    // Setup listeners for both players to detect completion
+    _ramPlayerSubscription = _ramPlayer.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed && mounted) {
+        setState(() {
+          _isPlaying = false;
+        });
+      }
+    });
+
+    _hanumanPlayerSubscription =
+        _hanumanPlayer.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed && mounted) {
+        setState(() {
+          _isPlaying = false;
+        });
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _ramPlayerSubscription?.cancel();
+    _hanumanPlayerSubscription?.cancel();
     _ramPlayer.dispose();
     _hanumanPlayer.dispose();
     super.dispose();
   }
 
-  Future<void> _playAudio(String type) async {
-    try {
-      // Stop any currently playing audio
-      if (_isPlaying) {
+  Future<void> _playAudio() async {
+    // Update UI state immediately for responsiveness
+    setState(() {
+      _isPlaying = !_isPlaying;
+    });
+
+    if (!_isPlaying) {
+      // We just set _isPlaying to false, so we're stopping
+      try {
         await _ramPlayer.stop();
         await _hanumanPlayer.stop();
+        debugPrint('Audio stopped successfully');
+      } catch (e) {
+        debugPrint('Error stopping audio: $e');
       }
+    } else {
+      // We just set _isPlaying to true, so we're starting
+      try {
+        // Make sure both players are stopped first
+        await _ramPlayer.stop();
+        await _hanumanPlayer.stop();
 
-      // Play the selected audio
-      final player = type == 'Ram' ? _ramPlayer : _hanumanPlayer;
-      await player.seek(Duration.zero);
-      await player.play();
-      setState(() {
-        _isPlaying = true;
-      });
-    } catch (e) {
-      debugPrint('Error playing audio: $e');
-    }
-  }
-
-  Future<void> _stopAudio() async {
-    try {
-      await _ramPlayer.stop();
-      await _hanumanPlayer.stop();
-      setState(() {
-        _isPlaying = false;
-      });
-    } catch (e) {
-      debugPrint('Error stopping audio: $e');
+        // Play the selected audio track
+        if (_selectedTab == 0) {
+          await _ramPlayer.seek(Duration.zero);
+          await _ramPlayer.play();
+          debugPrint('Ram audio started');
+        } else {
+          await _hanumanPlayer.seek(Duration.zero);
+          await _hanumanPlayer.play();
+          debugPrint('Hanuman audio started');
+        }
+      } catch (e) {
+        debugPrint('Error playing audio: $e');
+        // Reset play state in case of error
+        setState(() {
+          _isPlaying = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-      child: Column(
+    // Define UI colors based on selected tab
+    final Color backgroundColor = _selectedTab == 0
+        ? const Color(0xFF493240) // Ram tab dark purple
+        : const Color(0xFFFAB87F); // Hanuman tab orange
+
+    final Color selectedTabColor = _selectedTab == 0
+        ? const Color(0xFFCE3889) // Ram tab bright pink
+        : const Color(0xFFEF8C40); // Hanuman tab bright orange
+
+    final Color counterTextColor =
+        _selectedTab == 0 ? Colors.white : Colors.black;
+
+    return Container(
+      height: 220,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(
+          color: Colors.white.withOpacity(0.2),
+          width: 1.5,
+        ),
+      ),
+      child: Stack(
         children: [
-          // Tab Selection
-          Container(
-            height: 50,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: const Color(0xFFFDBB45)),
+          // Background image - positioned to bottom left
+          Positioned(
+            left: 0,
+            bottom: 0,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(10)),
+              child: Image.asset(
+                _selectedTab == 0
+                    ? 'assets/images/spiritual/ram.png'
+                    : 'assets/images/spiritual/hanuman.png',
+                height: 220,
+                fit: BoxFit.fill,
+              ),
             ),
-            child: Row(
+          ),
+
+          // Counter section - right aligned
+          Positioned(
+            right: 24,
+            bottom: 24,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedTab = 'Ram';
-                      });
-                      _stopAudio();
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: _selectedTab == 'Ram'
-                            ? const Color(0xFFFDBB45)
-                            : Colors.white,
-                        borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(25),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          'Ram',
-                          style: TextStyle(
-                            color: _selectedTab == 'Ram'
-                                ? Colors.white
-                                : Colors.black,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                // Number counter with outline effect
+                const Stack(
+                  children: [
+                    Text(
+                      '0',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontFamily: 'FacebookSans',
                       ),
                     ),
+                  ],
+                ),
+
+                // Label text
+                Text(
+                  _selectedTab == 0 ? 'Todays Chants' : 'Todays Chalisa',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: counterTextColor,
+                    fontFamily: 'FacebookSans',
+                    letterSpacing: 0.5,
                   ),
                 ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedTab = 'Hanuman Chalisa';
-                      });
-                      _stopAudio();
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: _selectedTab == 'Hanuman Chalisa'
-                            ? const Color(0xFFFDBB45)
-                            : Colors.white,
-                        borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(25),
+
+                const SizedBox(height: 16),
+
+                // Start button - using AnimatedSwitcher for text animation
+                GestureDetector(
+                  onTap: _playAudio,
+                  child: Container(
+                    width: 120,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          blurRadius: 6,
+                          offset: const Offset(0, 3),
                         ),
-                      ),
-                      child: Center(
+                      ],
+                    ),
+                    child: Center(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        transitionBuilder:
+                            (Widget child, Animation<double> animation) {
+                          return FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          );
+                        },
                         child: Text(
-                          'Hanuman Chalisa',
-                          style: TextStyle(
-                            color: _selectedTab == 'Hanuman Chalisa'
-                                ? Colors.white
-                                : Colors.black,
-                            fontWeight: FontWeight.w500,
+                          _isPlaying ? 'Stop' : 'Start',
+                          key: ValueKey<bool>(_isPlaying),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black,
+                            fontFamily: 'FacebookSans',
                           ),
                         ),
                       ),
@@ -599,65 +717,126 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          // Player Card
-          Container(
-            height: 200,
-            decoration: BoxDecoration(
-              color: _selectedTab == 'Ram'
-                  ? const Color(0xFF493240)
-                  : const Color(0xFFFF8103),
-              borderRadius: BorderRadius.circular(16),
-              image: DecorationImage(
-                image: AssetImage(
-                  _selectedTab == 'Ram'
-                      ? 'assets/images/spiritual/ram.png'
-                      : 'assets/images/spiritual/hanuman.png',
+
+          // Tab selector - positioned to overflow at the top
+          Positioned(
+            top: 20,
+            left: 0,
+            right: 0,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              height: 40,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.8),
+                  width: 1.5,
                 ),
-                fit: BoxFit.cover,
               ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '0',
-                  style: TextStyle(
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                    color: _selectedTab == 'Ram' ? Colors.white : Colors.black,
-                  ),
-                ),
-                Text(
-                  _selectedTab == 'Ram' ? "Today's Chants" : "Today's Chalisa",
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: _selectedTab == 'Ram' ? Colors.white : Colors.black,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () {
-                    if (_isPlaying) {
-                      _stopAudio();
-                    } else {
-                      _playAudio(_selectedTab);
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 12,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: Row(
+                  children: [
+                    // Ram Tab
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_isPlaying) {
+                            // Stop audio when changing tabs
+                            _ramPlayer.stop();
+                            _hanumanPlayer.stop();
+                            setState(() {
+                              _isPlaying = false;
+                              _selectedTab = 0;
+                            });
+                          } else {
+                            setState(() {
+                              _selectedTab = 0;
+                            });
+                          }
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: _selectedTab == 0
+                                ? selectedTabColor
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Ram',
+                              style: TextStyle(
+                                color: _selectedTab == 0
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 16,
+                                fontWeight: _selectedTab == 0
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                fontFamily: 'FacebookSans',
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
+
+                    // Hanuman Chalisa Tab
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_isPlaying) {
+                            // Stop audio when changing tabs
+                            _ramPlayer.stop();
+                            _hanumanPlayer.stop();
+                            setState(() {
+                              _isPlaying = false;
+                              _selectedTab = 1;
+                            });
+                          } else {
+                            setState(() {
+                              _selectedTab = 1;
+                            });
+                          }
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: _selectedTab == 1
+                                ? selectedTabColor
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Hanuman Chalisa',
+                              style: TextStyle(
+                                color: _selectedTab == 1
+                                    ? Colors.white
+                                    : Colors.black,
+                                fontSize: 14,
+                                fontWeight: _selectedTab == 1
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                fontFamily: 'FacebookSans',
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  child: Text(_isPlaying ? 'Stop' : 'Start'),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
