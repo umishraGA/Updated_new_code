@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/UtsavCategory.dart';
-import '../utils/PlaceholderGenerator.dart';
-import 'AssetImageCache.dart';
 
 class UtsavCategoryCard extends StatelessWidget {
   final UtsavCategory category;
@@ -16,58 +14,61 @@ class UtsavCategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Debug print to verify the image path
-    print(
-        'Building category card for: ${category.name} with image: ${category.imagePath}');
-
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withOpacity(0.08),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           child: Stack(
-            fit: StackFit.expand,
             children: [
-              // Background color in case image is transparent
-              Container(color: Colors.grey[300]),
+              // Category image
+              Positioned.fill(
+                child: _buildCategoryImage(),
+              ),
 
-              // Category image with fallback
-              _buildCategoryImage(),
-
-              // Gradient overlay for text visibility
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withOpacity(0.5),
-                      Colors.black.withOpacity(0.9),
-                    ],
-                    stops: const [0.2, 0.8, 1.0],
+              // Vignette overlay
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment.center,
+                      radius: 1.2,
+                      colors: [
+                        Colors.black.withOpacity(0.0),
+                        Colors.black.withOpacity(0.3),
+                      ],
+                      stops: const [0.6, 1.0],
+                    ),
                   ),
                 ),
               ),
 
-              // Category name and arrow icon
+              // White container at bottom with title and arrow
               Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                left: 5,
+                right: 5,
+                bottom: 5,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -75,31 +76,18 @@ class UtsavCategoryCard extends StatelessWidget {
                         child: Text(
                           category.name,
                           style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                            color: Colors.black87,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.arrow_forward,
-                          color: Colors.black87,
-                          size: 20,
-                        ),
+                      const Icon(
+                        Icons.arrow_forward,
+                        color: Colors.black54,
+                        size: 20,
                       ),
                     ],
                   ),
@@ -113,33 +101,29 @@ class UtsavCategoryCard extends StatelessWidget {
   }
 
   Widget _buildCategoryImage() {
-    if (category.imagePath.startsWith('assets/')) {
-      // For asset images
-      print('Loading asset image: ${category.imagePath}');
-      return SizedBox.expand(
-        child: AssetImageCache(
-          assetPath: category.imagePath,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            print('Error loading image: ${category.imagePath} - Error: $error');
-            return _buildPlaceholder();
-          },
-        ),
-      );
-    } else {
-      // For non-asset images or when image doesn't exist
-      print(
-          'Using placeholder for non-asset image path: ${category.imagePath}');
-      return _buildPlaceholder();
-    }
+    return Container(
+      color: const Color(0xFFF5F5F5), // Light grey background
+      child: category.imagePath.startsWith('assets/')
+          ? Image.asset(
+              category.imagePath,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return _buildPlaceholder();
+              },
+            )
+          : _buildPlaceholder(),
+    );
   }
 
   Widget _buildPlaceholder() {
-    return SizedBox.expand(
-      child: PlaceholderGenerator.categoryImage(
-        width: double.infinity,
-        height: double.infinity,
-        categoryName: category.name,
+    return Container(
+      color: const Color(0xFFF5F5F5),
+      child: Center(
+        child: Icon(
+          Icons.image_outlined,
+          size: 32,
+          color: Colors.grey[400],
+        ),
       ),
     );
   }

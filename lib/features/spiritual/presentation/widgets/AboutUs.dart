@@ -20,9 +20,9 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // History section
           const Text(
@@ -33,7 +33,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           const Text(
             'The Kaal Bhairav Temple of Ujjain was built by King Bhadrasen, which is also mentioned in the Avanti Khanda of Skanda Purana. In this temple, idols of Lord Shiva, Mother Parvati, Lord Vishnu, and Ganesha from the Parmar era (9th to 13th century) have been discovered. During Raja Bhoj\'s reign, this temple was also rebuilt at the same time.',
@@ -44,9 +44,9 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Significance section
           const Text(
@@ -57,7 +57,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           const Text(
             'It is popularly believed that King Mahakal of Ujjain appointed Kalabhairav to protect the city. For this reason, Kalbhairav is also called Kotwal of the city. In this temple of Bhairav Baba, alcohol is offered to him, but where the alcohol goes, this mystery has remained a mystery today. Thousands of devotees reach here every day to see this idol of Kalabhairav drinking alcohol. In this temple, the idol of Lord Kalabhairav is seen wearing a Saindia turban. This turban comes from the Saindia family of Gwalior for Baba Bhairavnath. This practice has been going on for hundreds of years.',
@@ -68,9 +68,9 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Darshan time section
           const Text(
@@ -81,15 +81,15 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           _buildTimeSection('Morning', '6:30 AM - 12:00 PM'),
           const SizedBox(height: 8),
           _buildTimeSection('Evening', '6:00 PM - 12:00 PM'),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Aarti time section
           const Text(
@@ -100,13 +100,13 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           _buildTimeSection('Mangala Aarti timing', '6:30 AM - 12:00 PM'),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Address section
           const Text(
@@ -117,7 +117,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           const Text(
             'Uttar Pradesh, India',
@@ -128,9 +128,9 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Google Map section
           const Text(
@@ -141,7 +141,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           ElevatedButton.icon(
             onPressed: () {},
@@ -157,9 +157,9 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Social Media section
           const Text(
@@ -170,7 +170,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           Row(
             children: [
@@ -182,9 +182,9 @@ class AboutUs extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
           const Divider(color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Contact section
           const Text(
@@ -195,7 +195,7 @@ class AboutUs extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           const Text(
             '9845879654, 8547895478',

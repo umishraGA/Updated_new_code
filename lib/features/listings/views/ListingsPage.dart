@@ -67,7 +67,7 @@ class _ListingsPageState extends State<ListingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
           child: Text(
             title,
             style: const TextStyle(
@@ -103,7 +103,7 @@ class _ListingsPageState extends State<ListingsPage> {
   void _onCategorySelected(Category category) {
     // Navigate to category details page when implemented
     Navigator.push(
-          context,
+      context,
       MaterialPageRoute(
         builder: (context) => const EducationListingsPage(),
       ),

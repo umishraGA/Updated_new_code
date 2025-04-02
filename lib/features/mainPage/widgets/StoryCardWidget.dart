@@ -142,7 +142,7 @@ class StoryCardWidget extends StatelessWidget {
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSansRegular',
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),

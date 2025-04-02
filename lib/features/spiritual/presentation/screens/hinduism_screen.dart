@@ -80,26 +80,41 @@ class HinduismScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       const Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(
-                            'Search for temple',
-                            style: TextStyle(
+                        child: TextField(
+                          decoration: InputDecoration(
+                            hintText: 'Search for temple',
+                            hintStyle: TextStyle(
                               color: Colors.grey,
                               fontSize: 16,
                             ),
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 15,
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: true,
+                            fillColor: Colors.white,
                           ),
                         ),
                       ),
                       Container(
                         width: 50,
                         height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.1),
-                          borderRadius: const BorderRadius.horizontal(
-                              right: Radius.circular(8)),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.horizontal(
+                            right: Radius.circular(8),
+                          ),
                         ),
-                        child: const Icon(Icons.search, color: Colors.grey),
+                        child: const Center(
+                          child: Icon(
+                            Icons.search,
+                            color: Colors.grey,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -124,10 +139,12 @@ class HinduismScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 0),
                   child: GridView.count(
                     physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     crossAxisCount: 3,
                     childAspectRatio: 1,
@@ -204,7 +221,7 @@ class HinduismScreen extends StatelessWidget {
 
                 // Spiritual Information section
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 20, 16, 16),
+                  padding: EdgeInsets.fromLTRB(16, 10, 16, 16),
                   child: Text(
                     'Spiritual Information',
                     style: TextStyle(
@@ -319,8 +336,8 @@ class HinduismScreen extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 90,
-            height: 90,
+            width: 105,
+            height: 105,
             decoration: BoxDecoration(
               color: const Color(0xFFFEE7AA), // Light golden background
               borderRadius: BorderRadius.circular(8),

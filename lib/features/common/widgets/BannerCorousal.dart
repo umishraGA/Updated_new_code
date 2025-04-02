@@ -9,7 +9,7 @@ class Bannercorousal extends StatefulWidget {
   const Bannercorousal({
     super.key,
     this.imagePaths,
-    this.height = 187,
+    this.height = 160,
     this.margin,
   });
 
@@ -58,7 +58,7 @@ class _BannercorousalState extends State<Bannercorousal> {
   Widget build(BuildContext context) {
     return Container(
       height: widget.height,
-      margin: widget.margin ?? const EdgeInsets.only(top: 24, bottom: 8),
+      margin: widget.margin ?? const EdgeInsets.only(top: 10, bottom: 8),
       // Add outer padding to ensure the side banners are always visible
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: PageView.builder(
@@ -81,7 +81,7 @@ class _BannercorousalState extends State<Bannercorousal> {
               if (_pageController.position.haveDimensions) {
                 value = (_pageController.page! - index);
                 // Adjusted clamp values to ensure side banners remain visible
-                value = (1 - (value.abs() * 0.05)).clamp(0.75, 1.0);
+                value = (1 - (value.abs() * 0.001)).clamp(0.75, 1.0);
               }
 
               return Center(

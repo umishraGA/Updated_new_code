@@ -164,54 +164,6 @@ class _PostCardWidgetState extends State<PostCardWidget>
     CommentsBottomSheet.show(context, postId);
   }
 
-  void _openFullScreenImage(BuildContext context) {
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: false,
-        barrierColor: Colors.black,
-        pageBuilder: (BuildContext context, _, __) {
-          return FullScreenImageViewer(
-            imagePath: widget.postImage,
-            additionalImages: widget.mediaType == PostMediaType.multiImage
-                ? widget.additionalImages
-                : null,
-            isMultiImage: widget.mediaType == PostMediaType.multiImage,
-            onClose: () => Navigator.of(context).pop(),
-          );
-        },
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(0.0, 0.1);
-          const end = Offset.zero;
-          const curve = Curves.easeOutCubic;
-
-          var tween =
-              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
-          var offsetAnimation = animation.drive(tween);
-
-          return SlideTransition(
-            position: offsetAnimation,
-            child: FadeTransition(
-              opacity: animation,
-              child: child,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  void _toggleFollow() {
-    final newFollowState = !_isFollowing;
-    setState(() {
-      _isFollowing = newFollowState;
-    });
-
-    // Notify parent widget about follow state change
-    if (widget.onFollowChanged != null) {
-      widget.onFollowChanged!(newFollowState);
-    }
-  }
-
   void _toggleBookmark() {
     setState(() {
       _isBookmarked = !_isBookmarked;
@@ -222,182 +174,13 @@ class _PostCardWidgetState extends State<PostCardWidget>
       SnackBar(
         content: Text(_isBookmarked
             ? 'Post saved to your bookmarks'
-            : 'Post removed from your bookmarks'),
+            : 'Post removed from your bookmarks',
+        style: const TextStyle(
+          fontFamily: 'FacebookSansRegular',
+        ),
+        ),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
-  void _navigateToPostDetail(BuildContext context) {
-    // Pre-cache images for smoother transitions
-    precacheImage(AssetImage(widget.postImage), context);
-
-    // For multi-image posts, pre-cache all images
-    if (widget.mediaType == PostMediaType.multiImage &&
-        widget.additionalImages != null) {
-      for (final image in widget.additionalImages!) {
-        precacheImage(AssetImage(image), context);
-      }
-    }
-
-    // Get the position and size of the current post media for container transform
-    final RenderBox? renderBox = context.findRenderObject() as RenderBox?;
-    if (renderBox == null) {
-      // Fallback if we can't get the post dimensions
-      _navigateWithFade(context);
-      return;
-    }
-
-    // Get the position of the post in the global coordinate system
-    final Offset position = renderBox.localToGlobal(Offset.zero);
-
-    // Get the size of the post
-    final Size size = renderBox.size;
-
-    // Create a Rect representing the post's position and size
-    final Rect sourceRect = Rect.fromLTWH(
-      position.dx,
-      position.dy,
-      size.width,
-      300, // Fixed height of post image
-    );
-
-    // Get the screen size for the destination rect
-    final Size screenSize = MediaQuery.of(context).size;
-
-    // The destination rect will be the full screen
-    final Rect destinationRect = Rect.fromLTWH(
-      0,
-      0,
-      screenSize.width,
-      screenSize.height,
-    );
-
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            PostDetailPageWithZoom(
-          username: widget.username,
-          followers: '15k',
-          postImage: widget.postImage,
-          profileImage: widget.profileImage,
-          description: widget.description,
-          location: 'Location',
-          mediaType: widget.mediaType,
-          videoPath: widget.videoPath,
-          additionalImages: widget.mediaType == PostMediaType.multiImage
-              ? widget.additionalImages
-              : null,
-          isFollowing: _isFollowing,
-          onFollowChanged: widget.onFollowChanged,
-          onBack: () => Navigator.pop(context),
-        ),
-        transitionDuration:
-            const Duration(milliseconds: 300), // Shortened from 400ms
-        reverseTransitionDuration:
-            const Duration(milliseconds: 250), // Shortened from 350ms
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          // Faster animation curve
-          var curvedAnimation = CurvedAnimation(
-            parent: animation,
-            curve: Curves.fastOutSlowIn, // More natural motion curve
-            reverseCurve: Curves.fastOutSlowIn,
-          );
-
-          // Optimized rect tween with custom curve
-          final rectTween = RectTween(
-            begin: sourceRect,
-            end: destinationRect,
-          );
-
-          // Optimized fade animation
-          final fadeTween = Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).chain(CurveTween(curve: Curves.easeOut)); // Smoother fade-in
-
-          // For the background color transition
-          final colorTween = ColorTween(
-            begin: Colors.transparent,
-            end: Colors.white,
-          );
-
-          return RepaintBoundary(
-            // Reduce repainting
-            child: Stack(
-              children: [
-                // Animate the background color
-                AnimatedBuilder(
-                  animation: animation,
-                  builder: (context, child) {
-                    return Container(
-                      color: colorTween.evaluate(curvedAnimation),
-                    );
-                  },
-                ),
-
-                // Container transform animation
-                AnimatedBuilder(
-                  animation: curvedAnimation,
-                  builder: (context, child) {
-                    final rect = rectTween.evaluate(curvedAnimation);
-                    if (rect == null) return const SizedBox();
-
-                    return Positioned.fromRect(
-                      rect: rect,
-                      child: FadeTransition(
-                        opacity: fadeTween.animate(animation),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: child,
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  // Fallback navigation with fade animation
-  void _navigateWithFade(BuildContext context) {
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            PostDetailPageWithZoom(
-          username: widget.username,
-          followers: '15k',
-          postImage: widget.postImage,
-          profileImage: widget.profileImage,
-          description: widget.description,
-          location: 'Location',
-          mediaType: widget.mediaType,
-          videoPath: widget.videoPath,
-          additionalImages: widget.mediaType == PostMediaType.multiImage
-              ? widget.additionalImages
-              : null,
-          isFollowing: _isFollowing,
-          onFollowChanged: widget.onFollowChanged,
-          onBack: () => Navigator.pop(context),
-        ),
-        transitionDuration: const Duration(milliseconds: 300),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          var curve = Curves.easeInOut;
-          var curvedAnimation =
-              CurvedAnimation(parent: animation, curve: curve);
-
-          return FadeTransition(
-            opacity:
-                Tween<double>(begin: 0.0, end: 1.0).animate(curvedAnimation),
-            child: child,
-          );
-        },
       ),
     );
   }
@@ -454,12 +237,12 @@ class _PostCardWidgetState extends State<PostCardWidget>
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.4,
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSansRegular',
                         ),
                         trimExpandedButtonStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
+                          fontFamily: 'FacebookSansRegular',
                           color: theme.colorScheme.primary,
                         ),
                       ),
@@ -557,7 +340,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSansRegular',
                       ),
                     ),
                     Text(
@@ -565,7 +348,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       style: TextStyle(
                         color: Colors.grey[600],
                         fontSize: 12,
-                        fontFamily: 'Poppins',
+                        fontFamily: 'FacebookSansRegular',
                       ),
                     ),
                   ],
@@ -593,7 +376,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
             child: Text(
               widget.isFollowing ? 'Following' : 'Follow',
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'FacebookSansRegular',
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
                 color: widget.isFollowing ? Colors.white : Colors.black,
@@ -755,7 +538,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSansRegular',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
                         : Colors.black,
@@ -783,7 +566,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    fontFamily: 'Poppins',
+                    fontFamily: 'FacebookSansRegular',
                   ),
                 ),
               ],
@@ -969,7 +752,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
             },
             child: Text(
               emoji,
-              style: const TextStyle(fontSize: 26),
+              style: const TextStyle(
+                fontSize: 26,
+                fontFamily: 'FacebookSansRegular',
+              ),
             ),
           ),
         ),

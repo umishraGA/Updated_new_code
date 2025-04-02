@@ -3,6 +3,16 @@ allprojects {
         google()
         mavenCentral()
     }
+    
+    afterEvaluate { project ->
+        if (project.hasProperty('android')) {
+            android {
+                if (!project.android.hasProperty('namespace')) {
+                    namespace = "com.example.${project.name}"
+                }
+            }
+        }
+    }
 }
 
 rootProject.buildDir = "../build"

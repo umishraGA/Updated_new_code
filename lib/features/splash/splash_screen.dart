@@ -123,7 +123,7 @@ class _SplashScreenState extends State<SplashScreen>
 
                       // App name
                       const Text(
-                        "Happening Bazar",
+                        "Happening Bazaar",
                         style: TextStyle(
                           fontSize: 34,
                           fontWeight: FontWeight.bold,

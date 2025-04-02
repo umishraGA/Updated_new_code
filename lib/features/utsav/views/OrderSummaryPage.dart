@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/utsav/views/MyUtsavVouchersPage.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
+import 'package:myapp/features/utsav/widgets/TermsConditionsBottomSheet.dart';
 import 'package:provider/provider.dart';
 
 import '../models/UtsavVoucher.dart';
@@ -114,115 +115,100 @@ class OrderSummaryPage extends StatelessWidget {
 
   Widget _buildVoucherCard(BuildContext context) {
     return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Stack(
-          children: [
-            // Background image
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/utsav/banners/discount_offer_card_inner.png',
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.fill,
-              ),
-            ),
-
-            // Semi-transparent overlay for better text readability
-
-            // Voucher content
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Voucher title and amount
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          voucher.voucherTitle,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                            shadows: [
-                              Shadow(
-                                offset: Offset(0, 0.5),
-                                blurRadius: 1.0,
-                                color: Color.fromARGB(50, 0, 0, 0),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '₹${voucher.voucherValue.toInt()}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                          shadows: [
-                            Shadow(
-                              offset: Offset(0, 0.5),
-                              blurRadius: 1.0,
-                              color: Color.fromARGB(50, 0, 0, 0),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-
-                  // Voucher quantity
-                  Row(
-                    children: [
-                      Text(
-                        '₹${voucher.voucherValue.toInt()}x ${voucher.quantity} voucher(s)',
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFEF3340).withOpacity(0.15),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title and Amount Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Gift Voucher worth Rs. ${voucher.voucherValue.toInt()}',
                         style: const TextStyle(
                           fontSize: 16,
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // const Divider(height: 32, color: Colors.black26),
-
-                  const SizedBox(height: 70),
-
-                  // To pay amount
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'To pay',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           color: Colors.black87,
                         ),
                       ),
-                      Text(
-                        '₹${voucher.voucherValue.toInt()}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
+                    ),
+                    Text(
+                      '₹${voucher.voucherValue.toInt()}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                // Quantity text
+                Text(
+                  '₹${voucher.voucherValue.toInt()} × ${voucher.quantity} voucher(s)',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          // Divider
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Divider(
+              height: 1,
+              color: Colors.black12,
+            ),
+          ),
+          // To Pay Section
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'To pay',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                Text(
+                  '₹${voucher.voucherValue.toInt()}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -264,36 +250,11 @@ class OrderSummaryPage extends StatelessWidget {
   }
 
   void _showTermsDialog(BuildContext context) {
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Terms and Conditions'),
-          content: const SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('1. Voucher is valid until the expiry date mentioned.'),
-                SizedBox(height: 8),
-                Text('2. Voucher can only be used once and is non-refundable.'),
-                SizedBox(height: 8),
-                Text(
-                    '3. Voucher cannot be used in conjunction with other offers.'),
-                SizedBox(height: 8),
-                Text(
-                    '4. Management reserves the right to modify terms without prior notice.'),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) => const TermsConditionsBottomSheet(),
     );
   }
 }

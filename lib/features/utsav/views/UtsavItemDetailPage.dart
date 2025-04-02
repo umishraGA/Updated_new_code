@@ -124,9 +124,12 @@ class UtsavItemDetailPage extends StatelessWidget {
           height: 250,
           width: double.infinity,
           margin: const EdgeInsets.symmetric(horizontal: 20),
-          child: Image.asset(
-            imagePath,
-            fit: BoxFit.cover,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              imagePath,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
 
@@ -174,7 +177,7 @@ class UtsavItemDetailPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFED3237),
+        color: const Color(0xFF16C47F),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
@@ -199,7 +202,7 @@ class UtsavItemDetailPage extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
             color: Colors.white,
           ),
@@ -208,7 +211,7 @@ class UtsavItemDetailPage extends StatelessWidget {
         Text(
           subtitle,
           style: const TextStyle(
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: Colors.white70,
           ),
@@ -253,115 +256,91 @@ class UtsavItemDetailPage extends StatelessWidget {
       {required bool isFree, String? price}) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Stack(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFEF3340).withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        child: Row(
           children: [
-            // Background image
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/utsav/banners/discount_offer_card.png',
-                width: double.infinity,
-                height: double.infinity,
-                fit: BoxFit.fill,
-              ),
-            ),
-
-            // Semi-transparent overlay to improve text readability if needed
-
-            // Content overlay
-            Padding(
-              padding: const EdgeInsets.only(
-                  top: 16, bottom: 16, right: 16, left: 30),
-              child: Row(
+            // Left side content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Voucher details - left side
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Voucher worth Rs. 250',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                            shadows: [
-                              Shadow(
-                                offset: Offset(0, 0.5),
-                                blurRadius: 1.0,
-                                color: Color.fromARGB(50, 0, 0, 0),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          '10 Sep 2025 - 10 Oct 2025',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'Maximum Uses : 5 Time',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black54,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        GestureDetector(
-                          onTap: () {
-                            // Show voucher details dialog
-                            _showVoucherDetailsDialog(context);
-                          },
-                          child: const Text(
-                            'View Detail',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.red,
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ],
+                  const Text(
+                    'Voucher worth Rs. 250',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
                     ),
                   ),
-
-                  // Right side with claim button
-                  Container(
-                    padding: const EdgeInsets.only(right: 16.0),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        // Handle claim or purchase flow
-                        _handleClaimVoucher(context, isFree, price);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFEF3340),
-                        foregroundColor: Colors.white,
-                        elevation: 3,
-                        shadowColor: Colors.black38,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                      ),
-                      child: const Text(
-                        'Claim',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '10 Sep 2025 - 10 Oct 2025',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Maximum Uses : 5 Time',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: () {
+                      _showVoucherDetailsDialog(context);
+                    },
+                    child: const Text(
+                      'Details',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFFEF3340),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                 ],
+              ),
+            ),
+
+            // Right side with claim button
+            SizedBox(
+              height: 40,
+              child: ElevatedButton(
+                onPressed: () {
+                  _handleClaimVoucher(context, isFree, price);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFEF3340),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 0,
+                  ),
+                ),
+                child: const Text(
+                  'Claim',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 15,
+                  ),
+                ),
               ),
             ),
           ],

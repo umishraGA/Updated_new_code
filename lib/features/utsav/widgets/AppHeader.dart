@@ -11,6 +11,7 @@ class AppHeader extends StatelessWidget {
   final VoidCallback? onWriteReview;
   final VoidCallback? onReportBusiness;
   final bool showMenu;
+  final bool showShare;
 
   const AppHeader({
     super.key,
@@ -24,6 +25,7 @@ class AppHeader extends StatelessWidget {
     this.onWriteReview,
     this.onReportBusiness,
     this.showMenu = false,
+    this.showShare = true,
   });
 
   @override
@@ -42,65 +44,82 @@ class AppHeader extends StatelessWidget {
             child: Row(
               children: [
                 // Back Button
-                SizedBox(
+                Container(
                   height: 36,
                   width: 36,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: const Color(0xFFBB9F9F)),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xFFBB9F9F)),
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 2,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
                       borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(
+                      onTap: onBackPressed ?? () => Navigator.of(context).pop(),
+                      child: const Icon(
                         Icons.arrow_back_ios_new,
                         color: Color(0xFFBB9F9F),
                         size: 18,
                       ),
-                      onPressed:
-                          onBackPressed ?? () => Navigator.of(context).pop(),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
 
                 // Title and Subtitle Section
-                if (!showMenu)
+                
                   Expanded(
                     child: GestureDetector(
                       onTap: onTitleTap,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
                             children: [
                               Flexible(
                                 child: Text(
-                                  title,
+                                  !showMenu ? title:"",
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.black,
                                   ),
                                   overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
                                 ),
                               ),
                               if (showDropdown)
-                                const Icon(
-                                  Icons.arrow_drop_down,
-                                  color: Colors.black,
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 4),
+                                  child: Icon(
+                                    Icons.arrow_drop_down,
+                                    color: Colors.black,
+                                    size: 20,
+                                  ),
                                 ),
                             ],
                           ),
                           if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF909090),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                subtitle!,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF909090),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
                         ],
                       ),
@@ -108,7 +127,6 @@ class AppHeader extends StatelessWidget {
                   ),
 
                 // Action Buttons
-                const Spacer(),
                 if (actions != null) ...actions!,
                 if (actions == null)
                   Row(
@@ -117,50 +135,60 @@ class AppHeader extends StatelessWidget {
                       IconButton(
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
-                          minWidth: 24,
-                          minHeight: 24,
+                          minWidth: 26,
+                          minHeight: 26,
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.search,
-                          color: Color(0xFF909090),
-                          size: 24,
+                          color: Colors.black,
+                          size: showMenu ? 26 : 24,
                         ),
                         onPressed: () {},
+                        highlightColor: Colors.transparent,
+                        splashColor: Colors.grey.withOpacity(0.1),
                       ),
-                      const SizedBox(width: 16),
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 24,
-                          minHeight: 24,
+                      // const SizedBox(width: 8),
+                      if (showShare)
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 26,
+                          minHeight: 26,
                         ),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.share,
-                          color: Color(0xFF909090),
-                          size: 24,
+                          color: Colors.black,
+                          size: showMenu ? 26 : 24,
                         ),
                         onPressed: () {},
+                        highlightColor: Colors.transparent,
+                        splashColor: Colors.grey.withOpacity(0.1),
                       ),
-                      const SizedBox(width: 16),
+                      // if (showMenu) const SizedBox(width: 8),
                       if (showMenu)
                         PopupMenuButton<String>(
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
-                            minWidth: 24,
-                            minHeight: 24,
+                            minWidth: 26,
+                            minHeight: 26,
                           ),
                           icon: const Icon(
                             Icons.more_vert,
-                            color: Color(0xFF909090),
-                            size: 24,
+                            color: Colors.black,
+                            size: 26,
                           ),
                           offset: const Offset(0, 40),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
+                          elevation: 4,
+                          position: PopupMenuPosition.under,
                           itemBuilder: (BuildContext context) => [
                             PopupMenuItem<String>(
                               value: 'write_review',
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              height: 44,
                               onTap: onWriteReview,
                               child: const Text(
                                 'Write a review',
@@ -172,6 +200,9 @@ class AppHeader extends StatelessWidget {
                             ),
                             PopupMenuItem<String>(
                               value: 'report',
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 12),
+                              height: 44,
                               onTap: onReportBusiness,
                               child: const Text(
                                 'Report this Business',
@@ -188,9 +219,12 @@ class AppHeader extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 4),
           if (showDivider)
             const Divider(
-              color: Color(0xFF909090),
+              color: Color(0xFFEEEEEE),
+              height: 1,
+              thickness: 1,
             ),
         ],
       ),

@@ -16,6 +16,7 @@ class EducationListingsPage extends StatelessWidget {
             const AppHeader(
               title: 'Education',
               showDivider: true,
+              showShare: false,
             ),
 
             // Scrollable content
@@ -68,7 +69,7 @@ class EducationListingsPage extends StatelessWidget {
           title: Text(
             category['title'] as String,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 18,
               fontWeight: FontWeight.w500,
               color: Colors.black,
             ),
@@ -80,11 +81,11 @@ class EducationListingsPage extends StatelessWidget {
           ),
           onTap: () {
             Navigator.push(
-  context,
-  MaterialPageRoute(
-    builder: (context) => const AyurvedicDoctorsPage(),
-  ),
-);
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AyurvedicDoctorsPage(),
+              ),
+            );
           },
         );
       },

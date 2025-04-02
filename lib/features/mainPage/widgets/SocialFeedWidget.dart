@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
@@ -465,11 +466,7 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
                   children: [
                     const Text(
                       'Charbag',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                        color: Colors.black,
-                      ),
+                      style: AppTextStyles.semiBold18,
                     ),
                     const SizedBox(width: 4),
                     Image.asset(
@@ -481,12 +478,10 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
                 ),
                 GestureDetector(
                   onTap: () => _navigateToLocationSearch(context),
-                  child: const Text(
+                  child: Text(
                     'Mattyari, Lucknow - 226028',
-                    style: TextStyle(
-                      color: Color(0xFF909090),
-                      fontSize: 12,
-                    ),
+                    style: AppTextStyles.regular12
+                        .withColor(const Color(0xFF909090)),
                   ),
                 ),
               ],
@@ -629,5 +624,4 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
       },
     );
   }
-
 }

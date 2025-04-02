@@ -19,12 +19,13 @@ class CategoryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+              spreadRadius: 0,
             ),
           ],
         ),
@@ -32,7 +33,7 @@ class CategoryCard extends StatelessWidget {
           children: [
             // Category Image
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               child: Image.asset(
                 category.imagePath,
                 height: double.infinity,
@@ -40,68 +41,89 @@ class CategoryCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
-                    color: Colors.grey.shade200,
+                    color: Colors.grey.shade100,
                     child: Icon(
-                      Icons.image_not_supported,
-                      color: Colors.grey.shade400,
-                      size: 40,
+                      Icons.image_not_supported_rounded,
+                      color: Colors.grey.shade300,
+                      size: 32,
                     ),
                   );
                 },
               ),
             ),
 
-            // Dark overlay for text visibility
+            // Gradient overlay for text visibility
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.transparent,
+                    Colors.black.withOpacity(0.0),
+                    Colors.black.withOpacity(0.2),
                     Colors.black.withOpacity(0.6),
                   ],
+                  stops: const [0.0, 0.5, 1.0],
                 ),
               ),
             ),
 
-            // Category name
+            // Category name with background blur
             Positioned(
-              bottom: 10,
-              left: 10,
+              bottom: 12,
+              left: 12,
+              right: 12,
               child: Text(
                 category.name,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.2,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black26,
+                      offset: Offset(0, 1),
+                      blurRadius: 2,
+                    ),
+                  ],
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
 
-            // Add icon button
+            // Forward arrow button
             Positioned(
-              top: 5,
-              right: 5,
+              top: 8,
+              right: 8,
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Colors.white.withOpacity(0.9),
                   borderRadius: BorderRadius.circular(50),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_forward_sharp, size: 18),
-                  onPressed: () {
-                    // Handle add to selected/favorite category
-                  },
+                  icon: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 18,
+                  ),
+                  onPressed: onTap,
                   constraints: const BoxConstraints.tightFor(
-                    width: 30,
-                    height: 30,
+                    width: 32,
+                    height: 32,
                   ),
                   padding: EdgeInsets.zero,
-                  color: Colors.black54,
+                  color: Colors.black87,
                 ),
               ),
             ),

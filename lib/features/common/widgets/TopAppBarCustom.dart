@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 
 class TopAppBarCustom extends StatelessWidget {
-  const TopAppBarCustom({super.key});
+  const TopAppBarCustom({
+    super.key,
+    this.color = const Color(0xFFE13C40),
+    this.textColor = Colors.white,
+    this.subTitleColor = Colors.white,
+    this.isVisibleSearchBar = true,
+  });
 
+  final Color color;
+  final Color textColor;
+  final Color subTitleColor;
+  final bool isVisibleSearchBar;
   @override
   Widget build(BuildContext context) {
     return Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFFE13C40), // Red background
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: color, // Red background
+          borderRadius: const BorderRadius.only(
             bottomLeft: Radius.circular(18),
             bottomRight: Radius.circular(18),
           ),
@@ -21,7 +32,7 @@ class TopAppBarCustom extends StatelessWidget {
                 MediaQuery.of(context)
                     .padding
                     .top, // Add status bar height padding
-            bottom: 22),
+            bottom: isVisibleSearchBar ? 22 : 0),
         child: Column(
           children: [
             Row(
@@ -32,18 +43,18 @@ class TopAppBarCustom extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
+                      color: textColor.withOpacity(0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.location_on,
-                      color: Colors.white,
+                      color: textColor,
                       size: 30,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                const Expanded(
+                const SizedBox(width: 10),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -51,34 +62,28 @@ class TopAppBarCustom extends StatelessWidget {
                         children: [
                           Text(
                             'Charbag',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18,
-                              color: Colors.white,
-                            ),
+                            style:
+                                AppTextStyles.semiBold18.withColor(textColor),
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Icon(
                             Icons.arrow_drop_down,
-                            color: Colors.white,
+                            color: textColor,
                             size: 36,
                           ),
                         ],
                       ),
                       Text(
                         'Mattyari,Lucknow - 226028',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
+                        style: AppTextStyles.regular14.withColor(subTitleColor),
                       ),
                     ],
                   ),
                 ),
                 // Notification bell
-                const Icon(
+                Icon(
                   Icons.notifications_outlined,
-                  color: Colors.white,
+                  color: textColor,
                   size: 30,
                 ),
                 const SizedBox(width: 16),
@@ -100,6 +105,7 @@ class TopAppBarCustom extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            if (isVisibleSearchBar)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 8),
               height: 56,
@@ -122,11 +128,9 @@ class TopAppBarCustom extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 24),
                       child: Text(
                         "Search For 'Wedding Planner'",
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 18,
-                          fontWeight: FontWeight.w400,
-                        ),
+                        style: AppTextStyles.regular16
+                            .withColor(Colors.grey[600]!),
+                        maxLines: 1,
                       ),
                     ),
                   ),

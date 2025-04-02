@@ -82,8 +82,8 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
       children: [
         _buildVoucherCard(
           title: 'Gift Voucher worth Rs. 500',
-          quantity: '1 voucher(s)',
-          shopName: 'SSR Ayurvedic and Panchkarma Clinic',
+          validUntil: '30 days',
+          status: 'Active',
           onTap: () {
             // Navigate to voucher detail page
             Navigator.push(
@@ -110,8 +110,8 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
         ),
         _buildVoucherCard(
           title: 'Gift Voucher worth Rs. 500',
-          quantity: '1 voucher(s)',
-          shopName: 'SSR Ayurvedic and Panchkarma Clinic',
+          validUntil: '30 days',
+          status: 'Active',
           onTap: () {
             // Navigate to voucher detail page
             Navigator.push(
@@ -146,9 +146,8 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
       children: [
         _buildVoucherCard(
           title: 'Gift Voucher worth Rs. 500',
-          quantity: '1 voucher(s)',
-          shopName: 'SSR Ayurvedic and Panchkarma Clinic',
-          isRedeemed: true,
+          validUntil: '30 days',
+          status: 'Redeemed',
           onTap: () {
             // Navigate to voucher detail page
           },
@@ -159,68 +158,92 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
 
   Widget _buildVoucherCard({
     required String title,
-    required String quantity,
-    required String shopName,
-    bool isRedeemed = false,
+    required String validUntil,
+    required String status,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(
-                  'assets/images/utsav/banners/discount_offer_card.png',
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.fill,
-                ),
-              ),
-
-              // Content
-              Padding(
-                padding: const EdgeInsets.only(
-                    left: 30, right: 16, top: 16, bottom: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFFEF3340).withOpacity(0.15),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black87,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      quantity,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF3340).withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        '₹500',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFEF3340),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      shopName,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w500,
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text(
+                        '₹500 × 1 voucher',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                    if (isRedeemed) ...[
-                      const SizedBox(height: 8),
+                    if (status.toLowerCase() == 'redeemed') ...[
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.green.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(4),
@@ -228,37 +251,38 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
                         child: const Text(
                           'Redeemed',
                           style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.green,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (!isRedeemed) ...[
-                      GestureDetector(
-                        onTap: onTap,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          child: const Text(
-                            'View Details',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.red,
-                              fontWeight: FontWeight.w500,
-                              decoration: TextDecoration.underline,
-                            ),
+                            fontSize: 13,
+                            color: Color(0xFF16C47F),
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
                     ],
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                const Text(
+                  'SSR Ayurvedic and Panchkarma Clinic',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.black54,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: onTap,
+                  child: const Text(
+                    'Details',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFFEF3340),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -56,7 +56,7 @@ class DarshanCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 120,
+                    width: 140,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 4,
@@ -80,7 +80,7 @@ class DarshanCard extends StatelessWidget {
                           'LIVE DARSHAN',
                           style: TextStyle(
                             color: Color(0xFFE53935),
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -103,11 +103,11 @@ class DarshanCard extends StatelessWidget {
                       color: Color(0xFF909090),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 4),
                   ElevatedButton(
                     onPressed: onTap,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE5C86C),
+                      backgroundColor: const Color(0xFFFDB92E),
                       foregroundColor: Colors.black,
                       minimumSize: const Size(120, 36),
                       elevation: 0,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/common/widgets/TopAppBarCustom.dart';
 
 class SpiritualScreen extends StatelessWidget {
@@ -9,22 +10,24 @@ class SpiritualScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const TopAppBarCustom(),
-          const SizedBox(height: 20),
+          const TopAppBarCustom(isVisibleSearchBar: false),
+          const SizedBox(height: 16),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
             child: Text(
               'CHOOSE YOUR PRACTICE RELIGION',
               style: TextStyle(
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
+          const SizedBox(height: 16),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GridView.count(
+                padding: EdgeInsets.zero,
                 crossAxisCount: 2,
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
@@ -94,31 +97,60 @@ class _ReligionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         decoration: BoxDecoration(
-          // color: color,
           borderRadius: BorderRadius.circular(12),
-        ),
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Image.asset(
-              iconPath,
-              height: 180,
-              width: 180,
+          boxShadow: [
+            // Back shadow
+            BoxShadow(
+              color: color.withOpacity(0.2),
+              offset: const Offset(4, 4),
+              blurRadius: 10,
+              spreadRadius: -2,
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+            // Main shadow
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              offset: const Offset(0, 4),
+              blurRadius: 12,
+              spreadRadius: 0,
             ),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Stack(
+            alignment: Alignment.topLeft,
+            children: [
+              Image.asset(
+                iconPath,
+                height: 180,
+                width: 180,
+                fit: BoxFit.cover,
+              ),
+              // Gradient overlay for better text readability
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.black.withOpacity(0.4),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  title,
+                  style: AppTextStyles.medium18.withColor(Colors.white),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

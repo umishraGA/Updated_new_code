@@ -293,7 +293,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                   children: [
                     // Banner Carousel
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Positioned.fill(
                         child: Image.asset(
                           'assets/images/utsav/banners/limited_time_offer.png',
@@ -309,7 +309,8 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
 
                     // Search results count
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.only(
+                          left: 16, right: 16, bottom: 10),
                       child: Text(
                         '200 Results for your Search',
                         style: TextStyle(
@@ -335,7 +336,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
   Widget _buildFilterRow() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       child: Row(
         children: [
           _buildFilterButton(
@@ -375,26 +376,37 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
       child: ElevatedButton(
         onPressed: onTap ?? () {},
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFFED3237),
+          backgroundColor: const Color(0xFFF8F9FA),
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
-            side: BorderSide(color: Colors.grey[300]!),
+            side: const BorderSide(color: Color(0xFFDADCE0)),
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20),
+              Icon(
+                icon,
+                size: 20,
+                color: Colors.black,
+              ),
               const SizedBox(width: 8),
             ],
-            Text(label),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.black),
+            ),
             if (showDropdown) ...[
               const SizedBox(width: 4),
-              const Icon(Icons.arrow_drop_down, size: 20),
+              const Icon(
+                Icons.arrow_drop_down,
+                size: 20,
+                color: Colors.black,
+              ),
             ],
           ],
         ),

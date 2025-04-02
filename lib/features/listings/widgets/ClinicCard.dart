@@ -12,7 +12,7 @@ class ClinicCard extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: 3, // Show 3 items for demo
-      separatorBuilder: (context, index) => const SizedBox(height: 16),
+      separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) => _buildClinicCard(context),
     );
   }
@@ -71,7 +71,7 @@ class ClinicCard extends StatelessWidget {
                               const Text(
                                 'Jiva Ayurvedic Clinic',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -89,7 +89,7 @@ class ClinicCard extends StatelessWidget {
                           const Text(
                             'Sector 18, Noida, 1.8 km',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               color: Color(0xFF909090),
                             ),
                           ),
@@ -124,7 +124,7 @@ class ClinicCard extends StatelessWidget {
                                 '201 Followers',
                                 style: TextStyle(
                                   color: Colors.red[600],
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -139,14 +139,14 @@ class ClinicCard extends StatelessWidget {
                                   child: ElevatedButton(
                                     onPressed: () {},
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFFED3237),
+                                      backgroundColor: const Color(0xFF0F9D58),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 6),
                                       shape: const RoundedRectangleBorder(
                                         borderRadius: BorderRadius.only(
-                                            topLeft: Radius.circular(10),
-                                            bottomLeft: Radius.circular(10)),
+                                            topLeft: Radius.circular(30),
+                                            bottomLeft: Radius.circular(30)),
                                       ),
                                     ),
                                     child: const Row(
@@ -174,7 +174,7 @@ class ClinicCard extends StatelessWidget {
                                   child: ElevatedButton(
                                     onPressed: () {},
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF4267B2),
+                                      backgroundColor: const Color(0xFFFBC02D),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 6),
@@ -187,6 +187,7 @@ class ClinicCard extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500,
+                                        color: Colors.black,
                                       ),
                                     ),
                                   ),
@@ -199,14 +200,14 @@ class ClinicCard extends StatelessWidget {
                                   child: ElevatedButton(
                                     onPressed: () {},
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFFED3237),
+                                      backgroundColor: const Color(0xFF4976C2),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 6),
                                       shape: const RoundedRectangleBorder(
                                         borderRadius: BorderRadius.only(
-                                            topRight: Radius.circular(10),
-                                            bottomRight: Radius.circular(10)),
+                                            topRight: Radius.circular(30),
+                                            bottomRight: Radius.circular(30)),
                                       ),
                                     ),
                                     child: const Text(
@@ -243,8 +244,8 @@ class ClinicCard extends StatelessWidget {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color(0xFF426DB3),
-                  Color(0xFF8FA8D2),
+                  Color(0xFFED3237),
+                  Color(0xFFED3237),
                   Color(0xFFFFFFFF)
                 ],
               ),
@@ -261,12 +262,18 @@ class ClinicCard extends StatelessWidget {
                   '5+ offers on Utsav',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
             ),
+          ),
+
+          const SizedBox(height: 10),
+          const Divider(
+            color: Colors.grey,
+            height: 1,
           ),
         ],
       ),

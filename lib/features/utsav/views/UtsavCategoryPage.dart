@@ -26,46 +26,36 @@ class UtsavCategoryPage extends StatelessWidget {
               showDropdown: true,
             ),
 
-            // // Banner ad
-            // _buildBannerAd(),
-
-            // // Search results count
-            // const Padding(
-            //   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            //   child: Align(
-            //     alignment: Alignment.centerLeft,
-            //     child: Text(
-            //       '200 Results for your Search',
-            //       style: TextStyle(
-            //         fontSize: 20,
-            //         fontWeight: FontWeight.bold,
-            //         color: Colors.black87,
-            //       ),
-            //     ),
-            //   ),
-            // ),
-
             // Results list (scrollable content)
             Expanded(
               child: ListView.builder(
+                padding: EdgeInsets.zero,
+                physics: const ClampingScrollPhysics(),
                 itemCount: 10, // Example count
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildBannerAd(),
+                        const SizedBox(height: 10),
+                        const Divider(
+                          height: 1,
+                          color: Color(0xFFCCCCCC),
+                          indent: 16,
+                          endIndent: 16,
+                        ),
                         const Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 12),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              '200 Results for your Search',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black87,
-                              ),
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Text(
+                            '200 Results for your Search',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
                             ),
                           ),
                         ),
@@ -87,7 +77,7 @@ class UtsavCategoryPage extends StatelessWidget {
     return Container(
         height: 187,
         width: double.infinity,
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+        margin: const EdgeInsets.symmetric(vertical: 0, horizontal: 20),
         decoration: BoxDecoration(
           color: const Color(0xFF1A1A1A),
           borderRadius: BorderRadius.circular(12),
@@ -97,7 +87,9 @@ class UtsavCategoryPage extends StatelessWidget {
             fit: BoxFit.fill,
           ),
         ),
-        child: Container());
+        child: Container(
+          height: 1,
+        ));
   }
 
   Widget _buildListingItem(BuildContext context) {
@@ -117,7 +109,7 @@ class UtsavCategoryPage extends StatelessWidget {
         );
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16, left: 20, right: 20),
+        margin: const EdgeInsets.only(bottom: 10, left: 20, right: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -320,7 +312,10 @@ class UtsavCategoryPage extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(),
+            const Divider(
+              height: 1,
+              color: Color(0xFFCCCCCC),
+            ),
           ],
         ),
       ),

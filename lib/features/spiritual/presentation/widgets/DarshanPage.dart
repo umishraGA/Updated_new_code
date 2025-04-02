@@ -34,7 +34,7 @@ class DarshanPage extends StatelessWidget {
           // const SizedBox(height: 24),
 
           // const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
 
           // Live darshan cards
           DarshanCard(
@@ -50,14 +50,14 @@ class DarshanPage extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           const Divider(
             color: Color(0xFFCCCCCC),
             height: 1,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           DarshanCard(
             image: 'assets/images/spiritual/darshan.png',
@@ -66,14 +66,14 @@ class DarshanPage extends StatelessWidget {
             onTap: () {},
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
 
           const Divider(
             color: Color(0xFFCCCCCC),
             height: 1,
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           DarshanCard(
             image: 'assets/images/spiritual/darshan.png',
@@ -82,7 +82,7 @@ class DarshanPage extends StatelessWidget {
             onTap: () {},
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
 
           const Divider(
             color: Color(0xFFCCCCCC),

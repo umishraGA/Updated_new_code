@@ -220,10 +220,23 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
 
   Widget _buildTabBar() {
     return TabBar(
+      tabAlignment: TabAlignment.start,
       controller: _tabController,
       labelColor: Colors.black,
       unselectedLabelColor: Colors.grey,
       indicatorColor: Colors.red,
+      isScrollable: true,
+      padding: EdgeInsets.zero,
+      labelStyle: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
+      unselectedLabelStyle: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+      ),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+      indicatorPadding: EdgeInsets.zero,
       tabs: const [
         Tab(text: 'About us'),
         Tab(text: 'Gallery'),

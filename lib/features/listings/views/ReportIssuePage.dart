@@ -4,11 +4,13 @@ import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 class ReportIssuePage extends StatefulWidget {
   final String clinicName;
   final String address;
+  final VoidCallback? onReportSubmitted;
 
   const ReportIssuePage({
     super.key,
     required this.clinicName,
     required this.address,
+    this.onReportSubmitted,
   });
 
   @override
@@ -51,26 +53,36 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 24),
-                    Text(
-                      widget.clinicName,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Colors.grey[200],
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.address,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey[600],
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          Text(
+                            widget.clinicName,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            widget.address,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 32),
+                    const SizedBox(height: 16),
                     const Text(
                       "What's wrong",
                       style: TextStyle(
@@ -79,7 +91,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                         color: Colors.black,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 6),
                     ..._issues.map((issue) => _buildIssueOption(issue)),
                     const SizedBox(height: 32),
                     const Text(
@@ -137,18 +149,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _selectedIssue != null
-                      ? () {
-                          // Handle submit report
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Report submitted successfully'),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      : null,
+                  onPressed: _selectedIssue != null ? _submitReport : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFED3237),
                     foregroundColor: Colors.white,
@@ -171,6 +172,16 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
         ),
       ),
     );
+  }
+
+  void _submitReport() {
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (widget.onReportSubmitted != null) {
+        widget.onReportSubmitted!();
+      } else {
+        Navigator.pop(context);
+      }
+    });
   }
 
   Widget _buildIssueOption(String issue) {

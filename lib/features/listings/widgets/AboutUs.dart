@@ -63,7 +63,7 @@ class Aboutus extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               color: Colors.black,
               fontWeight: FontWeight.w500,
             ),
@@ -72,7 +72,7 @@ class Aboutus extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               color: isLink ? Colors.blue : Colors.black,
               decoration: isLink ? TextDecoration.underline : null,
               fontWeight: FontWeight.w400,

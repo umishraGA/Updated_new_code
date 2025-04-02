@@ -112,7 +112,11 @@ class _UtsavPageState extends State<UtsavPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Custom header with search
-              const TopAppBarCustom(),
+              const TopAppBarCustom(
+                color: Color(0xFFFFCA28),
+                textColor: Colors.black,
+                subTitleColor: Colors.black,
+              ),
 
               // Banner carousel
               // _buildBannerCarousel(),
@@ -121,8 +125,6 @@ class _UtsavPageState extends State<UtsavPage> {
 
               // Popular categories
               _buildPopularCategories(),
-
-              const SizedBox(height: 16),
 
               // Categories grid
               _buildCategoriesGrid(),
@@ -138,13 +140,12 @@ class _UtsavPageState extends State<UtsavPage> {
       padding: EdgeInsets.only(
         left: 16.0,
         right: 16.0,
-        top: 25.0,
       ),
       child: Text(
         'All Utsav Categories',
         style: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -152,8 +153,9 @@ class _UtsavPageState extends State<UtsavPage> {
 
   Widget _buildCategoriesGrid() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 16),
       child: GridView.builder(
+        padding: EdgeInsets.zero,
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
