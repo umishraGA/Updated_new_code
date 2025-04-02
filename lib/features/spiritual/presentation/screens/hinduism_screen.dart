@@ -1,12 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
 import 'package:myapp/features/spiritual/presentation/screens/aarti_chalisa_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/articles_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/live_darshan_screen.dart';
+import 'package:myapp/features/spiritual/presentation/screens/panchang_details_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/temples_screen.dart';
 
-class HinduismScreen extends StatelessWidget {
+class HinduismScreen extends StatefulWidget {
   const HinduismScreen({super.key});
+
+  @override
+  State<HinduismScreen> createState() => _HinduismScreenState();
+}
+
+class _HinduismScreenState extends State<HinduismScreen> {
+  final AudioPlayer _ramPlayer = AudioPlayer();
+  final AudioPlayer _hanumanPlayer = AudioPlayer();
+  bool _isPlaying = false;
+  final String _selectedTab = 'Ram';
+
+  @override
+  void initState() {
+    super.initState();
+    _initAudio();
+  }
+
+  Future<void> _initAudio() async {
+    try {
+      await _ramPlayer.setAsset('assets/audio/shriram_jairam.mp3');
+      await _hanumanPlayer.setAsset('assets/audio/hanumanchalisa.mp3');
+    } catch (e) {
+      debugPrint('Error initializing audio: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _ramPlayer.dispose();
+    _hanumanPlayer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _playAudio(String type) async {
+    try {
+      // Stop any currently playing audio
+      if (_isPlaying) {
+        await _ramPlayer.stop();
+        await _hanumanPlayer.stop();
+      }
+
+      // Play the selected audio
+      final player = type == 'Ram' ? _ramPlayer : _hanumanPlayer;
+      await player.seek(Duration.zero);
+      await player.play();
+      setState(() {
+        _isPlaying = true;
+      });
+    } catch (e) {
+      debugPrint('Error playing audio: $e');
+    }
+  }
+
+  Future<void> _stopAudio() async {
+    try {
+      await _ramPlayer.stop();
+      await _hanumanPlayer.stop();
+      setState(() {
+        _isPlaying = false;
+      });
+    } catch (e) {
+      debugPrint('Error stopping audio: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,6 +194,9 @@ class HinduismScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Audio Player Section
+                // const AudioPlayerWidget(),
+
                 // Featured section
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -181,7 +250,15 @@ class HinduismScreen extends StatelessWidget {
                         'Dharmik Gyan',
                         'assets/images/spiritual/book.png',
                         context,
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const PanchangDetailsScreen(),
+                            ),
+                          );
+                        },
                       ),
                       _buildFeatureGridCard(
                         'Articles',
@@ -367,6 +444,221 @@ class HinduismScreen extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
             maxLines: 2,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AudioPlayerWidget extends StatefulWidget {
+  const AudioPlayerWidget({super.key});
+
+  @override
+  State<AudioPlayerWidget> createState() => _AudioPlayerWidgetState();
+}
+
+class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
+  final AudioPlayer _ramPlayer = AudioPlayer();
+  final AudioPlayer _hanumanPlayer = AudioPlayer();
+  bool _isPlaying = false;
+  String _selectedTab = 'Ram';
+
+  @override
+  void initState() {
+    super.initState();
+    _initAudio();
+  }
+
+  Future<void> _initAudio() async {
+    try {
+      await _ramPlayer.setAsset('assets/audio/shriram_jairam.mp3');
+      await _hanumanPlayer.setAsset('assets/audio/hanumanchalisa.mp3');
+    } catch (e) {
+      debugPrint('Error initializing audio: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _ramPlayer.dispose();
+    _hanumanPlayer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _playAudio(String type) async {
+    try {
+      // Stop any currently playing audio
+      if (_isPlaying) {
+        await _ramPlayer.stop();
+        await _hanumanPlayer.stop();
+      }
+
+      // Play the selected audio
+      final player = type == 'Ram' ? _ramPlayer : _hanumanPlayer;
+      await player.seek(Duration.zero);
+      await player.play();
+      setState(() {
+        _isPlaying = true;
+      });
+    } catch (e) {
+      debugPrint('Error playing audio: $e');
+    }
+  }
+
+  Future<void> _stopAudio() async {
+    try {
+      await _ramPlayer.stop();
+      await _hanumanPlayer.stop();
+      setState(() {
+        _isPlaying = false;
+      });
+    } catch (e) {
+      debugPrint('Error stopping audio: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+      child: Column(
+        children: [
+          // Tab Selection
+          Container(
+            height: 50,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: const Color(0xFFFDBB45)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedTab = 'Ram';
+                      });
+                      _stopAudio();
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _selectedTab == 'Ram'
+                            ? const Color(0xFFFDBB45)
+                            : Colors.white,
+                        borderRadius: const BorderRadius.horizontal(
+                          left: Radius.circular(25),
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Ram',
+                          style: TextStyle(
+                            color: _selectedTab == 'Ram'
+                                ? Colors.white
+                                : Colors.black,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedTab = 'Hanuman Chalisa';
+                      });
+                      _stopAudio();
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _selectedTab == 'Hanuman Chalisa'
+                            ? const Color(0xFFFDBB45)
+                            : Colors.white,
+                        borderRadius: const BorderRadius.horizontal(
+                          right: Radius.circular(25),
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Hanuman Chalisa',
+                          style: TextStyle(
+                            color: _selectedTab == 'Hanuman Chalisa'
+                                ? Colors.white
+                                : Colors.black,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          // Player Card
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: _selectedTab == 'Ram'
+                  ? const Color(0xFF493240)
+                  : const Color(0xFFFF8103),
+              borderRadius: BorderRadius.circular(16),
+              image: DecorationImage(
+                image: AssetImage(
+                  _selectedTab == 'Ram'
+                      ? 'assets/images/spiritual/ram.png'
+                      : 'assets/images/spiritual/hanuman.png',
+                ),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  '0',
+                  style: TextStyle(
+                    fontSize: 48,
+                    fontWeight: FontWeight.bold,
+                    color: _selectedTab == 'Ram' ? Colors.white : Colors.black,
+                  ),
+                ),
+                Text(
+                  _selectedTab == 'Ram' ? "Today's Chants" : "Today's Chalisa",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: _selectedTab == 'Ram' ? Colors.white : Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () {
+                    if (_isPlaying) {
+                      _stopAudio();
+                    } else {
+                      _playAudio(_selectedTab);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                  ),
+                  child: Text(_isPlaying ? 'Stop' : 'Start'),
+                ),
+              ],
+            ),
           ),
         ],
       ),

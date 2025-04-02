@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../models/comment_model.dart';
 import '../services/comments_service.dart';
@@ -47,6 +48,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final FocusNode _focusNode = FocusNode();
   final CommentsService _commentsService = CommentsService();
   final ScrollController _scrollController = ScrollController();
+  final AudioPlayer _audioPlayer = AudioPlayer();
 
   // Reply state
   CommentModel? _replyingTo;
@@ -56,6 +58,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   void initState() {
     super.initState();
     _loadComments();
+    _initAudio();
+  }
+
+  Future<void> _initAudio() async {
+    try {
+      await _audioPlayer.setAsset('assets/audio/comment_audio.mp3');
+    } catch (e) {
+      debugPrint('Error initializing comment audio: $e');
+    }
   }
 
   @override
@@ -63,6 +74,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     _commentController.dispose();
     _focusNode.dispose();
     _scrollController.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
@@ -72,8 +84,20 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     });
   }
 
-  void _addComment() {
+  Future<void> _playCommentSound() async {
+    try {
+      await _audioPlayer.seek(Duration.zero);
+      await _audioPlayer.play();
+    } catch (e) {
+      debugPrint('Error playing comment sound: $e');
+    }
+  }
+
+  void _addComment() async {
     if (_commentController.text.trim().isEmpty) return;
+
+    // Play comment sound
+    await _playCommentSound();
 
     if (_replyingTo != null) {
       // Adding a reply

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:myapp/features/comments/comments.dart';
 import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
-import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
-import 'package:myapp/features/postDetail/widgets/FullScreenImageViewer.dart';
 import 'package:myapp/features/postDetail/widgets/SimpleReadMoreWidget.dart';
 
 enum PostMediaType {
@@ -73,6 +72,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
   ReactionType? _selectedReaction;
   bool _showReactionBar = false;
   final GlobalKey _likeButtonKey = GlobalKey();
+  final _player = AudioPlayer();
 
   @override
   void initState() {
@@ -80,6 +80,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
     _likeCount = widget.likes;
     _commentCount = widget.comments;
     _isFollowing = widget.isFollowing;
+    _initAudio();
 
     // Optimized animation controller with same curve as MultiImagePostWidget
     _animationController = AnimationController(
@@ -112,10 +113,19 @@ class _PostCardWidgetState extends State<PostCardWidget>
     _commentsService.addListener(_updateCommentCount);
   }
 
+  Future<void> _initAudio() async {
+    try {
+      await _player.setAsset('assets/audio/like_button_audio.mp3');
+    } catch (e) {
+      debugPrint('Error initializing audio: $e');
+    }
+  }
+
   @override
   void dispose() {
     _animationController.dispose();
     _commentsService.removeListener(_updateCommentCount);
+    _player.dispose();
     super.dispose();
   }
 
@@ -130,6 +140,15 @@ class _PostCardWidgetState extends State<PostCardWidget>
     }
   }
 
+  Future<void> _playLikeSound() async {
+    try {
+      await _player.seek(Duration.zero);
+      await _player.play();
+    } catch (e) {
+      debugPrint('Error playing sound: $e');
+    }
+  }
+
   void _toggleLike() {
     setState(() {
       _isLiked = !_isLiked;
@@ -137,6 +156,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
       if (_isLiked) {
         _selectedReaction = ReactionType.heart;
         _likeCount += 1;
+        _playLikeSound();
       } else {
         _selectedReaction = null;
         _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
@@ -153,6 +173,8 @@ class _PostCardWidgetState extends State<PostCardWidget>
         _showBigHeart = true;
         _selectedReaction = ReactionType.heart;
       });
+
+      _playLikeSound();
 
       // Reset and play animation with smooth transition
       _animationController.reset();
@@ -172,12 +194,13 @@ class _PostCardWidgetState extends State<PostCardWidget>
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_isBookmarked
-            ? 'Post saved to your bookmarks'
-            : 'Post removed from your bookmarks',
-        style: const TextStyle(
-          fontFamily: 'FacebookSansRegular',
-        ),
+        content: Text(
+          _isBookmarked
+              ? 'Post saved to your bookmarks'
+              : 'Post removed from your bookmarks',
+          style: const TextStyle(
+            fontFamily: 'FacebookSansRegular',
+          ),
         ),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
@@ -799,6 +822,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
         }
         _selectedReaction = reaction;
         _isLiked = true;
+        _playLikeSound();
       }
     });
   }

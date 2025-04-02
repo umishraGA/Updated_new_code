@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../models/StoryModel.dart';
@@ -36,6 +37,7 @@ class _StoryViewState extends State<StoryView>
   bool _hasVideoError = false;
   String _debugInfo = '';
   late AnimationController _loadingAnimationController;
+  final AudioPlayer _commentAudioPlayer = AudioPlayer();
 
   // Define story durations
   static const Duration _imageDuration = Duration(seconds: 5);
@@ -67,6 +69,9 @@ class _StoryViewState extends State<StoryView>
 
     // Set up keyboard listener
     _commentFocusNode.addListener(_onFocusChange);
+
+    // Initialize comment audio
+    _initCommentAudio();
 
     // Delay slightly to ensure the widget is fully built
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -476,6 +481,7 @@ class _StoryViewState extends State<StoryView>
     _selectedReaction.dispose();
     _commentFocusNode.removeListener(_onFocusChange);
     _commentFocusNode.dispose();
+    _commentAudioPlayer.dispose();
 
     // Dispose all comment notifiers
     for (final commentNotifier in _storyComments.values) {
@@ -1017,9 +1023,12 @@ class _StoryViewState extends State<StoryView>
                           color: Colors.transparent,
                           child: InkWell(
                             borderRadius: BorderRadius.circular(30),
-                            onTap: () {
+                            onTap: () async {
                               final text = _commentController.text;
                               if (text.trim().isNotEmpty) {
+                                // Play comment sound
+                                await _playCommentSound();
+
                                 _getCommentsForStory(story.id).value = [
                                   ..._getCommentsForStory(story.id).value,
                                   text
@@ -1431,5 +1440,22 @@ class _StoryViewState extends State<StoryView>
       _storyComments[storyId] = ValueNotifier<List<String>>([]);
     }
     return _storyComments[storyId]!;
+  }
+
+  Future<void> _initCommentAudio() async {
+    try {
+      await _commentAudioPlayer.setAsset('assets/audio/comment_audio.mp3');
+    } catch (e) {
+      debugPrint('Error initializing comment audio: $e');
+    }
+  }
+
+  Future<void> _playCommentSound() async {
+    try {
+      await _commentAudioPlayer.seek(Duration.zero);
+      await _commentAudioPlayer.play();
+    } catch (e) {
+      debugPrint('Error playing comment sound: $e');
+    }
   }
 }

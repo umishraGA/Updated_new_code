@@ -74,7 +74,8 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
     try {
       // Replace this URL with your actual live stream URL
       _controller = VideoPlayerController.networkUrl(
-        Uri.parse('https://videocdn.cdnpk.net/videos/27b4abe5-f76b-4f85-8175-138e587eef37/horizontal/previews/clear/large.mp4?token=exp=1743557861~hmac=d07e8265a4111c4f6bf0f0fae8559656c51e9ecb538673f71472cff0475e4930'),
+        Uri.parse(
+            'https://videocdn.cdnpk.net/videos/27b4abe5-f76b-4f85-8175-138e587eef37/horizontal/previews/clear/large.mp4?token=exp=1743557861~hmac=d07e8265a4111c4f6bf0f0fae8559656c51e9ecb538673f71472cff0475e4930'),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
 
@@ -155,296 +156,292 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AppHeader(
-              title: 'Live Darshan',
-            ),
-            // Video player section
-            Stack(
-              children: [
-                // Video player
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: GestureDetector(
-                      onTap: _togglePlayPause,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Video or thumbnail
-                          _isInitialized
-                              ? AspectRatio(
-                                  aspectRatio: 16 / 9,
-                                  child: VideoPlayer(_controller),
-                                )
-                              : Image.asset(
-                                  widget.image,
-                                  width: double.infinity,
-                                  height: 400,
-                                  fit: BoxFit.cover,
-                                ),
+      body: Column(
+        children: [
+          const AppHeader(
+            title: 'Live Darshan',
+          ),
+          // Fixed video player section
+          Stack(
+            children: [
+              // Video player
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: GestureDetector(
+                    onTap: _togglePlayPause,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Video or thumbnail
+                        _isInitialized
+                            ? AspectRatio(
+                                aspectRatio: 16 / 9,
+                                child: VideoPlayer(_controller),
+                              )
+                            : Image.asset(
+                                widget.image,
+                                width: double.infinity,
+                                height: 400,
+                                fit: BoxFit.cover,
+                              ),
 
-                          // Loading indicator or error
-                          if (!_isInitialized && !_hasError)
-                            const CircularProgressIndicator(
-                                color: Colors.white),
+                        // Loading indicator or error
+                        if (!_isInitialized && !_hasError)
+                          const CircularProgressIndicator(color: Colors.white),
 
-                          // Play/Pause button overlay with animation
-                          AnimatedBuilder(
-                            animation: _playPauseAnimation,
-                            builder: (context, child) {
-                              return _isInitialized &&
-                                      (!_isPlaying || _isVideoTapped)
-                                  ? Transform.scale(
-                                      scale: _playPauseAnimation.value,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(0.6),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.play_arrow,
-                                          color: Colors.white,
-                                          size: 32,
-                                        ),
+                        // Play/Pause button overlay with animation
+                        AnimatedBuilder(
+                          animation: _playPauseAnimation,
+                          builder: (context, child) {
+                            return _isInitialized &&
+                                    (!_isPlaying || _isVideoTapped)
+                                ? Transform.scale(
+                                    scale: _playPauseAnimation.value,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withOpacity(0.6),
+                                        shape: BoxShape.circle,
                                       ),
-                                    )
-                                  : const SizedBox.shrink();
-                            },
+                                      child: const Icon(
+                                        Icons.play_arrow,
+                                        color: Colors.white,
+                                        size: 32,
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink();
+                          },
+                        ),
+
+                        // Error message
+                        if (_hasError)
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.error_outline,
+                                color: Colors.red,
+                                size: 40,
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Unable to load video',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _hasError = false;
+                                  });
+                                  _initializeVideo();
+                                },
+                                child: const Text('Retry'),
+                              ),
+                            ],
                           ),
 
-                          // Error message
-                          if (_hasError)
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.error_outline,
-                                  color: Colors.red,
-                                  size: 40,
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Unable to load video',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _hasError = false;
-                                    });
-                                    _initializeVideo();
-                                  },
-                                  child: const Text('Retry'),
-                                ),
-                              ],
-                            ),
-
-                          // Video controls at bottom
-                          if (_isInitialized)
-                            Positioned(
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                color: Colors.black.withOpacity(0.6),
-                                child: Row(
-                                  children: [
-                                    // Mute/Unmute button
-                                    IconButton(
-                                      icon: Icon(
-                                        _controller.value.volume > 0
-                                            ? Icons.volume_up
-                                            : Icons.volume_off,
+                        // Video controls at bottom
+                        if (_isInitialized)
+                          Positioned(
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              color: Colors.black.withOpacity(0.6),
+                              child: Row(
+                                children: [
+                                  // Mute/Unmute button
+                                  IconButton(
+                                    icon: Icon(
+                                      _controller.value.volume > 0
+                                          ? Icons.volume_up
+                                          : Icons.volume_off,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        if (_controller.value.volume > 0) {
+                                          _controller.setVolume(0);
+                                        } else {
+                                          _controller.setVolume(1.0);
+                                        }
+                                      });
+                                    },
+                                  ),
+                                  // Progress indicator
+                                  Expanded(
+                                    child: VideoProgressIndicator(
+                                      _controller,
+                                      allowScrubbing: true,
+                                      colors: const VideoProgressColors(
+                                        playedColor: Colors.white,
+                                        bufferedColor: Colors.white54,
+                                        backgroundColor: Colors.white24,
+                                      ),
+                                    ),
+                                  ),
+                                  // Duration
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8),
+                                    child: Text(
+                                      '${_formatDuration(_controller.value.position)} / ${_formatDuration(_controller.value.duration)}',
+                                      style: const TextStyle(
                                         color: Colors.white,
-                                        size: 20,
-                                      ),
-                                      onPressed: () {
-                                        setState(() {
-                                          if (_controller.value.volume > 0) {
-                                            _controller.setVolume(0);
-                                          } else {
-                                            _controller.setVolume(1.0);
-                                          }
-                                        });
-                                      },
-                                    ),
-                                    // Progress indicator
-                                    Expanded(
-                                      child: VideoProgressIndicator(
-                                        _controller,
-                                        allowScrubbing: true,
-                                        colors: const VideoProgressColors(
-                                          playedColor: Colors.white,
-                                          bufferedColor: Colors.white54,
-                                          backgroundColor: Colors.white24,
-                                        ),
+                                        fontSize: 12,
                                       ),
                                     ),
-                                    // Duration
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8),
-                                      child: Text(
-                                        '${_formatDuration(_controller.value.position)} / ${_formatDuration(_controller.value.duration)}',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          // Content section with scrollable bottom part
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Live indicator and date
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Live indicator
+                        Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: const BoxDecoration(
+                                color: Colors.green,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'Live',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
 
-            // Content section
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Live indicator and date
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Live indicator
-                      Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: const BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
+                        // Date
+                        Text(
+                          'Live $currentDate',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Title and temple
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      widget.temple,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF909090),
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Donate and share buttons
+                    Row(
+                      children: [
+                        // Donate button
+                        ElevatedButton.icon(
+                          onPressed: () {},
+                          icon: Image.asset(
+                            'assets/images/donation.png',
+                            width: 24,
+                            height: 24,
+                          ),
+                          label: const Text('Donate Now'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFFFF2D1),
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                              horizontal: 24,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Live',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Date
-                      Text(
-                        'Live $currentDate',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w400,
                         ),
-                      ),
-                    ],
-                  ),
 
-                  const SizedBox(height: 16),
+                        const Spacer(),
 
-                  // Title and temple
-                  Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Text(
-                    widget.temple,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF909090),
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Donate and share buttons
-                  Row(
-                    children: [
-                      // Donate button
-                      ElevatedButton.icon(
-                        onPressed: () {},
-                        icon: Image.asset(
-                          'assets/images/donation.png',
-                          width: 24,
-                          height: 24,
-                        ),
-                        label: const Text('Donate Now'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFF2D1),
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 16,
-                            horizontal: 24,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+                        // Share button
+                        Container(
+                          child: const Icon(
+                            Icons.share,
+                            color: Colors.grey,
+                            size: 24,
                           ),
                         ),
-                      ),
-
-                      const Spacer(),
-
-                      // Share button
-                      Container(
-                        child: const Icon(
-                          Icons.share,
-                          color: Colors.grey,
-                          size: 24,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-
-                  const Divider(
-                    color: Color(0xFFE0E0E0),
-                    thickness: 1,
-                  ),
-                  const SizedBox(height: 16),
-
-                  const Text(
-                    'More Live Darshans',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      ],
                     ),
-                  ),
+                    const SizedBox(height: 24),
 
-                  const SizedBox(height: 8),
+                    const Divider(
+                      color: Color(0xFFE0E0E0),
+                      thickness: 1,
+                    ),
+                    const SizedBox(height: 16),
 
-                  // Constrain the height of the ListView
-                  SizedBox(
-                    height: 300, // Fixed height for the ListView
-                    child: ListView.separated(
-                      padding: const EdgeInsets.only(top: 8, bottom: 16),
-                      itemCount: _darshanList.length,
+                    const Text(
+                      'More Live Darshans',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // ListView for darshans
+                    ListView.separated(
+                      padding: EdgeInsets.zero,
                       shrinkWrap: true,
-                      physics: const ClampingScrollPhysics(),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _darshanList.length,
                       separatorBuilder: (context, index) => const Divider(
                         color: Color(0xFFEEEEEE),
                         height: 1,
@@ -480,12 +477,12 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
                         );
                       },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

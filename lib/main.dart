@@ -5,6 +5,7 @@ import 'package:myapp/common/navigation/route_manager.dart';
 import 'package:myapp/common/responsive/responsive_app.dart';
 import 'package:myapp/common/theme/theme_provider.dart';
 import 'package:myapp/common/theme/themes.dart';
+import 'package:myapp/core/services/audio_service.dart';
 import 'package:myapp/features/auth/screens/sign_in_screen.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/splash/splash_screen.dart';
@@ -14,6 +15,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize audio service
+  await AudioService().initialize();
+
   final prefs = await SharedPreferences.getInstance();
   final showHome = prefs.getBool('showHome') ?? false;
 
