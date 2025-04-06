@@ -14,6 +14,42 @@ import 'package:myapp/features/utsav/providers/UtsavVoucherProvider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Define a custom Scaffold that respects the bottom navigation bar
+class CustomScaffold extends StatelessWidget {
+  final Widget body;
+  final PreferredSizeWidget? appBar;
+  final Widget? bottomNavigationBar;
+  final Color? backgroundColor;
+  final bool extendBody;
+
+  const CustomScaffold({
+    super.key,
+    required this.body,
+    this.appBar,
+    this.bottomNavigationBar,
+    this.backgroundColor,
+    this.extendBody = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: extendBody,
+      appBar: appBar,
+      body: body,
+      bottomNavigationBar: bottomNavigationBar != null
+          ? Padding(
+              // Add bottom padding to avoid system navigation bar
+              padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).padding.bottom),
+              child: bottomNavigationBar,
+            )
+          : null,
+      backgroundColor: backgroundColor,
+    );
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -23,13 +59,18 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Configure system UI overlay to make status bar visible and transparent
+  // IMPORTANT: Set proper system UI settings
+  SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
+  );
+
+  // Configure system UI overlay
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent, // Transparent status bar
-      statusBarIconBrightness:
-          Brightness.dark, // Dark icons for light background
-      statusBarBrightness: Brightness.light, // iOS status bar brightness
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
     ),
   );
 
@@ -83,6 +124,21 @@ class MyApp extends StatelessWidget {
             supportedLocales: const [
               Locale('en', ''), // English
             ],
+            // Add a builder to wrap all screens in a SafeArea
+            builder: (context, child) {
+              return SafeArea(
+                // Only apply SafeArea to the bottom
+                top: false,
+                left: false,
+                right: false,
+                bottom: true,
+                // Maintain theme background color
+                child: Theme(
+                  data: Theme.of(context),
+                  child: child!,
+                ),
+              );
+            },
             // Show MainPage if user is signed in, otherwise show SplashScreen
             home: SplashScreen(
               onComplete: () {

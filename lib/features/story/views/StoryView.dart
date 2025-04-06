@@ -895,7 +895,9 @@ class _StoryViewState extends State<StoryView>
             curve: Curves.easeOut,
             // Position based on keyboard visibility using our controller
             bottom: _isKeyboardVisible
-                ? 100 // Position 100px above keyboard when visible
+                ? bottomInset > 0
+                    ? bottomInset + 50
+                    : 20 // Use the actual keyboard height when visible
                 : 0, // At bottom when keyboard is hidden
             left: 0,
             right: 0,
@@ -1133,7 +1135,7 @@ class _StoryViewState extends State<StoryView>
                       ),
                       // Send button inside the TextField (simplified)
                       Positioned(
-                        right: 8,
+                        right: 14,
                         child: ValueListenableBuilder<bool>(
                             valueListenable: _hasCommentText,
                             builder: (context, hasText, _) {

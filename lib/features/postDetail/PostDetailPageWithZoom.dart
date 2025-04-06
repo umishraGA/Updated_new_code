@@ -556,7 +556,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             child: Row(
               children: [
                 Icon(
-                  MdiIcons.commentTextMultipleOutline,
+                  MdiIcons.commentOutline,
                   size: 26,
                   color: Colors.white,
                 ),
@@ -690,15 +690,17 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                               });
                             },
                             child: Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade800,
-                                shape: BoxShape.circle,
+                                color: Colors.transparent,
+                                border: Border.all(color: Colors.white),
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(8)),
                               ),
                               child: const Icon(
                                 Icons.arrow_back_ios_new,
                                 color: Colors.white,
-                                size: 16,
+                                size: 18,
                               ),
                             ),
                           ),

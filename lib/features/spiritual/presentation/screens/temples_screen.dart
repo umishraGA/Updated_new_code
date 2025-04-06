@@ -37,7 +37,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
             // Divider
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: const CommonDivider(),
+              child: CommonDivider(),
             ),
 
             // Temple listings
@@ -84,52 +84,53 @@ class _TemplesScreenState extends State<TemplesScreen> {
             ],
           ),
           child: Row(
-                    children: [
-                      const Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(8),
-                            bottomLeft: Radius.circular(8),
-                          ),
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: 'Search for temple',
-                              hintStyle: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 16,
-                              ),
-                              isDense: true,
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 15,
-                              ),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              filled: true,
-                              fillColor: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 50,
-                        height: 50,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF5F5F5),
-                          borderRadius: BorderRadius.horizontal(
-                            right: Radius.circular(8),
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.search,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-                    ],
+            children: [
+              const Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(8),
+                    bottomLeft: Radius.circular(8),
                   ),
+                  child: TextField(
+                    cursorColor: Colors.black,
+                    decoration: InputDecoration(
+                      hintText: 'Search for temple',
+                      hintStyle: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 16,
+                      ),
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 15,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: true,
+                      fillColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                width: 50,
+                height: 50,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.horizontal(
+                    right: Radius.circular(8),
+                  ),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.search,
+                    color: Colors.grey,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -326,7 +327,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
           // Divider between temple listings
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: const CommonDivider(),
+            child: CommonDivider(),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/comments/comments.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
@@ -387,7 +388,12 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   _buildActionBar(context, theme),
 
                   // Divider
-                  const Divider(height: 8, thickness: 0.5),
+                  // const Divider(
+                  //   height: 8,
+                  //   thickness: 0.5,
+                  //   color: Color(0xFFEEEEEE),
+                  // ),
+                  const CommonDivider(),
                 ],
               ),
               // Reaction selector overlay
@@ -728,7 +734,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
             child: Row(
               children: [
                 Icon(
-                  MdiIcons.commentTextMultipleOutline,
+                  MdiIcons.commentOutline,
                   size: 26,
                   color: Colors.grey[600],
                 ),
@@ -760,7 +766,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
             onTap: _toggleBookmark,
             child: Icon(
               _isBookmarked ? MdiIcons.bookmark : MdiIcons.bookmarkOutline,
-              color: Colors.grey[600],
+              color: _isBookmarked ? const Color(0xFF4976C2) : Colors.grey[600],
               size: 26,
             ),
           ),

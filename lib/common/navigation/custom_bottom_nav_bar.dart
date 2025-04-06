@@ -37,35 +37,45 @@ class CustomBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(
-                icon: 'assets/images/happening.png',
-                label: 'Happening',
-                isSelected: selectedIndex == 0,
-                onTap: () => onItemTapped(0),
+              Expanded(
+                child: _buildNavItem(
+                  icon: 'assets/images/happening.png',
+                  label: 'Happening',
+                  isSelected: selectedIndex == 0,
+                  onTap: () => onItemTapped(0),
+                ),
               ),
-              _buildNavItem(
-                icon: 'assets/images/spirtual.png',
-                label: 'Spiritual',
-                isSelected: selectedIndex == 1,
-                onTap: () => onItemTapped(1),
+              Expanded(
+                child: _buildNavItem(
+                  icon: 'assets/images/spirtual.png',
+                  label: 'Spiritual',
+                  isSelected: selectedIndex == 1,
+                  onTap: () => onItemTapped(1),
+                ),
               ),
-              _buildNavItem(
-                icon: 'assets/images/listings.png',
-                label: 'Listings',
-                isSelected: selectedIndex == 2,
-                onTap: () => onItemTapped(2),
+              Expanded(
+                child: _buildNavItem(
+                  icon: 'assets/images/listings.png',
+                  label: 'Listings',
+                  isSelected: selectedIndex == 2,
+                  onTap: () => onItemTapped(2),
+                ),
               ),
-              _buildNavItem(
-                icon: 'assets/images/utsav.png',
-                label: 'Utsav',
-                isSelected: selectedIndex == 3,
-                onTap: () => onItemTapped(3),
+              Expanded(
+                child: _buildNavItem(
+                  icon: 'assets/images/utsav.png',
+                  label: 'Utsav',
+                  isSelected: selectedIndex == 3,
+                  onTap: () => onItemTapped(3),
+                ),
               ),
-              _buildNavItem(
-                icon: 'assets/images/events.png',
-                label: 'Events',
-                isSelected: selectedIndex == 4,
-                onTap: () => onItemTapped(4),
+              Expanded(
+                child: _buildNavItem(
+                  icon: 'assets/images/events.png',
+                  label: 'Events',
+                  isSelected: selectedIndex == 4,
+                  onTap: () => onItemTapped(4),
+                ),
               ),
             ],
           ),
@@ -100,7 +110,7 @@ class CustomBottomNavBar extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(30),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -110,12 +120,17 @@ class CustomBottomNavBar extends StatelessWidget {
               height: 24,
             ),
             const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

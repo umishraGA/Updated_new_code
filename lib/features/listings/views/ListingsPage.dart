@@ -33,33 +33,33 @@ class _ListingsPageState extends State<ListingsPage> {
 
     return Scaffold(
       body: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top section with location and profile
-              const TopAppBarCustom(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top section with location and profile
+            const TopAppBarCustom(),
 
-              // Banner section
-              const Bannercorousal(),
+            // Banner section
+            const Bannercorousal(),
 
-              // All Categories section
-              _buildCategoriesGrid('All Categories', _categories),
+            // All Categories section
+            _buildCategoriesGrid('All Categories', _categories),
 
-              const CommonDivider(),
-              // Trending Categories section
-              _buildCategoriesGrid('Trending Categories', trendingCategories),
+            const CommonDivider(),
+            // Trending Categories section
+            _buildCategoriesGrid('Trending Categories', trendingCategories),
 
-              const CommonDivider(),
-              // Request quote form
-              const RequestQuoteForm(),
+            const CommonDivider(),
+            // Request quote form
+            const RequestQuoteForm(),
 
-              const CommonDivider(),
-              // Business promotion banner
-              _buildBusinessPromotionBanner(),
+            const CommonDivider(),
+            // Business promotion banner
+            _buildBusinessPromotionBanner(),
 
-              const SizedBox(height: 20),
-            ],
-          ),
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }
@@ -82,12 +82,12 @@ class _ListingsPageState extends State<ListingsPage> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 0),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
             childAspectRatio: 0.8,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
+            crossAxisSpacing: 0,
+            mainAxisSpacing: 0,
           ),
           itemCount: categories.length,
           itemBuilder: (context, index) {

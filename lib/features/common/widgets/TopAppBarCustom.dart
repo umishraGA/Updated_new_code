@@ -241,6 +241,7 @@ class _SearchFieldWithAnimatedHintState
           TextField(
             controller: _controller,
             focusNode: _focusNode,
+            cursorColor: Colors.black,
             decoration: const InputDecoration(
               isDense: true,
               contentPadding: EdgeInsets.symmetric(

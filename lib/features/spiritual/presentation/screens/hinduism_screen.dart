@@ -106,22 +106,27 @@ class _HinduismScreenState extends State<HinduismScreen> {
               ),
             ),
             leading: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: GestureDetector(
-                onTap: () {
-                  // Set _showDetails to false for smoother exit animation
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: Colors.black,
-                    size: 16,
+              padding: const EdgeInsets.all(8.0),
+              child: Container(
+                height: 20,
+                width: 20,
+                decoration: BoxDecoration(
+                  color: Colors.transparent,
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.black,
+                      size: 18,
+                    ),
                   ),
                 ),
               ),
@@ -168,6 +173,7 @@ class _HinduismScreenState extends State<HinduismScreen> {
                             bottomLeft: Radius.circular(8),
                           ),
                           child: TextField(
+                            cursorColor: Colors.black,
                             decoration: InputDecoration(
                               hintText: 'Search for temple',
                               hintStyle: TextStyle(

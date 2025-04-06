@@ -7,7 +7,16 @@ class GalleryGrid extends StatelessWidget {
   final EdgeInsets padding;
   const GalleryGrid({
     super.key,
-    this.images,
+    this.images = const [
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+      'assets/images/listings/items/food_image.png',
+    ],
     this.isShowOtherDetails = false,
     this.padding = const EdgeInsets.all(16),
   });
@@ -271,39 +280,44 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Left arrow (if not first image)
-                    if (_currentIndex > 0)
-                      GestureDetector(
-                        onTap: () {
+
+                    GestureDetector(
+                      onTap: () {
+                        if (_currentIndex > 0) {
                           _pageController.previousPage(
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                           );
-                        },
-                        child: Container(
-                          width: 50,
-                          color: Colors.transparent,
-                          alignment: Alignment.center,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.3),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.chevron_left,
-                              color: Colors.white,
-                              size: 30,
-                            ),
-                          ),
-                        ),
-                      ),
+                        }
+                      },
+                      child: _currentIndex > 0
+                          ? Container(
+                              width: 50,
+                              color: Colors.transparent,
+                              alignment: Alignment.center,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.3),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.chevron_left,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
 
                     // Right arrow (if not last image)
                     if (_currentIndex < widget.images.length - 1)
-                      GestureDetector(
+                      GestureDetector(  
                         onTap: () {
                           _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
+                            duration: const 
+                            Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                           );
                         },
