@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
 class AboutUs extends StatelessWidget {
   const AboutUs({super.key});
@@ -21,31 +23,24 @@ class AboutUs extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // History section
           const Text(
             'History of Temple',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.bold18,
           ),
 
           const SizedBox(height: 10),
 
           const Text(
             'The Kaal Bhairav Temple of Ujjain was built by King Bhadrasen, which is also mentioned in the Avanti Khanda of Skanda Purana. In this temple, idols of Lord Shiva, Mother Parvati, Lord Vishnu, and Ganesha from the Parmar era (9th to 13th century) have been discovered. During Raja Bhoj\'s reign, this temple was also rebuilt at the same time.',
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.5,
-              color: Colors.black87,
-            ),
+            style: AppTextStyles.medium15,
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Significance section
@@ -69,7 +64,7 @@ class AboutUs extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Darshan time section
@@ -88,7 +83,7 @@ class AboutUs extends StatelessWidget {
           _buildTimeSection('Evening', '6:00 PM - 12:00 PM'),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Aarti time section
@@ -105,7 +100,7 @@ class AboutUs extends StatelessWidget {
           _buildTimeSection('Mangala Aarti timing', '6:30 AM - 12:00 PM'),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Address section
@@ -129,7 +124,7 @@ class AboutUs extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Google Map section
@@ -158,7 +153,7 @@ class AboutUs extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Social Media section
@@ -183,7 +178,7 @@ class AboutUs extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
           const SizedBox(height: 10),
 
           // Contact section

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/listings/views/AyurvedicDoctorsPage.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
@@ -53,10 +54,7 @@ class EducationListingsPage extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: categories.length,
-      separatorBuilder: (context, index) => const Divider(
-        height: 1,
-        color: Color(0xFFCCCCCC),
-      ),
+      separatorBuilder: (context, index) => const CommonDivider(),
       itemBuilder: (context, index) {
         final category = categories[index];
         return ListTile(

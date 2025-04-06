@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/spiritual/presentation/screens/temple_detail_screen.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
@@ -188,7 +189,7 @@ class _FollowingScreenState extends State<FollowingScreen> {
           ),
 
           // Divider between items
-          const Divider(height: 1, color: Color(0xFFCCCCCC)),
+          const CommonDivider(),
         ],
       ),
     );

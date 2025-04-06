@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/listings/widgets/GalleryGrid.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
-import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 import 'package:myapp/features/spiritual/presentation/screens/following_screen.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
@@ -83,22 +83,50 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-          child: Stack(children: [
-        Column(
+        child: Stack(
           children: [
-            const AppHeader(title: ""),
-            // Header with image and basic info
-            _buildHeader(),
-
-            // Temple stats row
-            _buildStatsRow(),
-
-            // Tab bar
-            _buildTabBar(),
-
-            // Tab content
-            Expanded(
-              child: TabBarView(
+            NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                return [
+                  const SliverToBoxAdapter(
+                    child: AppHeader(title: ""),
+                  ),
+                  SliverToBoxAdapter(
+                    child: _buildHeader(),
+                  ),
+                  SliverToBoxAdapter(
+                    child: _buildStatsRow(),
+                  ),
+                  SliverPersistentHeader(
+                    delegate: _StickyTabBarDelegate(
+                      TabBar(
+                        tabAlignment: TabAlignment.start,
+                        controller: _tabController,
+                        labelColor: Colors.black,
+                        unselectedLabelColor: Colors.grey,
+                        indicatorColor: Colors.red,
+                        isScrollable: true,
+                        padding: EdgeInsets.zero,
+                        labelStyle: AppTextStyles.medium16,
+                        unselectedLabelStyle: AppTextStyles.regular16,
+                        labelPadding:
+                            const EdgeInsets.symmetric(horizontal: 16),
+                        indicatorPadding: EdgeInsets.zero,
+                        dividerColor: const Color(0xFFEEEEEE),
+                        tabs: const [
+                          Tab(text: 'About us'),
+                          Tab(text: 'Gallery'),
+                          Tab(text: 'Donation'),
+                          Tab(text: 'Darshan'),
+                          Tab(text: 'Posts'),
+                        ],
+                      ),
+                    ),
+                    pinned: true,
+                  ),
+                ];
+              },
+              body: TabBarView(
                 controller: _tabController,
                 children: [
                   const AboutUs(),
@@ -109,6 +137,7 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
                       widget.imagePath,
                       widget.imagePath,
                     ],
+                    isShowOtherDetails: false,
                   ),
                   DonationPage(imagePath: widget.imagePath),
                   const DarshanPage(),
@@ -116,10 +145,39 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
                 ],
               ),
             ),
+            if (_showingPostDetail)
+              PostCardWidget.buildPostDetailView(
+                context: context,
+                postDetail: _postDetail,
+                showingPostDetail: _showingPostDetail,
+                isPostDetailExiting: _isPostDetailExiting,
+                isFollowingCallback: _isFollowing,
+                handleFollowChangedCallback: _handleFollowChanged,
+                onDetailBackPressed: () {
+                  // Start smooth exit animation sequence
+                  setState(() {
+                    _isPostDetailExiting = true;
+                  });
+
+                  // Wait for exit animations to complete before changing view state
+                  Future.delayed(const Duration(milliseconds: 200), () {
+                    if (mounted) {
+                      // Reset post detail visibility
+                      setState(() {
+                        _showingPostDetail = false;
+                        _isPostDetailExiting = false; // Reset flag
+                      });
+
+                      // Start the fade animation for the main content
+                      _transitionController.reverse();
+                    }
+                  });
+                },
+                transitionController: _transitionController,
+              ),
           ],
         ),
-        if (_showingPostDetail) _buildPostDetailView(),
-      ])),
+      ),
     );
   }
 
@@ -215,140 +273,6 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildTabBar() {
-    return TabBar(
-      tabAlignment: TabAlignment.start,
-      controller: _tabController,
-      labelColor: Colors.black,
-      unselectedLabelColor: Colors.grey,
-      indicatorColor: Colors.red,
-      isScrollable: true,
-      padding: EdgeInsets.zero,
-      labelStyle: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w500,
-      ),
-      unselectedLabelStyle: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-      ),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-      indicatorPadding: EdgeInsets.zero,
-      tabs: const [
-        Tab(text: 'About us'),
-        Tab(text: 'Gallery'),
-        Tab(text: 'Donation'),
-        Tab(text: 'Darshan'),
-        Tab(text: 'Posts'),
-      ],
-    );
-  }
-
-  Widget _buildGalleryTab() {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        childAspectRatio: 1,
-      ),
-      itemCount: 10,
-      itemBuilder: (context, index) {
-        return Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            image: DecorationImage(
-              image: AssetImage(widget.imagePath),
-              fit: BoxFit.cover,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  // Post detail view within the stack
-  Widget _buildPostDetailView() {
-    if (!_showingPostDetail) return const SizedBox.shrink();
-
-    final post = _postDetail;
-    final String username = post['username'] as String;
-
-    // Use TweenAnimationBuilder for a more controlled initial animation when opening
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.95, end: 1.0),
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      builder: (context, scale, child) {
-        // Only apply the scale animation when opening, not when closing
-        final effectiveScale = _isPostDetailExiting ? 0.9 : scale;
-
-        return AnimatedOpacity(
-          opacity: _isPostDetailExiting ? 0.0 : 1.0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          child: Transform.scale(
-            scale: effectiveScale,
-            child: Material(
-              color: Colors.white,
-              child: SafeArea(
-                top: false,
-                bottom: false,
-                left: false,
-                right: false,
-                child: PostDetailPageWithZoom(
-                  key: const ValueKey('detail-page'),
-                  username: username,
-                  followers: '15k',
-                  postImage: post['postImage'] as String,
-                  profileImage: post['profileImage'] as String,
-                  description: post['description'] as String,
-                  location: 'Location',
-                  mediaType: post.containsKey('mediaType')
-                      ? post['mediaType'] as PostMediaType
-                      : PostMediaType.image,
-                  videoPath: post.containsKey('videoPath')
-                      ? post['videoPath'] as String
-                      : '',
-                  additionalImages: post.containsKey('additionalImages')
-                      ? (post['additionalImages'] as List<String>)
-                      : [],
-                  isFollowing: _isFollowing(username),
-                  onFollowChanged: (isFollowing) =>
-                      _handleFollowChanged(username, isFollowing),
-                  onBack: () {
-                    // Notify parent widget that detail view is closing
-                    // widget.onDetailViewVisible?.call(false);
-
-                    // Start smooth exit animation sequence
-                    setState(() {
-                      _isPostDetailExiting = true;
-                    });
-
-                    // Wait for exit animations to complete before changing view state
-                    Future.delayed(const Duration(milliseconds: 200), () {
-                      if (mounted) {
-                        // Reset post detail visibility
-                        setState(() {
-                          _showingPostDetail = false;
-                          _isPostDetailExiting = false; // Reset flag
-                        });
-
-                        // Start the fade animation for the main content
-                        _transitionController.reverse();
-                      }
-                    });
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -452,5 +376,32 @@ class _TempleDetailScreenState extends State<TempleDetailScreen>
         );
       },
     );
+  }
+}
+
+// Custom delegate for sticky TabBar
+class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final TabBar _tabBar;
+
+  _StickyTabBarDelegate(this._tabBar);
+
+  @override
+  double get minExtent => _tabBar.preferredSize.height;
+
+  @override
+  double get maxExtent => _tabBar.preferredSize.height;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: Colors.white,
+      child: _tabBar,
+    );
+  }
+
+  @override
+  bool shouldRebuild(_StickyTabBarDelegate oldDelegate) {
+    return true;
   }
 }

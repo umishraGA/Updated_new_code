@@ -104,7 +104,7 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
                     Container(
                       decoration: BoxDecoration(
                         border: Border.all(color: Colors.grey[300]!),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: TextField(
                         controller: _reviewController,
@@ -144,7 +144,7 @@ class _WriteReviewPageState extends State<WriteReviewPage> {
                             backgroundColor: const Color(0xFFED3237),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             elevation: 0,
                           ),

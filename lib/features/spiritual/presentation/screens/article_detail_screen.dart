@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/spiritual/presentation/widgets/ArticleCard.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
@@ -104,10 +105,7 @@ class ArticleDetailScreen extends StatelessWidget {
 
                           const SizedBox(height: 24),
 
-                          const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: Color(0xFFEEEEEE)),
+                          const CommonDivider(),
 
                           const SizedBox(height: 24),
 

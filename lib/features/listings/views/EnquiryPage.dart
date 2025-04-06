@@ -34,13 +34,14 @@ class _EnquiryPageState extends State<EnquiryPage> {
       backgroundColor: Colors.white,
       appBar: null,
       body: SingleChildScrollView(
-        child: Padding(
+          child: Column(children: [
+        const AppHeader(title: "Enquiry"),
+        const SizedBox(height: 20),
+        Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppHeader(title: "Enquiry"),
-              const SizedBox(height: 20),
               const Text(
                 'Connect with Verified Suppliers',
                 style: TextStyle(
@@ -205,7 +206,7 @@ class _EnquiryPageState extends State<EnquiryPage> {
             ],
           ),
         ),
-      ),
+      ])),
     );
   }
 

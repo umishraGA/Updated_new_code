@@ -140,82 +140,67 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                             const Text(
                               'Ratings',
                               style: TextStyle(
-                                fontSize: 28,
+                                fontSize: 18,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Container(
-                              decoration: const BoxDecoration(
-                                color: Color(0xFF4A73C3),
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                onPressed: () => Navigator.pop(context),
-                                icon: const Icon(Icons.close,
-                                    color: Colors.white),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(
-                                  minWidth: 40,
-                                  minHeight: 40,
-                                ),
-                              ),
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: const Icon(Icons.close),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
                             ),
                           ],
                         ),
                         const SizedBox(height: 32),
-                        ...[
-                          'Any',
-                          '3.5+',
-                          '4.0+',
-                          '4.5+',
-                          '5',
-                        ].map((option) => InkWell(
-                              onTap: () {
-                                setModalState(() {
-                                  tempSelectedRating = option;
-                                });
-                              },
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 12),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 24,
-                                      height: 24,
+
+                        // Horizontal ratings selector
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 12,
+                          children: [
+                            'Any',
+                            '3.5+',
+                            '4.0+',
+                            '4.5+',
+                            '5',
+                          ]
+                              .map((option) => InkWell(
+                                    onTap: () {
+                                      setModalState(() {
+                                        tempSelectedRating = option;
+                                      });
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 16, vertical: 10),
                                       decoration: BoxDecoration(
+                                        color: tempSelectedRating == option
+                                            ? const Color(0xFFED3237)
+                                            : Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: tempSelectedRating == option
                                               ? const Color(0xFFED3237)
                                               : Colors.grey[400]!,
-                                          width: 2,
+                                          width: 1,
                                         ),
-                                        borderRadius: BorderRadius.circular(4),
-                                        color: tempSelectedRating == option
-                                            ? const Color(0xFFED3237)
-                                            : Colors.white,
                                       ),
-                                      child: tempSelectedRating == option
-                                          ? const Icon(
-                                              Icons.check,
-                                              size: 16,
-                                              color: Colors.white,
-                                            )
-                                          : null,
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Text(
-                                      option,
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black87,
+                                      child: Text(
+                                        option,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                          color: tempSelectedRating == option
+                                              ? Colors.white
+                                              : Colors.black87,
+                                        ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            )),
+                                  ))
+                              .toList(),
+                        ),
+
                         const SizedBox(height: 32),
                         ElevatedButton(
                           onPressed: () {
@@ -235,7 +220,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                           child: const Text(
                             'Apply Filters',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -254,7 +239,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                           child: const Text(
                             'Clear Filters',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -322,7 +307,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                     ),
 
                     // Clinic listings
-                    const ClinicCard(),
+                    const ClinicCard(isHighlighted: true),
                   ],
                 ),
               ),
@@ -379,7 +364,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
           backgroundColor: const Color(0xFFF8F9FA),
           foregroundColor: Colors.white,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
             side: const BorderSide(color: Color(0xFFDADCE0)),

@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'profile_completion_screen.dart';
+
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  final String? mobileNumber;
+  final String? verifiedOtp;
+
+  const SignUpScreen({
+    super.key,
+    this.mobileNumber,
+    this.verifiedOtp,
+  });
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -15,8 +24,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final _mobileController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _agreeToTerms = false;
+  final bool _agreeToTerms = true;
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Reset loading state when screen initializes
+    _isLoading = false;
+
+    // Pre-fill mobile number if provided
+    if (widget.mobileNumber != null) {
+      _mobileController.text = widget.mobileNumber!;
+    }
+  }
 
   @override
   void dispose() {
@@ -69,130 +90,151 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 16.0, top: 8.0),
+            child: IconButton(
+              icon: Container(
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF426DB3).withOpacity(0.1),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(32),
-                    bottomRight: Radius.circular(32),
-                  ),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF426DB3).withOpacity(0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: IconButton(
-                            icon: const Icon(Icons.arrow_back,
-                                color: Colors.black87),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ),
+                child: const Icon(Icons.arrow_back,
+                    color: Color(0xFF426DB3), size: 20),
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        body: Column(
+          children: [
+            // Top section with image
+            Stack(
+              children: [
+                // Background image
+                ClipRRect(
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(40),
+                    bottomRight: Radius.circular(40),
+                  ),
+                  child: Image.asset(
+                    'assets/images/signin/signup.png',
+                    width: double.infinity,
+                    height: size.height * 0.28,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                // Gradient overlay
+                Container(
+                  height: size.height * 0.28,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(40),
+                      bottomRight: Radius.circular(40),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.1),
+                        Colors.black.withOpacity(0.6),
                       ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      margin: const EdgeInsets.symmetric(vertical: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF426DB3).withOpacity(0.1),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                  ),
+                ),
+                // Content
+                Container(
+                  height: size.height * 0.28,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Image.asset(
+                          'assets/logod.png',
+                          height: 50,
+                          width: 50,
+                        ),
                       ),
-                      child: Image.asset(
-                        'assets/logod.png',
-                        height: 80,
-                        width: 80,
-                      ),
-                    ),
-                    ShaderMask(
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: [Color(0xFF426DB3), Color(0xFF2C4B8A)],
-                      ).createShader(bounds),
-                      child: const Text(
-                        'Create Account',
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Create Your Account',
                         style: TextStyle(
-                          fontSize: 32,
+                          fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
+                          letterSpacing: 0.5,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Text(
-                        'Please fill in the form to continue',
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Please fill in your details to get started',
                         style: TextStyle(
                           fontSize: 16,
-                          color: Color(0xFF909090),
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w400,
                         ),
+                        textAlign: TextAlign.center,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
+              ],
+            ),
+
+            // Form section
+            Expanded(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Name field
                         Container(
+                          margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
+                                blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
                             ],
@@ -201,30 +243,39 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             controller: _nameController,
                             decoration: InputDecoration(
                               labelText: 'Full Name',
-                              prefixIcon: const Icon(Icons.person_outline,
-                                  color: Color(0xFF426DB3)),
+                              hintText: 'Enter your full name',
+                              prefixIcon: const Icon(
+                                Icons.person_outline,
+                                color: Color(0xFF426DB3),
+                              ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide.none,
                               ),
                               filled: true,
                               fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 16,
+                              ),
                               labelStyle:
-                                  const TextStyle(color: Color(0xFF909090)),
+                                  TextStyle(color: Colors.grey.shade600),
                             ),
                             validator: _validateName,
                             textInputAction: TextInputAction.next,
                           ),
                         ),
-                        const SizedBox(height: 16),
+
+                        // Email field
                         Container(
+                          margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
+                                blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
                             ],
@@ -233,49 +284,68 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             controller: _emailController,
                             decoration: InputDecoration(
                               labelText: 'Email',
-                              prefixIcon: const Icon(Icons.email_outlined,
-                                  color: Color(0xFF426DB3)),
+                              hintText: 'Enter your email address',
+                              prefixIcon: const Icon(
+                                Icons.email_outlined,
+                                color: Color(0xFF426DB3),
+                              ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide.none,
                               ),
                               filled: true,
                               fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 16,
+                              ),
                               labelStyle:
-                                  const TextStyle(color: Color(0xFF909090)),
+                                  TextStyle(color: Colors.grey.shade600),
                             ),
                             validator: _validateEmail,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
                           ),
                         ),
-                        const SizedBox(height: 16),
+
+                        // Mobile field
                         Container(
+                          margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
+                                blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
                             ],
                           ),
                           child: TextFormField(
                             controller: _mobileController,
+                            enabled: widget.mobileNumber == null,
                             decoration: InputDecoration(
                               labelText: 'Mobile Number',
-                              prefixIcon: const Icon(Icons.phone_outlined,
-                                  color: Color(0xFF426DB3)),
+                              hintText: 'Enter 10-digit mobile number',
+                              prefixIcon: const Icon(
+                                Icons.phone_outlined,
+                                color: Color(0xFF426DB3),
+                              ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide.none,
                               ),
                               filled: true,
-                              fillColor: Colors.white,
+                              fillColor: widget.mobileNumber != null
+                                  ? Colors.grey.shade50
+                                  : Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 16,
+                              ),
                               labelStyle:
-                                  const TextStyle(color: Color(0xFF909090)),
+                                  TextStyle(color: Colors.grey.shade600),
                             ),
                             validator: _validateMobile,
                             keyboardType: TextInputType.phone,
@@ -286,15 +356,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             textInputAction: TextInputAction.next,
                           ),
                         ),
-                        const SizedBox(height: 16),
+
+                        // Password field
                         Container(
+                          margin: const EdgeInsets.only(bottom: 24),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.05),
-                                blurRadius: 8,
+                                blurRadius: 10,
                                 offset: const Offset(0, 2),
                               ),
                             ],
@@ -303,8 +375,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             controller: _passwordController,
                             decoration: InputDecoration(
                               labelText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline,
-                                  color: Color(0xFF426DB3)),
+                              hintText: 'Create a strong password',
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                color: Color(0xFF426DB3),
+                              ),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
@@ -319,154 +394,202 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 },
                               ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                                 borderSide: BorderSide.none,
                               ),
                               filled: true,
                               fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 16,
+                              ),
                               labelStyle:
-                                  const TextStyle(color: Color(0xFF909090)),
+                                  TextStyle(color: Colors.grey.shade600),
                             ),
                             validator: _validatePassword,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        Row(
-                          children: [
-                            Transform.scale(
-                              scale: 0.9,
-                              child: Checkbox(
-                                value: _agreeToTerms,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _agreeToTerms = value ?? false;
-                                  });
-                                },
-                                activeColor: const Color(0xFF426DB3),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: RichText(
-                                text: const TextSpan(
-                                  style: TextStyle(
-                                    color: Color(0xFF909090),
-                                    fontSize: 14,
-                                  ),
-                                  children: [
-                                    TextSpan(text: 'I agree to the '),
-                                    TextSpan(
-                                      text: 'Terms & Conditions',
-                                      style: TextStyle(
-                                        color: Color(0xFF426DB3),
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+
+                        // Terms and conditions
+                        // Container(
+                        //   padding: const EdgeInsets.symmetric(
+                        //       horizontal: 16, vertical: 12),
+                        //   decoration: BoxDecoration(
+                        //     color: Colors.grey.shade50,
+                        //     borderRadius: BorderRadius.circular(12),
+                        //     border: Border.all(
+                        //       color: Colors.grey.shade200,
+                        //     ),
+                        //   ),
+                        //   child: Row(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     children: [
+                        //       Transform.scale(
+                        //         scale: 0.9,
+                        //         child: Checkbox(
+                        //           value: _agreeToTerms,
+                        //           onChanged: (value) {
+                        //             setState(() {
+                        //               _agreeToTerms = value ?? false;
+                        //             });
+                        //           },
+                        //           activeColor: const Color(0xFF426DB3),
+                        //           shape: RoundedRectangleBorder(
+                        //             borderRadius: BorderRadius.circular(4),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //       Expanded(
+                        //         child: Padding(
+                        //           padding: const EdgeInsets.only(top: 4),
+                        //           child: RichText(
+                        //             text: TextSpan(
+                        //               style: TextStyle(
+                        //                 color: Colors.grey.shade600,
+                        //                 fontSize: 14,
+                        //                 height: 1.5,
+                        //               ),
+                        //               children: const [
+                        //                 TextSpan(text: 'I agree to the '),
+                        //                 TextSpan(
+                        //                   text: 'Terms & Conditions',
+                        //                   style: TextStyle(
+                        //                     color: Color(0xFF426DB3),
+                        //                     fontWeight: FontWeight.bold,
+                        //                   ),
+                        //                 ),
+                        //                 TextSpan(text: ' and '),
+                        //                 TextSpan(
+                        //                   text: 'Privacy Policy',
+                        //                   style: TextStyle(
+                        //                     color: Color(0xFF426DB3),
+                        //                     fontWeight: FontWeight.bold,
+                        //                   ),
+                        //                 ),
+                        //               ],
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0xFFEEEEEE),
-                      blurRadius: 4,
-                      offset: Offset(0, -2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: (_isLoading || !_agreeToTerms)
-                            ? null
-                            : () async {
-                                if (_formKey.currentState?.validate() ??
-                                    false) {
-                                  setState(() => _isLoading = true);
-                                  await Future.delayed(const Duration(
-                                      seconds: 1)); // Simulate API call
-                                  setState(() => _isLoading = false);
+            ),
 
-                                  if (!mounted) return;
-                                  Navigator.pop(context); // Return to sign in
-                                }
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFEF3340),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                          disabledBackgroundColor:
-                              const Color(0xFFEF3340).withOpacity(0.5),
-                        ),
-                        child: _isLoading
-                            ? const SizedBox(
-                                height: 24,
-                                width: 24,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text(
-                                'Sign Up',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'Already have an account? ',
-                          style: TextStyle(
-                            color: Color(0xFF909090),
-                            fontSize: 14,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: const Text(
-                            'Sign In',
-                            style: TextStyle(
-                              color: Color(0xFF426DB3),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+            // Bottom button section
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -3),
+                  ),
+                ],
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
                 ),
               ),
-            ],
-          ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: (_isLoading || !_agreeToTerms)
+                          ? null
+                          : () async {
+                              if (_formKey.currentState?.validate() ?? false) {
+                                setState(() => _isLoading = true);
+                                await Future.delayed(const Duration(
+                                    seconds: 1)); // Simulate API call
+                                setState(() => _isLoading = false);
+
+                                if (!mounted) return;
+
+                                // Navigate to profile completion
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        ProfileCompletionScreen(
+                                      name: _nameController.text,
+                                      email: _emailController.text,
+                                      mobile: _mobileController.text,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF426DB3),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 0,
+                        disabledBackgroundColor:
+                            const Color(0xFF426DB3).withOpacity(0.5),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text(
+                              'Create Account',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Already have an account? ',
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 15,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Text(
+                          'Sign In',
+                          style: TextStyle(
+                            color: Color(0xFF426DB3),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

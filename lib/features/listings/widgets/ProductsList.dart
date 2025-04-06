@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
-class ProductsList extends StatelessWidget {
+class ProductsList extends StatefulWidget {
   const ProductsList({super.key});
+
+  @override
+  State<ProductsList> createState() => _ProductsListState();
+}
+
+class _ProductsListState extends State<ProductsList> {
+  // Track expanded state for each category
+  final Map<String, bool> _expandedStates = {
+    'Liver Medicines': true,
+    'Kidney Medicines': false,
+  };
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildCategorySection(
           'Liver Medicines',
@@ -43,7 +55,7 @@ class ProductsList extends StatelessWidget {
             ),
           ],
         ),
-        const Divider(),
+        const CommonDivider(),
         _buildCategorySection(
           'Kidney Medicines',
           '15 Products',
@@ -76,7 +88,6 @@ class ProductsList extends StatelessWidget {
               category: 'Liver Medicines',
             ),
           ],
-          isExpanded: false,
         ),
       ],
     );
@@ -85,36 +96,66 @@ class ProductsList extends StatelessWidget {
   Widget _buildCategorySection(
     String title,
     String productCount,
-    List<Widget> products, {
-    bool isExpanded = true,
-  }) {
-    return Theme(
-      data: ThemeData().copyWith(dividerColor: Colors.transparent),
-      child: ExpansionTile(
-        initiallyExpanded: isExpanded,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
+    List<Widget> products,
+  ) {
+    // Use the title as a key to track expansion state
+    bool isExpanded = _expandedStates[title] ?? false;
+
+    return Column(
+      key: ValueKey('category-$title'),
+      children: [
+        // Custom header with consistent background color
+        Container(
+          color: const Color(0xFFEEEEEE),
+          child: ListTile(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  productCount,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF909090),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            Text(
-              productCount,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Color(0xFF909090),
-              ),
+            trailing: Icon(
+              isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+              color: Colors.grey,
             ),
-          ],
+            onTap: () {
+              setState(() {
+                _expandedStates[title] = !isExpanded;
+              });
+            },
+          ),
         ),
-        children: products,
-      ),
+
+        // Vertical-only animation with smoother transition
+        ClipRect(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: Container(
+              height: isExpanded ? null : 0,
+              color: Colors.white,
+              child: isExpanded
+                  ? Column(children: [const SizedBox(height: 10), ...products])
+                  : const SizedBox(),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -143,29 +184,29 @@ class ProductsList extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-              Positioned(
-                top: 0,
-                left: 0,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFED3237),
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(8),
-                      bottomRight: Radius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    discount,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
+              // Positioned(
+              //   top: 0,
+              //   left: 0,
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              //     decoration: const BoxDecoration(
+              //       color: Color(0xFFED3237),
+              //       borderRadius: BorderRadius.only(
+              //         topLeft: Radius.circular(8),
+              //         bottomRight: Radius.circular(8),
+              //       ),
+              //     ),
+              //     child: Text(
+              //       discount,
+              //       style: const TextStyle(
+              //         color: Colors.white,
+              //         fontSize: 10,
+              //         fontWeight: FontWeight.w500,
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
           const SizedBox(width: 12),
@@ -213,9 +254,8 @@ class ProductsList extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       discountedPrice,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+                      style: AppTextStyles.bold14.copyWith(
+                        color: const Color(0xFFED3237),
                       ),
                     ),
                   ],
@@ -224,20 +264,39 @@ class ProductsList extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      category,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.black,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 4),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFED3237),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(8),
+                          bottomRight: Radius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        discount,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
+                    // Text(
+                    //   "",
+                    //   style: const TextStyle(
+                    //     fontSize: 12,
+                    //     color: Colors.black,
+                    //   ),
+                    // ),
                     ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFED3237),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                            horizontal: 16, vertical: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(4),
                         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/spiritual/presentation/screens/live_darshan_screen.dart';
 import 'package:myapp/features/spiritual/presentation/widgets/DarshanCard.dart';
 
@@ -52,10 +53,7 @@ class DarshanPage extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          const Divider(
-            color: Color(0xFFCCCCCC),
-            height: 1,
-          ),
+          const CommonDivider(),
 
           const SizedBox(height: 14),
 
@@ -68,10 +66,7 @@ class DarshanPage extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          const Divider(
-            color: Color(0xFFCCCCCC),
-            height: 1,
-          ),
+          const CommonDivider(),
 
           const SizedBox(height: 14),
 
@@ -84,10 +79,7 @@ class DarshanPage extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          const Divider(
-            color: Color(0xFFCCCCCC),
-            height: 1,
-          ),
+          const CommonDivider(),
 
           // const SizedBox(height: 24),
 
@@ -181,7 +173,7 @@ class DarshanPage extends StatelessWidget {
           ),
 
           const SizedBox(width: 24),
-          const VerticalDivider(width: 1, thickness: 1),
+          const VerticalDivider(width: 1, thickness: 1,color: Color(0xFFEEEEEE),),
           const SizedBox(width: 24),
 
           // Temple info

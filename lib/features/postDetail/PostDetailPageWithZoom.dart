@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:myapp/core/services/orientation_service.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/comments/comments.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
@@ -56,6 +58,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     with SingleTickerProviderStateMixin {
   final TextEditingController _commentController = TextEditingController();
   final CommentsService _commentsService = CommentsService();
+  final OrientationService _orientationService = OrientationService();
   bool _isLiked = false;
   bool _isFollowing = false;
   int _likeCount = 23; // Default like count
@@ -81,6 +84,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     super.initState();
     _loadCommentCount();
     _isFollowing = widget.isFollowing;
+
+    // Set orientation based on media type
+    _setOrientationBasedOnMediaType();
 
     // Initialize animation controller for like heart animation
     _animationController = AnimationController(
@@ -116,7 +122,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Colors.white,
+      systemNavigationBarColor: Colors.black,
       systemNavigationBarIconBrightness: Brightness.dark,
     ));
 
@@ -133,6 +139,17 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     });
   }
 
+  // Set the orientation based on media type
+  void _setOrientationBasedOnMediaType() async {
+    if (widget.mediaType == PostMediaType.video) {
+      // Allow all orientations for videos
+      await _orientationService.setAllOrientations();
+    } else {
+      // Force portrait for other media types
+      await _orientationService.setPortraitMode();
+    }
+  }
+
   void _loadCommentCount() {
     final String postId = widget.postImage.hashCode.toString();
     _commentCount = _commentsService.getCommentCount(postId);
@@ -144,6 +161,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     _animationController.dispose();
     _commentsService.removeListener(_updateCommentCount);
     _transformationController.dispose();
+
+    // Reset to portrait mode when leaving the page
+    _orientationService.setPortraitMode();
 
     // Restore system UI overlay style when leaving
     // SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -313,7 +333,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     if (_selectedReaction == null) {
       return Icon(
         _isLiked ? Icons.favorite : Icons.favorite_border,
-        color: _isLiked ? Colors.red : Colors.black,
+        color: _isLiked ? Colors.red : Colors.white,
         size: 32,
       );
     }
@@ -423,7 +443,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             height: 52,
             width: 320,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Colors.black,
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
@@ -521,7 +541,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                     fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
-                        : Colors.black,
+                        : Colors.white,
                   ),
                 ),
               ],
@@ -538,6 +558,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                   'assets/images/comment.png',
                   width: 28,
                   height: 28,
+                  color: Colors.white,
                 ),
                 const SizedBox(width: 4),
                 Text(
@@ -546,6 +567,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     fontFamily: 'FacebookSans',
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -562,24 +584,12 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
 
           const Spacer(),
 
-          // Media type indicator
-          if (widget.mediaType == PostMediaType.video)
-            const Padding(
-              padding: EdgeInsets.only(right: 12.0),
-              child: Icon(Icons.videocam, color: Colors.grey, size: 20),
-            )
-          else if (widget.mediaType == PostMediaType.multiImage)
-            const Padding(
-              padding: EdgeInsets.only(right: 12.0),
-              child: Icon(Icons.photo_library, color: Colors.grey, size: 20),
-            ),
-
           // Bookmark button
           GestureDetector(
             onTap: _toggleBookmark,
             child: Icon(
               _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: Colors.black,
+              color: Colors.white,
               size: 24,
             ),
           ),
@@ -598,7 +608,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     const Color primaryRed = Color(0xFFEF3340);
 
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.black,
         body: Container(
           child: Stack(
             fit: StackFit.expand, // Make stack fill the entire screen
@@ -654,9 +664,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.white.withOpacity(0.97),
-                            Colors.white.withOpacity(0.9),
-                            Colors.white.withOpacity(0.0),
+                            Colors.black.withOpacity(0.97),
+                            Colors.black.withOpacity(0.9),
+                            Colors.black.withOpacity(0.0),
                           ],
                           stops: const [0.0, 0.6, 1.0],
                         ),
@@ -682,12 +692,12 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                             child: Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.grey.shade200,
+                                color: Colors.grey.shade800,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 Icons.arrow_back_ios_new,
-                                color: Colors.black,
+                                color: Colors.white,
                                 size: 16,
                               ),
                             ),
@@ -707,7 +717,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                               Icon(
                                 Icons.more_vert,
                                 size: 24,
-                                color: Colors.black,
+                                color: Colors.white,
                               ),
                             ],
                           ),
@@ -743,9 +753,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [
-                            Colors.white.withOpacity(0.97),
-                            Colors.white.withOpacity(0.9),
-                            Colors.white.withOpacity(0.0),
+                            Colors.black.withOpacity(0.97),
+                            Colors.black.withOpacity(0.9),
+                            Colors.black.withOpacity(0.0),
                           ],
                           stops: const [0.0, 0.6, 1.0],
                         ),
@@ -760,11 +770,8 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                             child: SimpleReadMoreWidget(
                               text: widget.description,
                               trimLines: 3,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontFamily: 'FacebookSans',
-                                height: 1.4,
+                              style: AppTextStyles.medium15.copyWith(
+                                color: Colors.white,
                               ),
                               trimCollapsedButtonStyle: const TextStyle(
                                 color: primaryRed,
@@ -774,62 +781,6 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                               ),
                             ),
                           ),
-
-                          // Location
-                          if (widget.location.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.location_on,
-                                    color: Colors.grey.shade700,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      widget.location,
-                                      style: TextStyle(
-                                        color: Colors.grey.shade700,
-                                        fontSize: 14,
-                                        fontFamily: 'FacebookSans',
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                          // Media type indicator
-                          if (widget.mediaType != PostMediaType.image)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    widget.mediaType == PostMediaType.video
-                                        ? Icons.videocam
-                                        : Icons.photo_library,
-                                    color: Colors.grey.shade700,
-                                    size: 16,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    widget.mediaType == PostMediaType.video
-                                        ? 'Video'
-                                        : 'Gallery',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade700,
-                                      fontSize: 14,
-                                      fontFamily: 'FacebookSans',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
 
                           // Action bar
                           _buildActionBar(context),
@@ -859,27 +810,25 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
+                            color: Colors.white.withOpacity(0.1),
                             blurRadius: 4,
                             spreadRadius: 1,
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.zoom_out_map,
                             size: 18,
-                            color: Colors.black87,
+                            color: Colors.white54,
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Text(
                             'Pinch to zoom • Tap to show details',
-                            style: TextStyle(
-                              color: Colors.black87,
-                              fontFamily: 'FacebookSans',
-                              fontSize: 14,
+                            style: AppTextStyles.medium14.copyWith(
+                              color: Colors.white,
                             ),
                           ),
                         ],
@@ -916,7 +865,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             child: Container(
               width: double.infinity,
               height: double.infinity,
-              color: Colors.white,
+              color: Colors.black,
               child: Hero(
                 tag: 'image-${widget.postImage}',
                 createRectTween: (begin, end) {
@@ -940,7 +889,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                         return Container(
                           width: double.infinity,
                           height: double.infinity,
-                          color: Colors.white,
+                          color: Colors.black,
                         );
                       }
                       return child;
@@ -970,7 +919,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
         return Container(
           width: double.infinity,
           height: double.infinity,
-          color: Colors.white, // White background for video
+          color: Colors.black, // White background for video
           child: Center(
             child: VideoPostWidget(
               videoPath: widget.videoPath ??
@@ -987,7 +936,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
         return Container(
           width: double.infinity,
           height: double.infinity,
-          color: Colors.white,
+          color: Colors.black,
           child: Center(
             child: GestureDetector(
               onTap: _toggleDetails,

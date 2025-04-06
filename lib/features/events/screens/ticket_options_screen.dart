@@ -407,7 +407,7 @@ class _TicketOptionsScreenState extends State<TicketOptionsScreen> {
                         const Text(
                           'Know more',
                           style: TextStyle(
-                            color: Colors.red,
+                            color: Color(0xFF4976C2),
                             fontWeight: FontWeight.w500,
                             fontSize: 14,
                           ),
@@ -417,7 +417,7 @@ class _TicketOptionsScreenState extends State<TicketOptionsScreen> {
                           isExpanded
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
-                          color: Colors.red,
+                          color: const Color(0xFF4976C2),
                           size: 18,
                         ),
                       ],

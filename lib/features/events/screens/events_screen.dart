@@ -152,7 +152,7 @@ class _EventsScreenState extends State<EventsScreen> {
                     ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 100),
           ],
         ),
       ),

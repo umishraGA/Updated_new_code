@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
+import 'package:myapp/features/spiritual/presentation/screens/live_darshan_fullscreen_player.dart';
 import 'package:myapp/features/spiritual/presentation/widgets/DarshanCard.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 import 'package:video_player/video_player.dart';
@@ -32,6 +34,10 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
   // Animation controller for smooth transitions
   late AnimationController _animationController;
   late Animation<double> _playPauseAnimation;
+
+  // Add a getter for the video URL
+  String get _videoUrl =>
+      'https://www.shutterstock.com/shutterstock/videos/1101002587/preview/stock-footage-varanasi-india-jan-ganga-aarti-ceremony-rituals-performed-by-hindu-priests-at-dashashwamedh.webm';
 
   final List<Map<String, String>> _darshanList = [
     {
@@ -74,8 +80,7 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
     try {
       // Replace this URL with your actual live stream URL
       _controller = VideoPlayerController.networkUrl(
-        Uri.parse(
-            'https://www.shutterstock.com/shutterstock/videos/1101002587/preview/stock-footage-varanasi-india-jan-ganga-aarti-ceremony-rituals-performed-by-hindu-priests-at-dashashwamedh.webm'),
+        Uri.parse(_videoUrl),
         videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
       );
 
@@ -131,6 +136,32 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
     });
   }
 
+  void _openFullscreenPlayer() {
+    // Pause current video
+    if (_isInitialized && _isPlaying) {
+      _controller.pause();
+    }
+
+    // Navigate to fullscreen player
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => LiveDarshanFullscreenPlayer(
+          videoUrl: _videoUrl,
+          thumbnailUrl: widget.image,
+          title: widget.title,
+          temple: widget.temple,
+          onBack: () {
+            Navigator.of(context).pop();
+            // Resume playback when returning from fullscreen
+            if (_isInitialized && _isPlaying) {
+              _controller.play();
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -181,7 +212,7 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
                                 child: VideoPlayer(_controller),
                               )
                             : Image.asset(
-                                widget.image,
+                                "assets/images/black_image.png",
                                 width: double.infinity,
                                 height: 400,
                                 fit: BoxFit.cover,
@@ -303,6 +334,28 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
                               ),
                             ),
                           ),
+
+                        // Fullscreen button
+                        if (_isInitialized)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: GestureDetector(
+                              onTap: _openFullscreenPlayer,
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: const Icon(
+                                  Icons.fullscreen,
+                                  color: Colors.white,
+                                  size: 24,
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -420,10 +473,7 @@ class _LiveDarshanPlayerScreenState extends State<LiveDarshanPlayerScreen>
                     ),
                     const SizedBox(height: 24),
 
-                    const Divider(
-                      color: Color(0xFFE0E0E0),
-                      thickness: 1,
-                    ),
+                    const CommonDivider(),
                     const SizedBox(height: 16),
 
                     const Text(

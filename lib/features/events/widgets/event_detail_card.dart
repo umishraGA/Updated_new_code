@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 
 import '../models/event_model.dart';
 
@@ -81,9 +82,7 @@ class EventDetailCard extends StatelessWidget {
             // Event title
             Text(
               event.title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+              style: AppTextStyles.medium18.copyWith(
                 color: Colors.black,
               ),
               maxLines: 2,
@@ -111,9 +110,7 @@ class EventDetailCard extends StatelessWidget {
                     children: [
                       Text(
                         '${DateFormat('EEE, dd MMM yyyy').format(event.date)} | ${event.time}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                        style: AppTextStyles.regular14.copyWith(
                           color: Colors.black,
                         ),
                         maxLines: 1,
@@ -146,9 +143,7 @@ class EventDetailCard extends StatelessWidget {
                     children: [
                       Text(
                         '${event.venue} | ${event.location}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
+                        style: AppTextStyles.regular14.copyWith(
                           color: Colors.black,
                         ),
                         maxLines: 1,
@@ -173,7 +168,7 @@ class EventDetailCard extends StatelessWidget {
                   child: Text(
                     '₹${event.price.toInt()}',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 20,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFFFC6E30),
                     ),
@@ -204,7 +199,7 @@ class EventDetailCard extends StatelessWidget {
                     child: const Text(
                       'Book Events',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: Colors.white,
                       ),

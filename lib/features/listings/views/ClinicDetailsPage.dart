@@ -10,8 +10,6 @@ import 'package:myapp/features/listings/widgets/ReviewsList.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
-import '../../postDetail/PostDetailPageWithZoom.dart';
-
 class ClinicDetailsPage extends StatefulWidget {
   const ClinicDetailsPage({super.key});
 
@@ -219,7 +217,38 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
                     ],
                   ),
                 ),
-                if (_showingPostDetail) _buildPostDetailView(),
+                if (_showingPostDetail)
+                  PostCardWidget.buildPostDetailView(
+                    context: context,
+                    postDetail: _postDetail,
+                    showingPostDetail: _showingPostDetail,
+                    isPostDetailExiting: _isPostDetailExiting,
+                    isFollowingCallback: _isFollowing,
+                    handleFollowChangedCallback: _handleFollowChanged,
+                    onDetailBackPressed: () {
+                      // widget.onDetailViewVisible?.call(false);
+
+                      // Start smooth exit animation sequence
+                      setState(() {
+                        _isPostDetailExiting = true;
+                      });
+
+                      // Wait for exit animations to complete before changing view state
+                      Future.delayed(const Duration(milliseconds: 200), () {
+                        if (mounted) {
+                          // Reset post detail visibility
+                          setState(() {
+                            _showingPostDetail = false;
+                            _isPostDetailExiting = false; // Reset flag
+                          });
+
+                          // Start the fade animation for the main content
+                          _transitionController.reverse();
+                        }
+                      });
+                    },
+                    transitionController: _transitionController,
+                  ),
               ],
             ),
           ),
@@ -353,87 +382,6 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
     );
   }
 
-  // Post detail view within the stack
-  Widget _buildPostDetailView() {
-    if (!_showingPostDetail) return const SizedBox.shrink();
-
-    final post = _postDetail;
-    final String username = post['username'] as String;
-
-    // Use TweenAnimationBuilder for a more controlled initial animation when opening
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0.95, end: 1.0),
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
-      builder: (context, scale, child) {
-        // Only apply the scale animation when opening, not when closing
-        final effectiveScale = _isPostDetailExiting ? 0.9 : scale;
-
-        return AnimatedOpacity(
-          opacity: _isPostDetailExiting ? 0.0 : 1.0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          child: Transform.scale(
-            scale: effectiveScale,
-            child: Material(
-              color: Colors.white,
-              child: SafeArea(
-                top: false,
-                bottom: false,
-                left: false,
-                right: false,
-                child: PostDetailPageWithZoom(
-                  key: const ValueKey('detail-page'),
-                  username: username,
-                  followers: '15k',
-                  postImage: post['postImage'] as String,
-                  profileImage: post['profileImage'] as String,
-                  description: post['description'] as String,
-                  location: 'Location',
-                  mediaType: post.containsKey('mediaType')
-                      ? post['mediaType'] as PostMediaType
-                      : PostMediaType.image,
-                  videoPath: post.containsKey('videoPath')
-                      ? post['videoPath'] as String
-                      : '',
-                  additionalImages: post.containsKey('additionalImages')
-                      ? (post['additionalImages'] as List<String>)
-                      : [],
-                  isFollowing: _isFollowing(username),
-                  onFollowChanged: (isFollowing) =>
-                      _handleFollowChanged(username, isFollowing),
-                  onBack: () {
-                    // Notify parent widget that detail view is closing
-                    // widget.onDetailViewVisible?.call(false);
-
-                    // Start smooth exit animation sequence
-                    setState(() {
-                      _isPostDetailExiting = true;
-                    });
-
-                    // Wait for exit animations to complete before changing view state
-                    Future.delayed(const Duration(milliseconds: 200), () {
-                      if (mounted) {
-                        // Reset post detail visibility
-                        setState(() {
-                          _showingPostDetail = false;
-                          _isPostDetailExiting = false; // Reset flag
-                        });
-
-                        // Start the fade animation for the main content
-                        _transitionController.reverse();
-                      }
-                    });
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _handleFollowChanged(String username, bool isFollowing) {
     setState(() {
       _followStates[username] = isFollowing;
@@ -526,11 +474,13 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
                   });
                 },
                 style: OutlinedButton.styleFrom(
-                  foregroundColor:
-                      _clinicFollowState ? Colors.white : Colors.black,
-                  backgroundColor:
-                      _clinicFollowState ? Colors.black : Colors.transparent,
-                  side: const BorderSide(color: Colors.black),
+                  foregroundColor: _clinicFollowState
+                      ? Colors.white
+                      : const Color(0xFF4976C2),
+                  backgroundColor: _clinicFollowState
+                      ? const Color(0xFF4976C2)
+                      : Colors.transparent,
+                  side: const BorderSide(color: Color(0xFF4976C2)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(7),
                   ),
@@ -544,7 +494,9 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
                     fontFamily: 'FacebookSans',
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
-                    color: _clinicFollowState ? Colors.white : Colors.black,
+                    color: _clinicFollowState
+                        ? Colors.white
+                        : const Color(0xFF4976C2),
                   ),
                 ),
               ),
@@ -609,7 +561,9 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
   }
 
   Widget _buildGalleryTab() {
-    return const GalleryGrid();
+    return const GalleryGrid(
+      isShowOtherDetails: true,
+    );
   }
 
   Widget _buildPostsTab() {

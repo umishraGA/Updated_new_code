@@ -129,21 +129,8 @@ class _ReligionCard extends StatelessWidget {
                 width: 180,
                 fit: BoxFit.cover,
               ),
-              // Gradient overlay for better text readability
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.black.withOpacity(0.4),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(8),
                 child: Text(
                   title,
                   style: AppTextStyles.medium18.withColor(Colors.white),

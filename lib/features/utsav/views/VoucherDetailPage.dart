@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 import 'package:myapp/features/utsav/widgets/TermsConditionsBottomSheet.dart';
 
@@ -77,7 +78,7 @@ class VoucherDetailPage extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFFEF3340),
+                  color: Color(0xFF4976C2),
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -200,10 +201,7 @@ class VoucherDetailPage extends StatelessWidget {
           // Divider
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(
-              height: 1,
-              color: Colors.black12,
-            ),
+            child: CommonDivider(),
           ),
           // Voucher Details Section
           Padding(

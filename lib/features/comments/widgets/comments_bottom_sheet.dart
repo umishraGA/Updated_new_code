@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
 import '../models/comment_model.dart';
 import '../services/comments_service.dart';
@@ -17,10 +19,7 @@ class CommentsBottomSheet extends StatefulWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (context) => DraggableScrollableSheet(
         initialChildSize: 0.9,
         minChildSize: 0.5,
@@ -174,206 +173,233 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Drag handle at the top
+              Container(
+                margin: const EdgeInsets.only(top: 8, bottom: 4),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-              child: Row(
-                children: [
-                  // Back button
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: const Color(0xFFBB9F9F)),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new,
-                        color: Color(0xFFBB9F9F),
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
 
-                  // Title
-                  const Text(
-                    'Comments',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'FacebookSans',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Comments list
-            Expanded(
-              child: _comments.isEmpty
-                  ? const Center(
-                      child: Text(
-                        'No comments yet',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 16,
-                          fontFamily: 'FacebookSans',
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _comments.length,
-                      separatorBuilder: (context, index) => const Divider(
-                        color: Color(0xFF909090),
-                      ),
-                      itemBuilder: (context, index) {
-                        return CommentItemWidget(
-                          comment: _comments[index],
-                          postId: widget.postId,
-                          onReply: () => _startReply(_comments[index]),
-                          autoExpandReplyId: _lastReplyParentId,
-                        );
-                      },
-                    ),
-            ),
-
-            const Divider(
-              color: Color(0xFF909090),
-              height: 10,
-            ),
-
-            // Reply indicator (only shown when replying)
-            if (_replyingTo != null)
+              // Header
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: Colors.blue.withOpacity(0.05),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.1),
+                      spreadRadius: 1,
+                      blurRadius: 2,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
                 child: Row(
                   children: [
-                    Text(
-                      'Replying to ${_replyingTo!.username}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 12,
-                        color: Colors.blue,
-                      ),
-                    ),
-                    const Spacer(),
-                    InkWell(
-                      onTap: _cancelReply,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Text(
-                          'Cancel',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.grey,
-                          ),
+                    // Back button
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFBB9F9F)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: Color(0xFFBB9F9F),
+                          size: 16,
                         ),
                       ),
+                    ),
+                    const SizedBox(width: 16),
+
+                    // Title
+                    const Text(
+                      'Comments',
+                      style: AppTextStyles.bold16,
                     ),
                   ],
                 ),
               ),
 
-            // Comment input
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  // Profile image
-                  const CircleAvatar(
-                    radius: 18,
-                    backgroundImage:
-                        AssetImage('assets/images/username_comment.png'),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Input field
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: Colors.grey.shade300),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        controller: _commentController,
-                        focusNode: _focusNode,
-                        decoration: InputDecoration(
-                          hintText: _replyingTo != null
-                              ? 'Write a reply...'
-                              : 'Write your comments.....',
-                          hintStyle: const TextStyle(
+              // Comments list
+              Expanded(
+                child: _comments.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No comments yet',
+                          style: TextStyle(
                             color: Colors.grey,
-                            fontSize: 14,
+                            fontSize: 16,
                             fontFamily: 'FacebookSans',
                           ),
-                          border: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 12),
                         ),
-                        textCapitalization: TextCapitalization.sentences,
-                        maxLines: 1,
-                        onSubmitted: (_) => _addComment(),
+                      )
+                    : ListView.separated(
+                        controller: _scrollController,
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _comments.length,
+                        separatorBuilder: (context, index) =>
+                            const CommonDivider(),
+                        itemBuilder: (context, index) {
+                          return CommentItemWidget(
+                            comment: _comments[index],
+                            postId: widget.postId,
+                            onReply: () => _startReply(_comments[index]),
+                            autoExpandReplyId: _lastReplyParentId,
+                          );
+                        },
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Send button
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF426DB3),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.send,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      onPressed: _addComment,
-                    ),
-                  ),
-                ],
               ),
-            ),
-          ],
+
+              const Divider(
+                color: Color(0xFF909090),
+                height: 10,
+              ),
+
+              // Reply indicator (only shown when replying)
+              if (_replyingTo != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  color: Colors.blue.withOpacity(0.05),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Replying to ${_replyingTo!.username}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 12,
+                          color: Colors.blue,
+                        ),
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: _cancelReply,
+                        child: const Padding(
+                          padding: EdgeInsets.all(4.0),
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Comment input
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Profile image
+                    const CircleAvatar(
+                      radius: 18,
+                      backgroundImage:
+                          AssetImage('assets/images/username_comment.png'),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Input field
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 4),
+                        constraints: const BoxConstraints(
+                          minHeight: 40,
+                          maxHeight: 120, // Approximately 4 lines of text
+                        ),
+                        child: SingleChildScrollView(
+                          // Enable scrolling within the container when content exceeds maxHeight
+                          physics: const BouncingScrollPhysics(),
+                          child: TextField(
+                            controller: _commentController,
+                            focusNode: _focusNode,
+                            decoration: InputDecoration(
+                              hintText: _replyingTo != null
+                                  ? 'Write a reply...'
+                                  : 'Write your comments.....',
+                              hintStyle: AppTextStyles.medium15,
+                              border: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 8),
+                            ),
+                            textCapitalization: TextCapitalization.sentences,
+                            minLines: 1,
+                            maxLines: 4,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.newline,
+                            onChanged: (text) {
+                              setState(() {});
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Send button
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF426DB3),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.send,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        onPressed: _addComment,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -38,6 +38,7 @@ class _StoryViewState extends State<StoryView>
   String _debugInfo = '';
   late AnimationController _loadingAnimationController;
   final AudioPlayer _commentAudioPlayer = AudioPlayer();
+  final AudioPlayer _reactionAudioPlayer = AudioPlayer();
 
   // Define story durations
   static const Duration _imageDuration = Duration(seconds: 5);
@@ -56,6 +57,8 @@ class _StoryViewState extends State<StoryView>
   // Keyboard detection
   final FocusNode _commentFocusNode = FocusNode();
   bool _isKeyboardVisible = false;
+  // Track comment text changes for UI updates
+  final ValueNotifier<bool> _hasCommentText = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -70,8 +73,11 @@ class _StoryViewState extends State<StoryView>
     // Set up keyboard listener
     _commentFocusNode.addListener(_onFocusChange);
 
-    // Initialize comment audio
-    _initCommentAudio();
+    // Set up text controller listener
+    _commentController.addListener(_onCommentTextChange);
+
+    // Initialize audio players
+    _initAudio();
 
     // Delay slightly to ensure the widget is fully built
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -83,20 +89,43 @@ class _StoryViewState extends State<StoryView>
 
   void _onFocusChange() {
     if (_commentFocusNode.hasFocus) {
-      // When the text field gets focus, mark keyboard as visible
+      // When the text field gets focus, mark keyboard as visible and pause the story
       setState(() {
         _isKeyboardVisible = true;
+        _isPaused = true;
       });
+
+      // Pause video if playing
+      if (_videoController != null && _videoController!.value.isPlaying) {
+        _videoController!.pause();
+      }
     } else {
       // When focus is lost, give some time for keyboard to dismiss
       Future.delayed(const Duration(milliseconds: 100), () {
         if (mounted && !_commentFocusNode.hasFocus) {
           setState(() {
             _isKeyboardVisible = false;
+            // Resume playback if the story was paused because of keyboard
+            _isPaused = false;
           });
+
+          // Resume video if it was playing before
+          if (_videoController != null && !_videoController!.value.isPlaying) {
+            _videoController!.play();
+          }
+
+          // If the current story is an image, restart progress simulation
+          final currentStory = widget.stories[_currentIndex];
+          if (currentStory.mediaType == StoryMediaType.image) {
+            _simulateProgress();
+          }
         }
       });
     }
+  }
+
+  void _onCommentTextChange() {
+    _hasCommentText.value = _commentController.text.isNotEmpty;
   }
 
   void _initializeStory() {
@@ -131,7 +160,7 @@ class _StoryViewState extends State<StoryView>
     final stepIncrement = 1.0 / totalSteps;
 
     Future.doWhile(() async {
-      if (!mounted || _isPaused) {
+      if (!mounted || _isPaused || _isKeyboardVisible) {
         await Future.delayed(_progressInterval);
         return true;
       }
@@ -477,11 +506,14 @@ class _StoryViewState extends State<StoryView>
     }
     _pageController.dispose();
     _loadingAnimationController.dispose();
+    _commentController.removeListener(_onCommentTextChange);
     _commentController.dispose();
     _selectedReaction.dispose();
     _commentFocusNode.removeListener(_onFocusChange);
     _commentFocusNode.dispose();
     _commentAudioPlayer.dispose();
+    _reactionAudioPlayer.dispose();
+    _hasCommentText.dispose();
 
     // Dispose all comment notifiers
     for (final commentNotifier in _storyComments.values) {
@@ -643,92 +675,164 @@ class _StoryViewState extends State<StoryView>
                   left: 8,
                   right: 8, // Full width progress bar
                   child: Opacity(
-                    opacity: _dragOpacity,
-                    child: Row(
-                      children: List.generate(
-                        widget.stories.length,
-                        (index) => Expanded(
-                          child: Container(
-                            height: 3,
-                            margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.3),
-                              borderRadius: BorderRadius.circular(1.5),
-                            ),
-                            child: index == _currentIndex
-                                ? FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: _progress,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(1.5),
-                                      ),
-                                    ),
-                                  )
-                                : FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor:
-                                        index < _currentIndex ? 1.0 : 0.0,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(1.5),
-                                      ),
-                                    ),
+                      opacity: _dragOpacity,
+                      child: Column(
+                        children: [
+                          Row(
+                            children: List.generate(
+                              widget.stories.length,
+                              (index) => Expanded(
+                                child: Container(
+                                  height: 3,
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.3),
+                                    borderRadius: BorderRadius.circular(1.5),
                                   ),
+                                  child: index == _currentIndex
+                                      ? FractionallySizedBox(
+                                          alignment: Alignment.centerLeft,
+                                          widthFactor: _progress,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(1.5),
+                                            ),
+                                          ),
+                                        )
+                                      : FractionallySizedBox(
+                                          alignment: Alignment.centerLeft,
+                                          widthFactor:
+                                              index < _currentIndex ? 1.0 : 0.0,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius:
+                                                  BorderRadius.circular(1.5),
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
+                          const SizedBox(
+                            height: 16,
+                          ),
+                          Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 20,
+                                      backgroundImage:
+                                          AssetImage(currentStory.profileImage),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      currentStory.username,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    if (currentStory.mediaType ==
+                                        StoryMediaType.video)
+                                      Row(
+                                        children: [
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            _isVideoLoading
+                                                ? "Loading..."
+                                                : (_hasVideoError
+                                                    ? "Error"
+                                                    : ""),
+                                            style: TextStyle(
+                                              color: _hasVideoError
+                                                  ? Colors.red
+                                                  : Colors.white70,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                                // InkWell(
+                                //   onTap: () {
+                                //     print('working click');
+                                //     if (widget.onClose != null) {
+                                //       widget.onClose!();
+                                //     } else {
+                                //       Navigator.of(context).pop();
+                                //     }
+                                //   },
+                                //   borderRadius: BorderRadius.circular(16),
+                                //   child: Container(
+                                //     padding: const EdgeInsets.all(4),
+                                //     decoration: BoxDecoration(
+                                //       color: Colors.black26,
+                                //       borderRadius: BorderRadius.circular(16),
+                                //     ),
+                                //     child: const Icon(
+                                //       Icons.close,
+                                //       color: Colors.white,
+                                //       size: 20,
+                                //     ),
+                                //   ),
+                                // ),
+                              ])
+                        ],
+                      )),
                 ),
 
                 // User Info - animated with the drag
-                Positioned(
-                  top: 75 + (_dragOffset * 0.5),
-                  left: 16,
-                  child: Opacity(
-                    opacity: _dragOpacity,
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundImage:
-                              AssetImage(currentStory.profileImage),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          currentStory.username,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (currentStory.mediaType == StoryMediaType.video)
-                          Row(
-                            children: [
-                              const SizedBox(width: 8),
-                              Text(
-                                _isVideoLoading
-                                    ? "Loading..."
-                                    : (_hasVideoError ? "Error" : ""),
-                                style: TextStyle(
-                                  color: _hasVideoError
-                                      ? Colors.red
-                                      : Colors.white70,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+                // Positioned(
+                //   top: 75 + (_dragOffset * 0.5),
+                //   left: 16,
+                //   child: Opacity(
+                //     opacity: _dragOpacity,
+                //     child: Row(
+                //       children: [
+                //         CircleAvatar(
+                //           radius: 20,
+                //           backgroundImage:
+                //               AssetImage(currentStory.profileImage),
+                //         ),
+                //         const SizedBox(width: 8),
+                //         Text(
+                //           currentStory.username,
+                //           style: const TextStyle(
+                //             color: Colors.white,
+                //             fontSize: 16,
+                //             fontWeight: FontWeight.bold,
+                //           ),
+                //         ),
+                //         if (currentStory.mediaType == StoryMediaType.video)
+                //           Row(
+                //             children: [
+                //               const SizedBox(width: 8),
+                //               Text(
+                //                 _isVideoLoading
+                //                     ? "Loading..."
+                //                     : (_hasVideoError ? "Error" : ""),
+                //                 style: TextStyle(
+                //                   color: _hasVideoError
+                //                       ? Colors.red
+                //                       : Colors.white70,
+                //                   fontSize: 12,
+                //                 ),
+                //               ),
+                //             ],
+                //           ),
+                //       ],
+                //     ),
+                //   ),
+                // ),
 
                 // Pause indicator
                 if (_isPaused)
@@ -752,7 +856,7 @@ class _StoryViewState extends State<StoryView>
               alignment: Alignment.topRight,
               child: Padding(
                 padding:
-                    EdgeInsets.only(top: 12 + (_dragOffset * 0.3), right: 8),
+                    EdgeInsets.only(top: 35 + (_dragOffset * 0.3), right: 8),
                 child: Opacity(
                   opacity: _dragOpacity,
                   child: Material(
@@ -933,157 +1037,204 @@ class _StoryViewState extends State<StoryView>
                   Border.all(color: Colors.white.withOpacity(0.1), width: 0.5),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // User profile image
-                Padding(
-                  padding: const EdgeInsets.only(left: 8, right: 4),
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                          color: Colors.white.withOpacity(0.5), width: 1),
-                    ),
-                    child: const CircleAvatar(
-                      radius: 14,
-                      backgroundImage:
-                          AssetImage('assets/images/story_logo1.png'),
-                    ),
-                  ),
-                ),
-
                 // Text field with send button inside
                 Expanded(
+                  flex: 2,
                   child: Stack(
                     alignment: Alignment.centerRight,
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: TextField(
-                          controller: _commentController,
-                          focusNode:
-                              _commentFocusNode, // Use our focus node for keyboard detection
-                          style: const TextStyle(color: Colors.white),
-                          decoration: InputDecoration(
-                            hintText: 'Reply to ${story.username}...',
-                            hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.6),
-                              fontWeight: FontWeight.w300,
-                              fontSize: 14,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            filled: true,
-                            // Darken text field background for contrast
-                            fillColor: Colors.black.withOpacity(0.5),
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 12),
-                            // Add padding to the right to make room for the send button
-                            suffixIcon: const SizedBox(width: 40),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide.none,
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(20),
-                              borderSide: BorderSide(
-                                  color: Colors.blue.withOpacity(0.5),
-                                  width: 1),
-                            ),
-                          ),
-                          onSubmitted: (text) {
-                            if (text.trim().isNotEmpty) {
-                              _getCommentsForStory(story.id).value = [
-                                ..._getCommentsForStory(story.id).value,
-                                text
-                              ];
-                              _commentController.clear();
-                              // Safe scrolling - check if controller is attached first
-                              Future.delayed(const Duration(milliseconds: 100),
-                                  () {
-                                if (_commentsScrollController.hasClients) {
-                                  _commentsScrollController.animateTo(
-                                    0, // Scroll to top when reversed list
-                                    duration: const Duration(milliseconds: 300),
-                                    curve: Curves.easeOut,
-                                  );
-                                }
-                              });
+                        child: ValueListenableBuilder<bool>(
+                            valueListenable: _hasCommentText,
+                            builder: (context, hasText, child) {
+                              return TextField(
+                                cursorColor: Colors.white,
+                                controller: _commentController,
+                                focusNode:
+                                    _commentFocusNode, // Use our focus node for keyboard detection
+                                style: const TextStyle(color: Colors.white),
+                                decoration: InputDecoration(
+                                  hintText: 'Reply to ${story.username}...',
+                                  hintStyle: TextStyle(
+                                    color: Colors.white.withOpacity(0.6),
+                                    fontWeight: FontWeight.w300,
+                                    fontSize: 14,
+                                  ),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  filled: true,
+                                  // Darken text field background for contrast
+                                  fillColor: hasText
+                                      ? Colors.blue.withOpacity(
+                                          0.2) // Slight blue tint when text is present
+                                      : Colors.black.withOpacity(0.5),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 12),
+                                  // Add padding to the right to make room for the send button
+                                  suffixIcon: const SizedBox(width: 40),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                    borderSide: hasText
+                                        ? BorderSide(
+                                            color: Colors.blue.withOpacity(0.3),
+                                            width: 1)
+                                        : BorderSide.none,
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                    borderSide: BorderSide(
+                                        color: Colors.blue.withOpacity(0.5),
+                                        width: 1),
+                                  ),
+                                ),
+                                onSubmitted: (text) {
+                                  if (text.trim().isNotEmpty) {
+                                    _getCommentsForStory(story.id).value = [
+                                      ..._getCommentsForStory(story.id).value,
+                                      text
+                                    ];
+                                    _commentController.clear();
+                                    // Safe scrolling - check if controller is attached first
+                                    Future.delayed(
+                                        const Duration(milliseconds: 100), () {
+                                      if (_commentsScrollController
+                                          .hasClients) {
+                                        _commentsScrollController.animateTo(
+                                          0, // Scroll to top when reversed list
+                                          duration:
+                                              const Duration(milliseconds: 300),
+                                          curve: Curves.easeOut,
+                                        );
+                                      }
+                                    });
 
-                              // Unfocus to hide keyboard after submitting
-                              _commentFocusNode.unfocus();
-                            }
-                          },
-                        ),
+                                    // Unfocus to hide keyboard after submitting
+                                    _commentFocusNode.unfocus();
+
+                                    // Resume story playback
+                                    setState(() {
+                                      _isPaused = false;
+                                    });
+                                    // Resume video if needed
+                                    if (_videoController != null &&
+                                        !_videoController!.value.isPlaying) {
+                                      _videoController!.play();
+                                    }
+                                  } else {
+                                    // If empty submission, just unfocus without clearing
+                                    _commentFocusNode.unfocus();
+                                  }
+                                },
+                              );
+                            }),
                       ),
                       // Send button inside the TextField (simplified)
                       Positioned(
                         right: 8,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(30),
-                            onTap: () async {
-                              final text = _commentController.text;
-                              if (text.trim().isNotEmpty) {
-                                // Play comment sound
-                                await _playCommentSound();
+                        child: ValueListenableBuilder<bool>(
+                            valueListenable: _hasCommentText,
+                            builder: (context, hasText, _) {
+                              return Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(30),
+                                  onTap: () async {
+                                    final text = _commentController.text;
+                                    if (text.trim().isNotEmpty) {
+                                      // Play comment sound
+                                      await _playCommentSound();
 
-                                _getCommentsForStory(story.id).value = [
-                                  ..._getCommentsForStory(story.id).value,
-                                  text
-                                ];
-                                _commentController.clear();
-                                // Safe scrolling - check if controller is attached first
-                                Future.delayed(
-                                    const Duration(milliseconds: 100), () {
-                                  if (_commentsScrollController.hasClients) {
-                                    _commentsScrollController.animateTo(
-                                      0, // Scroll to top when reversed list
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      curve: Curves.easeOut,
-                                    );
-                                  }
-                                });
+                                      _getCommentsForStory(story.id).value = [
+                                        ..._getCommentsForStory(story.id).value,
+                                        text
+                                      ];
+                                      _commentController.clear();
+                                      // Safe scrolling - check if controller is attached first
+                                      Future.delayed(
+                                          const Duration(milliseconds: 100),
+                                          () {
+                                        if (_commentsScrollController
+                                            .hasClients) {
+                                          _commentsScrollController.animateTo(
+                                            0, // Scroll to top when reversed list
+                                            duration: const Duration(
+                                                milliseconds: 300),
+                                            curve: Curves.easeOut,
+                                          );
+                                        }
+                                      });
 
-                                // Unfocus to hide keyboard after sending
-                                _commentFocusNode.unfocus();
-                              }
-                            },
-                            child: const Icon(
-                              Icons.send_rounded,
-                              color: Colors.lightBlueAccent,
-                              size: 22,
-                            ),
-                          ),
-                        ),
+                                      // Unfocus to hide keyboard after sending
+                                      _commentFocusNode.unfocus();
+
+                                      // Resume story playback
+                                      setState(() {
+                                        _isPaused = false;
+                                      });
+                                      // Resume video if needed
+                                      if (_videoController != null &&
+                                          !_videoController!.value.isPlaying) {
+                                        _videoController!.play();
+                                      }
+                                    } else {
+                                      // If empty text, just unfocus without clearing
+                                      _commentFocusNode.unfocus();
+                                    }
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      color: hasText
+                                          ? Colors.blue.withOpacity(0.6)
+                                          : Colors.transparent,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.send_rounded,
+                                      color: hasText
+                                          ? Colors.white
+                                          : Colors.lightBlueAccent,
+                                      size: 22,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
                       ),
                     ],
                   ),
                 ),
 
                 // Reduced to only three emoji reactions - hide when keyboard is visible to save space
-                if (!_isKeyboardVisible)
-                  SizedBox(
-                    height: 50,
-                    width: 120, // Narrower since we now only have 3 emojis
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        // Dark blue-grey tint with higher opacity
-                        color: Colors.blueGrey.shade900.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(24),
-                        // Add subtle shadow for depth
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
-                            blurRadius: 3,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
+                // if (!_isKeyboardVisible)
+                Flexible(
+                  flex: 1,
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 170),
+                    height: 56,
+                    margin: const EdgeInsets.only(right: 8, left: 4),
+                    decoration: BoxDecoration(
+                      // Dark blue-grey tint with higher opacity
+                      color: Colors.blueGrey.shade900.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(28),
+                      // Add subtle shadow for depth
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 3,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 4),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _buildReactionButton('👍', 'Like'),
@@ -1093,6 +1244,7 @@ class _StoryViewState extends State<StoryView>
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -1108,71 +1260,98 @@ class _StoryViewState extends State<StoryView>
       builder: (context, selected, _) {
         final isSelected = selected == emoji;
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                if (isSelected) {
-                  _selectedReaction.value = null;
-                } else {
-                  _selectedReaction.value = emoji;
-                  // Show a small visual feedback when selecting
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Row(
-                        children: [
-                          Text(emoji, style: const TextStyle(fontSize: 18)),
-                          const SizedBox(width: 8),
-                          Text('You reacted with $label'),
-                        ],
+        return Flexible(
+          child: Container(
+            width: 45, // Wider to ensure emoji is fully visible
+            height: 45, // Taller to ensure emoji is fully visible
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(25),
+                splashColor: Colors.blue.withOpacity(0.3),
+                highlightColor: Colors.blue.withOpacity(0.2),
+                onTap: () async {
+                  // Unfocus the text field to dismiss the keyboard
+                  _commentFocusNode.unfocus();
+
+                  // Play sound when selecting a new reaction (not when deselecting)
+                  if (!isSelected) {
+                    await _playReactionSound();
+                  }
+
+                  if (isSelected) {
+                    _selectedReaction.value = null;
+                  } else {
+                    _selectedReaction.value = emoji;
+                    // Show a small visual feedback when selecting
+                    ScaffoldMessenger.of(context).clearSnackBars();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(emoji, style: const TextStyle(fontSize: 18)),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'You reacted with $label',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        backgroundColor: Colors.blueGrey.shade800,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                        duration: const Duration(milliseconds: 800),
                       ),
-                      backgroundColor: Colors.blueGrey.shade800,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      duration: const Duration(milliseconds: 800),
+                    );
+                  }
+                },
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: isSelected ? 40 : 38,
+                    height: isSelected ? 40 : 38,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? Colors.blue.withOpacity(0.3)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                      border: isSelected
+                          ? Border.all(
+                              color: Colors.blue.withOpacity(0.5), width: 2.0)
+                          : null,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: Colors.blue.withOpacity(0.3),
+                                blurRadius: 8,
+                                spreadRadius: 2,
+                              )
+                            ]
+                          : null,
                     ),
-                  );
-                }
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.blue.withOpacity(0.3)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  border: isSelected
-                      ? Border.all(
-                          color: Colors.blue.withOpacity(0.5), width: 1.5)
-                      : null,
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: Colors.blue.withOpacity(0.2),
-                            blurRadius: 5,
-                            spreadRadius: 1,
-                          )
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  emoji,
-                  style: TextStyle(
-                    fontSize: 22,
-                    shadows: isSelected
-                        ? [
-                            Shadow(
-                              color: Colors.blue.withOpacity(0.5),
-                              blurRadius: 8,
-                            )
-                          ]
-                        : null,
+                    child: Center(
+                      child: Text(
+                        emoji,
+                        style: TextStyle(
+                          fontSize: isSelected ? 22 : 20,
+                          height: 1.2, // Better vertical centering for emojis
+                          shadows: isSelected
+                              ? [
+                                  Shadow(
+                                    color: Colors.blue.withOpacity(0.7),
+                                    blurRadius: 10,
+                                  )
+                                ]
+                              : null,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1442,11 +1621,16 @@ class _StoryViewState extends State<StoryView>
     return _storyComments[storyId]!;
   }
 
-  Future<void> _initCommentAudio() async {
+  // Initialize all audio resources
+  Future<void> _initAudio() async {
     try {
+      // Initialize comment audio
       await _commentAudioPlayer.setAsset('assets/audio/comment_audio.mp3');
+
+      // Initialize reaction audio
+      await _reactionAudioPlayer.setAsset('assets/audio/like_button_audio.mp3');
     } catch (e) {
-      debugPrint('Error initializing comment audio: $e');
+      debugPrint('Error initializing audio: $e');
     }
   }
 
@@ -1456,6 +1640,15 @@ class _StoryViewState extends State<StoryView>
       await _commentAudioPlayer.play();
     } catch (e) {
       debugPrint('Error playing comment sound: $e');
+    }
+  }
+
+  Future<void> _playReactionSound() async {
+    try {
+      await _reactionAudioPlayer.seek(Duration.zero);
+      await _reactionAudioPlayer.play();
+    } catch (e) {
+      debugPrint('Error playing reaction sound: $e');
     }
   }
 }

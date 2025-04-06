@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:myapp/common/navigation/custom_bottom_nav_bar.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
 import 'package:myapp/features/spiritual/presentation/screens/aarti_chalisa_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/articles_screen.dart';
@@ -79,6 +80,8 @@ class _HinduismScreenState extends State<HinduismScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
+      extendBody: true, // Make body extend behind bottom navigation bar
       body: CustomScrollView(
         slivers: [
           // App Bar with background
@@ -104,11 +107,22 @@ class _HinduismScreenState extends State<HinduismScreen> {
             ),
             leading: Padding(
               padding: const EdgeInsets.only(left: 8.0),
-              child: CircleAvatar(
-                backgroundColor: Colors.black.withOpacity(0.2),
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                  onPressed: () => Navigator.pop(context),
+              child: GestureDetector(
+                onTap: () {
+                  // Set _showDetails to false for smoother exit animation
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back_ios_new,
+                    color: Colors.black,
+                    size: 16,
+                  ),
                 ),
               ),
             ),
@@ -148,23 +162,29 @@ class _HinduismScreenState extends State<HinduismScreen> {
                   child: Row(
                     children: [
                       const Expanded(
-                        child: TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Search for temple',
-                            hintStyle: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 16,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(8),
+                            bottomLeft: Radius.circular(8),
+                          ),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search for temple',
+                              hintStyle: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: true,
+                              fillColor: Colors.white,
                             ),
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 15,
-                            ),
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: true,
-                            fillColor: Colors.white,
                           ),
                         ),
                       ),
@@ -333,14 +353,24 @@ class _HinduismScreenState extends State<HinduismScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Image.asset(
-                      'assets/images/spiritual/mandala_pattern.png',
-                      fit: BoxFit.fitHeight,
-                      width: double.infinity,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const PanchangDetailsScreen(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Image.asset(
+                        'assets/images/spiritual/mandala_pattern.png',
+                        fit: BoxFit.fitHeight,
+                        width: double.infinity,
+                      ),
                     ),
                   ),
                 ),
@@ -426,6 +456,20 @@ class _HinduismScreenState extends State<HinduismScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: CustomBottomNavBar(
+          selectedIndex: 1, // Selected index 1 for Spiritual tab
+          onItemTapped: (index) {
+            // Handle navigation between tabs
+            if (index != 1) {
+              // Only navigate if not already on this tab
+              Navigator.pop(context);
+              // Additional navigation logic could be added here
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -500,6 +544,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   StreamSubscription<PlayerState>? _ramPlayerSubscription;
   StreamSubscription<PlayerState>? _hanumanPlayerSubscription;
 
+  // Add a counter for tracking loops completed
+  int _loopCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -509,6 +556,10 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
 
   Future<void> _initAudio() async {
     try {
+      // Set loop mode to true for both players
+      await _ramPlayer.setLoopMode(LoopMode.one);
+      await _hanumanPlayer.setLoopMode(LoopMode.one);
+
       await _ramPlayer.setAsset('assets/audio/shriram_jairam.mp3');
       await _hanumanPlayer.setAsset('assets/audio/hanumanchalisa.mp3');
     } catch (e) {
@@ -520,20 +571,65 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     // Setup listeners for both players to detect completion
     _ramPlayerSubscription = _ramPlayer.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed && mounted) {
+        // Increment loop count when audio completes
         setState(() {
-          _isPlaying = false;
+          if (_isPlaying) {
+            _loopCount++;
+          }
         });
+
+        // No need to reset playing state since we've enabled looping
+        debugPrint('Ram audio completed, loopCount: $_loopCount');
       }
     });
 
     _hanumanPlayerSubscription =
         _hanumanPlayer.playerStateStream.listen((state) {
       if (state.processingState == ProcessingState.completed && mounted) {
+        // Increment loop count when audio completes
         setState(() {
-          _isPlaying = false;
+          if (_isPlaying) {
+            _loopCount++;
+          }
         });
+
+        // No need to reset playing state since we've enabled looping
+        debugPrint('Hanuman audio completed, loopCount: $_loopCount');
       }
     });
+
+    // Additional listeners for position stream to detect loop completion
+    _ramPlayer.positionStream.listen((position) {
+      _checkForLoopCompletion(_ramPlayer, position);
+    });
+
+    _hanumanPlayer.positionStream.listen((position) {
+      _checkForLoopCompletion(_hanumanPlayer, position);
+    });
+  }
+
+  // Helper method to check for loop completion more reliably
+  void _checkForLoopCompletion(AudioPlayer player, Duration position) async {
+    try {
+      if (!_isPlaying || position.inMilliseconds == 0) return;
+
+      final duration = player.duration;
+      if (duration != null &&
+          position.inMilliseconds > 0 &&
+          position.inMilliseconds >= duration.inMilliseconds - 200) {
+        // We're at the end of the track, about to loop
+        if (mounted &&
+            player == (_selectedTab == 0 ? _ramPlayer : _hanumanPlayer)) {
+          setState(() {
+            _loopCount++;
+          });
+          debugPrint(
+              'Loop detected at position: $position, duration: $duration, count: $_loopCount');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error in loop detection: $e');
+    }
   }
 
   @override
@@ -587,6 +683,12 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     }
   }
 
+  void _resetCount() {
+    setState(() {
+      _loopCount = 0;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // Define UI colors based on selected tab
@@ -605,26 +707,24 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       height: 220,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
-        border: Border.all(
-          color: Colors.white.withOpacity(0.2),
-          width: 1.5,
-        ),
+        // boxShadow: [
+        //   BoxShadow(
+        //     color: Colors.black.withOpacity(0.1),
+        //     blurRadius: 8,
+        //     offset: const Offset(0, 4),
+        //   ),
+        // ],
+        // border: Border.all(
+        //   color: Colors.white.withOpacity(0.2),
+        //   width: 1.5,
+        // ),
       ),
       child: Stack(
         children: [
           // Background image - positioned to bottom left
           Positioned(
-            left: 0,
-            bottom: 0,
             child: ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(10)),
               child: Image.asset(
@@ -644,12 +744,13 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Number counter with outline effect
-                const Stack(
+                // Number counter with outline effect and reset button
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      '0',
-                      style: TextStyle(
+                      _loopCount.toString(),
+                      style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,

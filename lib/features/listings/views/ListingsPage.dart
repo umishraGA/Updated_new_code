@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/common/widgets/TopAppBarCustom.dart';
 import 'package:myapp/features/listings/views/EducationListingsPage.dart';
 
@@ -31,8 +32,7 @@ class _ListingsPageState extends State<ListingsPage> {
         _categories.where((cat) => cat.isTrending).toList();
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
+      body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -45,19 +45,21 @@ class _ListingsPageState extends State<ListingsPage> {
               // All Categories section
               _buildCategoriesGrid('All Categories', _categories),
 
+              const CommonDivider(),
               // Trending Categories section
               _buildCategoriesGrid('Trending Categories', trendingCategories),
 
+              const CommonDivider(),
               // Request quote form
               const RequestQuoteForm(),
 
+              const CommonDivider(),
               // Business promotion banner
               _buildBusinessPromotionBanner(),
 
               const SizedBox(height: 20),
             ],
           ),
-        ),
       ),
     );
   }
@@ -67,7 +69,7 @@ class _ListingsPageState extends State<ListingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
           child: Text(
             title,
             style: const TextStyle(
@@ -83,7 +85,7 @@ class _ListingsPageState extends State<ListingsPage> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
-            childAspectRatio: 1.0,
+            childAspectRatio: 0.8,
             crossAxisSpacing: 8,
             mainAxisSpacing: 8,
           ),

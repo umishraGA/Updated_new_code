@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/listings/widgets/ClinicCard.dart';
 
 class Aboutus extends StatelessWidget {
@@ -14,7 +15,7 @@ class Aboutus extends StatelessWidget {
             padding: EdgeInsets.all(16),
             child: Text(
               'Jointech focuses on the AIoT and big data applications of smart logistics, and is committed to becoming a leading global provider and operator of mobile asset management solutions,',
-              style: TextStyle(fontSize: 14),
+              style: AppTextStyles.medium14,
             ),
           ),
           _buildInfoItem('Company CEO', 'Ankit Agarwal'),
@@ -62,20 +63,16 @@ class Aboutus extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              fontSize: 14,
+            style: AppTextStyles.medium14.copyWith(
               color: Colors.black,
-              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
+            style: AppTextStyles.medium14.copyWith(
               color: isLink ? Colors.blue : Colors.black,
               decoration: isLink ? TextDecoration.underline : null,
-              fontWeight: FontWeight.w400,
             ),
           ),
         ],

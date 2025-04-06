@@ -137,6 +137,9 @@ class _RequestQuoteFormState extends State<RequestQuoteForm> {
   }
 
   void _submitQuoteRequest() {
+    // Dismiss keyboard
+    FocusScope.of(context).unfocus();
+
     // Get input values
     final productName = _productNameController.text.trim();
     final details = _detailsController.text.trim();

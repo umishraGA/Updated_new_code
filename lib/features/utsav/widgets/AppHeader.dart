@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
 class AppHeader extends StatelessWidget {
   final String title;
@@ -33,7 +34,7 @@ class AppHeader extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top,
-        bottom: 8,
+        // bottom: 8,
       ),
       color: Colors.white,
       child: Column(
@@ -75,56 +76,56 @@ class AppHeader extends StatelessWidget {
                 const SizedBox(width: 12),
 
                 // Title and Subtitle Section
-                
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: onTitleTap,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  !showMenu ? title:"",
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              if (showDropdown)
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 4),
-                                  child: Icon(
-                                    Icons.arrow_drop_down,
-                                    color: Colors.black,
-                                    size: 20,
-                                  ),
-                                ),
-                            ],
-                          ),
-                          if (subtitle != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
+
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onTitleTap,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
                               child: Text(
-                                subtitle!,
+                                !showMenu ? title : "",
                                 style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color(0xFF909090),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
                             ),
-                        ],
-                      ),
+                            if (showDropdown)
+                              const Padding(
+                                padding: EdgeInsets.only(left: 4),
+                                child: Icon(
+                                  Icons.arrow_drop_down,
+                                  color: Colors.black,
+                                  size: 20,
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (subtitle != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              subtitle!,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF909090),
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                ),
 
                 // Action Buttons
                 if (actions != null) ...actions!,
@@ -153,17 +154,17 @@ class AppHeader extends StatelessWidget {
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(
                             minWidth: 26,
-                          minHeight: 26,
+                            minHeight: 26,
+                          ),
+                          icon: Icon(
+                            Icons.share,
+                            color: Colors.black,
+                            size: showMenu ? 26 : 24,
+                          ),
+                          onPressed: () {},
+                          highlightColor: Colors.transparent,
+                          splashColor: Colors.grey.withOpacity(0.1),
                         ),
-                        icon: Icon(
-                          Icons.share,
-                          color: Colors.black,
-                          size: showMenu ? 26 : 24,
-                        ),
-                        onPressed: () {},
-                        highlightColor: Colors.transparent,
-                        splashColor: Colors.grey.withOpacity(0.1),
-                      ),
                       // if (showMenu) const SizedBox(width: 8),
                       if (showMenu)
                         PopupMenuButton<String>(
@@ -180,6 +181,10 @@ class AppHeader extends StatelessWidget {
                           offset: const Offset(0, 40),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
+                            side: const BorderSide(
+                              color: Color(0xFFEEEEEE),
+                              width: 1.0,
+                            ),
                           ),
                           elevation: 4,
                           position: PopupMenuPosition.under,
@@ -220,12 +225,7 @@ class AppHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          if (showDivider)
-            const Divider(
-              color: Color(0xFFEEEEEE),
-              height: 1,
-              thickness: 1,
-            ),
+          if (showDivider) const CommonDivider(),
         ],
       ),
     );

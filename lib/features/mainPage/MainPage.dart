@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:myapp/common/navigation/custom_bottom_nav_bar.dart';
 import 'package:myapp/features/events/screens/events_screen.dart';
 import 'package:myapp/features/listings/views/ListingsPage.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
-import 'package:myapp/features/settings/SettingsPage.dart';
 import 'package:myapp/features/spiritual/presentation/screens/spiritual_screen.dart';
 import 'package:myapp/features/utsav/views/UtsavPage.dart';
 
@@ -148,112 +148,14 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       body: screens[_selectedIndex], // Don't wrap in SafeArea for edge-to-edge
       bottomNavigationBar: _showLocationSearch
           ? null
-          : AnimatedBuilder(
-              animation: _hideBottomBarAnimController,
-              builder: (context, child) {
-                return Transform.translate(
-                  offset: Offset(0, _hideBottomBarAnimController.value * 150),
-                  child: child,
-                );
-              },
-              child: _buildBottomNavBar(theme),
+          : CustomBottomNavBar(
+              selectedIndex: _selectedIndex,
+              onItemTapped: _onItemTapped,
+              hideAnimationController: _hideBottomBarAnimController,
             ),
       extendBody: true, // Extend content behind the bottom navigation bar
       extendBodyBehindAppBar: true, // Extend content behind the app bar area
       resizeToAvoidBottomInset: true,
-    );
-  }
-
-  Widget _buildBottomNavBar(ThemeData theme) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEF3340),
-        borderRadius: BorderRadius.circular(40),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(
-                icon: 'assets/images/happening.png',
-                label: 'Happening',
-                isSelected: _selectedIndex == 0,
-                onTap: () => _onItemTapped(0),
-              ),
-              _buildNavItem(
-                icon: 'assets/images/spirtual.png',
-                label: 'Spiritual',
-                isSelected: _selectedIndex == 1,
-                onTap: () => _onItemTapped(1),
-              ),
-              _buildNavItem(
-                icon: 'assets/images/listings.png',
-                label: 'Listings',
-                isSelected: _selectedIndex == 2,
-                onTap: () => _onItemTapped(2),
-              ),
-              _buildNavItem(
-                icon: 'assets/images/utsav.png',
-                label: 'Utsav',
-                isSelected: _selectedIndex == 3,
-                onTap: () => _onItemTapped(3),
-              ),
-              _buildNavItem(
-                icon: 'assets/images/events.png',
-                label: 'Events',
-                isSelected: _selectedIndex == 4,
-                onTap: () => _onItemTapped(4),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem({
-    required String icon,
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(30),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              icon,
-              width: 24,
-              height: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

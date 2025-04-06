@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 class PanchangDetailsScreen extends StatefulWidget {
@@ -9,8 +10,91 @@ class PanchangDetailsScreen extends StatefulWidget {
 }
 
 class _PanchangDetailsScreenState extends State<PanchangDetailsScreen> {
-  String selectedDate = 'Monday 24 March 2025';
   String selectedLocation = 'Lucknow, Uttar Pradesh';
+
+  // Use DateTime instead of String for date management
+  DateTime selectedDateTime = DateTime.now();
+
+  // Format the date for display
+  String get selectedDate {
+    return '${_getDayName(selectedDateTime.weekday)} ${selectedDateTime.day} ${_getMonthName(selectedDateTime.month)} ${selectedDateTime.year}';
+  }
+
+  // Helper to get day name
+  String _getDayName(int weekday) {
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ];
+    return days[weekday - 1];
+  }
+
+  // Helper to get month name
+  String _getMonthName(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+    return months[month - 1];
+  }
+
+  // Move to previous day
+  void _goToPreviousDay() {
+    setState(() {
+      selectedDateTime = selectedDateTime.subtract(const Duration(days: 1));
+    });
+  }
+
+  // Move to next day
+  void _goToNextDay() {
+    setState(() {
+      selectedDateTime = selectedDateTime.add(const Duration(days: 1));
+    });
+  }
+
+  // Open date picker
+  Future<void> _openDatePicker() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDateTime,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+      builder: (BuildContext context, Widget? child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF2D1D50), // Header background
+              onPrimary: Colors.white, // Header text
+              onSurface: Colors.black, // Calendar text
+            ),
+            dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null && picked != selectedDateTime) {
+      setState(() {
+        selectedDateTime = picked;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,10 +111,8 @@ class _PanchangDetailsScreenState extends State<PanchangDetailsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 selectedLocation,
-                style: const TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFFEF3340),
-                  fontWeight: FontWeight.w500,
+                style: AppTextStyles.medium15.copyWith(
+                  color: const Color(0xFFEF3340),
                 ),
               ),
             ),
@@ -47,23 +129,26 @@ class _PanchangDetailsScreenState extends State<PanchangDetailsScreen> {
                 children: [
                   IconButton(
                     icon: const Icon(Icons.chevron_left, color: Colors.white),
-                    onPressed: () {
-                      // Handle previous date
-                    },
+                    onPressed: _goToPreviousDay,
                   ),
-                  Text(
-                    selectedDate,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                  GestureDetector(
+                    onTap: _openDatePicker,
+                    child: Row(
+                      children: [
+                        Text(
+                          selectedDate,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.chevron_right, color: Colors.white),
-                    onPressed: () {
-                      // Handle next date
-                    },
+                    onPressed: _goToNextDay,
                   ),
                 ],
               ),
@@ -222,30 +307,47 @@ Widget _buildMultiTimeRow(List<TimeInfo> timeInfos) {
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     child: Row(
-      children: timeInfos.map((info) {
-        return Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                info.title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(timeInfos.length * 2 - 1, (index) {
+        // If index is even, show time info
+        if (index % 2 == 0) {
+          final timeInfo = timeInfos[index ~/ 2];
+          return Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  timeInfo.title,
+                  style: AppTextStyles.medium14.copyWith(
+                    color: Colors.black,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                info.time,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
+                const SizedBox(height: 4),
+                Text(
+                  timeInfo.time,
+                  style: AppTextStyles.regular12.copyWith(
+                    color: Colors.grey,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 3,
                 ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
+              ],
+            ),
+          );
+        } else {
+          // Render separator
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Container(
+              width: 1,
+              height: 40,
+              color: Colors.grey.withOpacity(0.3),
+            ),
+          );
+        }
+      }),
     ),
   );
 }

@@ -206,7 +206,7 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF3340).withOpacity(0.1),
+                        color: Colors.green.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
@@ -214,7 +214,7 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFFEF3340),
+                          color: Color(0xFF16C47F),
                         ),
                       ),
                     ),
@@ -276,7 +276,7 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
                     'Details',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFFEF3340),
+                      color: Color(0xFF4976C2),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

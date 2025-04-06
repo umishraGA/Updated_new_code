@@ -290,11 +290,11 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                           onPressed: _toggleFollow,
                           style: OutlinedButton.styleFrom(
                             foregroundColor:
-                                _isFollowing ? Colors.white : Colors.black,
+                                _isFollowing ? Colors.white : Color(0xFF4976C2),
                             backgroundColor: _isFollowing
-                                ? Colors.black
+                                ? Color(0xFF4976C2)
                                 : Colors.transparent,
-                            side: const BorderSide(color: Colors.black),
+                            side: const BorderSide(color: Color(0xFF4976C2)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(7),
                             ),
@@ -308,7 +308,7 @@ class _PostDetailDarkPageState extends State<PostDetailDarkPage>
                               fontFamily: 'FacebookSans',
                               fontWeight: FontWeight.w600,
                               fontSize: 14,
-                              color: _isFollowing ? Colors.white : Colors.black,
+                              color: _isFollowing ? Colors.white : Color(0xFF4976C2),
                             ),
                           ),
                         ),

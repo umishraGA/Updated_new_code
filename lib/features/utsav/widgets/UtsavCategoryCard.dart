@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 
 import '../models/UtsavCategory.dart';
 
@@ -67,7 +68,7 @@ class UtsavCategoryCard extends StatelessWidget {
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
-                    vertical: 8,
+                    vertical: 4,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -75,10 +76,8 @@ class UtsavCategoryCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           category.name,
-                          style: const TextStyle(
+                          style: AppTextStyles.medium16.copyWith(
                             color: Colors.black87,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

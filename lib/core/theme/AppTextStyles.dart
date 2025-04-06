@@ -51,6 +51,12 @@ class AppTextStyles {
     color: Colors.black87,
   );
 
+  static const TextStyle medium15 = TextStyle(
+    fontSize: 15,
+    height: 1.4,
+    fontFamily: 'FacebookSans',
+  );
+
   static const TextStyle medium16 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w500,
@@ -116,7 +122,7 @@ class AppTextStyles {
   static const TextStyle bold16 = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w700,
-    color: Colors.black87,
+    color: Colors.black,
   );
 
   static const TextStyle bold18 = TextStyle(

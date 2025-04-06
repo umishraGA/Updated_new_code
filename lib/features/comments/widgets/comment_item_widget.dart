@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import '../models/comment_model.dart';
@@ -107,19 +108,12 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
                     // Username
                     Text(
                       widget.comment.username,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        fontFamily: 'FacebookSans',
-                      ),
+                      style: AppTextStyles.bold16,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       widget.comment.text,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontFamily: 'FacebookSans',
-                      ),
+                      style: AppTextStyles.medium15,
                     ),
                     const SizedBox(height: 6),
                     // Action row - time and reply button

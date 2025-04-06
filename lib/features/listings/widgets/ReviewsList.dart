@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
 class ReviewsList extends StatefulWidget {
   const ReviewsList({super.key});
@@ -288,10 +290,7 @@ class _ReviewsListState extends State<ReviewsList> {
                 children: [
                   Text(
                     review['name'] as String,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      fontSize: 14,
-                    ),
+                    style: AppTextStyles.bold16,
                   ),
                   Text(
                     review['date'] as String,
@@ -315,7 +314,7 @@ class _ReviewsListState extends State<ReviewsList> {
                 comment,
                 maxLines: isExpanded ? null : 2,
                 overflow: isExpanded ? null : TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14),
+                style: AppTextStyles.medium15,
               ),
               if (comment.length >
                   100) // Only show more/less if comment is long
@@ -331,7 +330,7 @@ class _ReviewsListState extends State<ReviewsList> {
                 ),
             ],
           ),
-          const Divider(color: Color(0xFFD9D9D9)),
+          const CommonDivider(),
         ],
       ),
     );

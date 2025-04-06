@@ -5,6 +5,35 @@ class TermsConditionsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sample steps list - this could be passed as a parameter for dynamic steps
+    final List<Map<String, String>> redemptionSteps = [
+      {
+        'number': '1',
+        'text':
+            'Visit any Wow! China outlet listed on the happening bazar app where E-Gift Vouchers are applicable.'
+      },
+      {
+        'number': '2',
+        'text': 'Go to "My Transactions" in the "Account" section on the app'
+      },
+      {
+        'number': '3',
+        'text': 'Show the voucher code to the cashier at the time of billing'
+      },
+      {
+        'number': '4',
+        'text': 'The voucher amount will be deducted from your final bill'
+      },
+      {
+        'number': '5',
+        'text': 'Enjoy your meal with the discount applied to your order'
+      },
+      {
+        'number': '6',
+        'text': 'Remember to rate your experience after using the voucher'
+      },
+    ];
+
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.8,
@@ -111,7 +140,7 @@ class TermsConditionsBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
-            // How to redeem section
+            // How to Redeem section
             const Text(
               'How to Redeem',
               style: TextStyle(
@@ -122,26 +151,37 @@ class TermsConditionsBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Numbered steps
-            _buildRedemptionStep(
-              '1',
-              'Visit any Wow! China outlet listed on the happening bazar app where E-Gift Vouchers are applicable.',
-            ),
-            const SizedBox(height: 12),
-            _buildRedemptionStep(
-              '2',
-              'Go to "My Transactions" in the "Account" section on the app',
-            ),
-            const SizedBox(height: 12),
-            _buildRedemptionStep(
-              '3',
-              'Show the voucher code to the cashier at the time of billing',
-            ),
-            const SizedBox(height: 12),
-            _buildRedemptionStep(
-              '4',
-              'The voucher amount will be deducted from your final bill',
-            ),
+            // Scrollable redemption steps when more than 4 items
+            redemptionSteps.length > 4
+                ? Container(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          for (var step in redemptionSteps)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: _buildRedemptionStep(
+                                step['number']!,
+                                step['text']!,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      for (var step in redemptionSteps)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _buildRedemptionStep(
+                            step['number']!,
+                            step['text']!,
+                          ),
+                        ),
+                    ],
+                  ),
           ],
         ),
       ),

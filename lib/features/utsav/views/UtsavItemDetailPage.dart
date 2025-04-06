@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/listings/views/EnquiryPage.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 import '../models/UtsavVoucher.dart';
@@ -43,6 +45,8 @@ class UtsavItemDetailPage extends StatelessWidget {
 
                     // Status bar with voucher information
                     _buildStatusBar(),
+
+                    _buildCallDescription(context),
 
                     // Available vouchers section
                     _buildVouchersSection(context),
@@ -162,9 +166,7 @@ class UtsavItemDetailPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             location,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
+            style: AppTextStyles.regular14.copyWith(
               color: Colors.grey,
             ),
           ),
@@ -306,7 +308,7 @@ class UtsavItemDetailPage extends StatelessWidget {
                       'Details',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFFEF3340),
+                        color: Color(0xFF4976C2),
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -316,33 +318,49 @@ class UtsavItemDetailPage extends StatelessWidget {
             ),
 
             // Right side with claim button
-            SizedBox(
-              height: 40,
-              child: ElevatedButton(
-                onPressed: () {
-                  _handleClaimVoucher(context, isFree, price);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEF3340),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 0,
-                  ),
-                ),
-                child: const Text(
-                  'Claim',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 15,
-                  ),
+            ElevatedButton(
+              onPressed: () {
+                _handleClaimVoucher(context, isFree, price);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFEF3340),
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
+                elevation: 0,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
                 ),
               ),
-            ),
+              child: const Text('Claim'),
+            )
+            // SizedBox(
+            //   height: 40,
+            //   child: ElevatedButton(
+            //     onPressed: () {
+            //       _handleClaimVoucher(context, isFree, price);
+            //     },
+            //     style: ElevatedButton.styleFrom(
+            //       backgroundColor: const Color(0xFFEF3340),
+            //       foregroundColor: Colors.white,
+            //       elevation: 0,
+            //       shape: RoundedRectangleBorder(
+            //         borderRadius: BorderRadius.circular(20),
+            //       ),
+            //       padding: const EdgeInsets.symmetric(
+            //         horizontal: 24,
+            //         vertical: 0,
+            //       ),
+            //     ),
+            //     child: const Text(
+            //       'Claim',
+            //       style: TextStyle(
+            //         fontWeight: FontWeight.w500,
+            //         fontSize: 15,
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),
@@ -615,6 +633,91 @@ class UtsavItemDetailPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildCallDescription(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0F9D58),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(30),
+                      bottomLeft: Radius.circular(30)),
+                ),
+                elevation: 0,
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.call, size: 16),
+                  SizedBox(width: 8),
+                  Text('Call'),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => const EnquiryPage(
+                            clinicName: 'Jiva Ayurvedic Clinic',
+                            category: 'Ayurvedic',
+                            subCategory: 'Clinic',
+                          )),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFBC02D),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                elevation: 0,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                ),
+              ),
+              child: const Text('Enquiry'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () {},
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF4976C2),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(30),
+                      bottomRight: Radius.circular(30)),
+                ),
+                elevation: 0,
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.directions, size: 16),
+                  SizedBox(width: 8),
+                  Text('Direction'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/comments/comments.dart';
 import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
 import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
+import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 import 'package:myapp/features/postDetail/widgets/SimpleReadMoreWidget.dart';
 
 enum PostMediaType {
@@ -53,6 +55,76 @@ class PostCardWidget extends StatefulWidget {
     this.isFollowing = false,
     this.onFollowChanged,
   });
+
+  /// Builds a post detail view with zoom and animations
+  ///
+  /// This static method can be used to create a post detail view with animations
+  /// when transitioning between feed and detail views.
+  static Widget buildPostDetailView({
+    required BuildContext context,
+    required Map<String, Object> postDetail,
+    required bool showingPostDetail,
+    required bool isPostDetailExiting,
+    required bool Function(String) isFollowingCallback,
+    required Function(String, bool) handleFollowChangedCallback,
+    required VoidCallback onDetailBackPressed,
+    required AnimationController transitionController,
+  }) {
+    if (!showingPostDetail) return const SizedBox.shrink();
+
+    final String username = postDetail['username'] as String;
+
+    // Use TweenAnimationBuilder for a more controlled initial animation when opening
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.95, end: 1.0),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      builder: (context, scale, child) {
+        // Only apply the scale animation when opening, not when closing
+        final effectiveScale = isPostDetailExiting ? 0.9 : scale;
+
+        return AnimatedOpacity(
+          opacity: isPostDetailExiting ? 0.0 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          child: Transform.scale(
+            scale: effectiveScale,
+            child: Material(
+              color: Colors.white,
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                left: false,
+                right: false,
+                child: PostDetailPageWithZoom(
+                  key: const ValueKey('detail-page'),
+                  username: username,
+                  followers: '15k',
+                  postImage: postDetail['postImage'] as String,
+                  profileImage: postDetail['profileImage'] as String,
+                  description: postDetail['description'] as String,
+                  location: 'Location',
+                  mediaType: postDetail.containsKey('mediaType')
+                      ? postDetail['mediaType'] as PostMediaType
+                      : PostMediaType.image,
+                  videoPath: postDetail.containsKey('videoPath')
+                      ? postDetail['videoPath'] as String
+                      : '',
+                  additionalImages: postDetail.containsKey('additionalImages')
+                      ? (postDetail['additionalImages'] as List<String>)
+                      : [],
+                  isFollowing: isFollowingCallback(username),
+                  onFollowChanged: (isFollowing) =>
+                      handleFollowChangedCallback(username, isFollowing),
+                  onBack: onDetailBackPressed,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   State<PostCardWidget> createState() => _PostCardWidgetState();
@@ -257,11 +329,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       child: SimpleReadMoreWidget(
                         text: widget.description,
                         trimLines: 3,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.4,
-                          fontFamily: 'FacebookSans',
-                        ),
+                        style: AppTextStyles.medium15,
                         trimExpandedButtonStyle: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -344,10 +412,10 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 GestureDetector(
                   onTap: widget.onTap,
                   child: CircleAvatar(
-                    radius: 24,
-                    backgroundColor: const Color(0xFFED3237),
+                    radius: 18,
+                    backgroundColor: Colors.transparent,
                     child: CircleAvatar(
-                      radius: 22,
+                      radius: 18,
                       backgroundImage: AssetImage(widget.profileImage),
                     ),
                   ),
@@ -360,11 +428,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   children: [
                     Text(
                       widget.username,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        fontFamily: 'FacebookSans',
-                      ),
+                      style: AppTextStyles.bold16,
                     ),
                     Text(
                       widget.date,
@@ -386,10 +450,12 @@ class _PostCardWidgetState extends State<PostCardWidget>
               widget.onFollowChanged?.call(!widget.isFollowing);
             },
             style: OutlinedButton.styleFrom(
-              foregroundColor: widget.isFollowing ? Colors.white : Colors.black,
-              backgroundColor:
-                  widget.isFollowing ? Colors.black : Colors.transparent,
-              side: const BorderSide(color: Colors.black),
+              foregroundColor:
+                  widget.isFollowing ? Colors.white : const Color(0xFF4976C2),
+              backgroundColor: widget.isFollowing
+                  ? const Color(0xFF4976C2)
+                  : Colors.transparent,
+              side: const BorderSide(color: Color(0xFF4976C2)),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(7),
               ),
@@ -398,23 +464,101 @@ class _PostCardWidgetState extends State<PostCardWidget>
             ),
             child: Text(
               widget.isFollowing ? 'Following' : 'Follow',
-              style: TextStyle(
-                fontFamily: 'FacebookSans',
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: widget.isFollowing ? Colors.white : Colors.black,
+              style: AppTextStyles.semiBold14.copyWith(
+                color:
+                    widget.isFollowing ? Colors.white : const Color(0xFF4976C2),
               ),
             ),
           ),
           const SizedBox(width: 8),
 
           // More options icon
-          const Icon(
-            Icons.more_vert,
-            size: 24,
-            color: Colors.black,
+          PopupMenuButton<String>(
+            icon: const Icon(
+              Icons.more_vert,
+              size: 24,
+              color: Colors.black,
+            ),
+            onSelected: (value) {
+              if (value == 'report') {
+                _showReportDialog(context);
+              }
+            },
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: Color(0xFFEAEAEA), width: 1.5),
+            ),
+            elevation: 4,
+            position: PopupMenuPosition.under,
+            color: Colors.white,
+            itemBuilder: (context) => [
+              const PopupMenuItem<String>(
+                value: 'report',
+                child: Row(
+                  children: [
+                    Icon(Icons.flag_outlined, color: Colors.red, size: 20),
+                    SizedBox(width: 8),
+                    Text('Report', style: TextStyle(fontSize: 14)),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showReportDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Report Post'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Why are you reporting this post?'),
+              const SizedBox(height: 16),
+              _buildReportOption(context, 'Inappropriate content'),
+              _buildReportOption(context, 'Spam'),
+              _buildReportOption(context, 'Harassment'),
+              _buildReportOption(context, 'False information'),
+              _buildReportOption(context, 'I just don\'t like it'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildReportOption(BuildContext context, String option) {
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Post reported for: $option'),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Row(
+          children: [
+            Icon(Icons.circle_outlined, size: 16, color: Colors.grey[600]),
+            const SizedBox(width: 12),
+            Text(option),
+          ],
+        ),
       ),
     );
   }
@@ -422,19 +566,23 @@ class _PostCardWidgetState extends State<PostCardWidget>
   Widget _buildPostMedia(BuildContext context) {
     switch (widget.mediaType) {
       case PostMediaType.video:
-        return SizedBox(
+        return Container(
           height: 300,
+          decoration: const BoxDecoration(color: Colors.black),
           width: double.infinity,
           child: Stack(
             children: [
               // Main video
-              VideoPostWidget(
-                videoPath: widget.videoPath!,
-                thumbnailPath: widget.postImage,
-                onDoubleTap: _doubleTapLike,
-                onTap: widget.onTap,
-                autoPlay: true,
-                openVideoFrom: OpenVideoFrom.mainPage,
+              Align(
+                alignment: Alignment.center,
+                child: VideoPostWidget(
+                  videoPath: widget.videoPath!,
+                  thumbnailPath: widget.postImage,
+                  onDoubleTap: _doubleTapLike,
+                  onTap: widget.onTap,
+                  autoPlay: true,
+                  openVideoFrom: OpenVideoFrom.mainPage,
+                ),
               ),
 
               // Zoom indicator
@@ -605,18 +753,6 @@ class _PostCardWidgetState extends State<PostCardWidget>
           ),
 
           const Spacer(),
-
-          // Media type indicator
-          if (widget.mediaType == PostMediaType.video)
-            const Padding(
-              padding: EdgeInsets.only(right: 12.0),
-              child: Icon(Icons.videocam, color: Colors.grey, size: 20),
-            )
-          else if (widget.mediaType == PostMediaType.multiImage)
-            const Padding(
-              padding: EdgeInsets.only(right: 12.0),
-              child: Icon(Icons.photo_library, color: Colors.grey, size: 20),
-            ),
 
           // Bookmark button
           GestureDetector(

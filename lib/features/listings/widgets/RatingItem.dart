@@ -67,7 +67,17 @@ class RatingItem extends StatelessWidget {
             ),
           ],
         ),
-      )
+      ),
+      // const Spacer(),
+      const SizedBox(width: 10),
+      Text(
+        '201 Followers',
+        style: TextStyle(
+          color: Colors.red[600],
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     ]);
   }
 }

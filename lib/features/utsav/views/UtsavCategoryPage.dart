@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 import '../models/UtsavCategory.dart';
@@ -37,11 +38,12 @@ class UtsavCategoryPage extends StatelessWidget {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const SizedBox(height: 10),
                         _buildBannerAd(),
                         const SizedBox(height: 10),
                         const Divider(
                           height: 1,
-                          color: Color(0xFFCCCCCC),
+                          color: Color(0xFFEEEEEE),
                           indent: 16,
                           endIndent: 16,
                         ),
@@ -120,8 +122,8 @@ class UtsavCategoryPage extends StatelessWidget {
                   height: 200,
                   width: double.infinity,
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(12),
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(12),
                     ),
                     child: Image.asset(
                       'assets/images/post_image.png',
@@ -228,7 +230,7 @@ class UtsavCategoryPage extends StatelessWidget {
 
             // Listing details
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.only(right: 12, top: 12, bottom: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -263,11 +265,14 @@ class UtsavCategoryPage extends StatelessWidget {
                     children: [
                       Stack(
                         children: [
-                          Image.asset(
-                            'assets/images/utsav/banners/discount_offer.png',
-                            fit: BoxFit.cover,
-                            width: 200,
-                            height: 33,
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.asset(
+                              'assets/images/utsav/banners/discount_offer.png',
+                              fit: BoxFit.cover,
+                              width: 200,
+                              height: 33,
+                            ),
                           ),
                           const Positioned(
                             top: 10,
@@ -312,10 +317,7 @@ class UtsavCategoryPage extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(
-              height: 1,
-              color: Color(0xFFCCCCCC),
-            ),
+            const CommonDivider(),
           ],
         ),
       ),

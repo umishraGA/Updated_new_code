@@ -1,16 +1,34 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
+import 'package:myapp/features/listings/widgets/GalleryGrid.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
+import 'package:myapp/features/utsav/widgets/TermsConditionsBottomSheet.dart';
 
 import '../models/event_model.dart';
 import 'ticket_options_screen.dart';
 
-class EventDetailScreen extends StatelessWidget {
+class EventDetailScreen extends StatefulWidget {
   final Event event;
 
   const EventDetailScreen({
     super.key,
     required this.event,
   });
+
+  @override
+  State<EventDetailScreen> createState() => _EventDetailScreenState();
+}
+
+class _EventDetailScreenState extends State<EventDetailScreen> {
+  var _showFullDescription = false;
+
+  final String _fullDescription =
+      'Lorem ipsum is a pseudo-Latin text used in web design, typography, layout, and printing in place of English to emphasise design elements over content. It\'s also called placeholder (or filler) text. It\'s a convenient tool for mockups. It helps to outline the visual elements of a document or presentation, eg typography, font, or layout. Lorem ipsum is mostly a part of a Latin text by the classical author and philosopher Cicero. Its words and letters have been changed by addition or removal, so to deliberately render its content nonsensical; it\'s not genuine, correct, or comprehensible Latin anymore.';
+
+  final String _shortenedDescription =
+      'Lorem ipsum is a pseudo-Latin text used in web design, typography, layout, and printing in place of English to emphasise design elements over content. It\'s also called placeholder (or filler) text. It\'s a convenient tool for mockups. It helps to outline the visual elements of a document or presentation, eg typography, font ';
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +44,7 @@ class EventDetailScreen extends StatelessWidget {
               children: [
                 const AppHeader(title: "Event Details"),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   width: double.infinity,
                   height: 231,
                   child: ClipRRect(
@@ -36,6 +54,7 @@ class EventDetailScreen extends StatelessWidget {
                         fit: BoxFit.cover,
                       )),
                 ),
+                const SizedBox(height: 10),
 
                 // Event Basic Info Card
                 Container(
@@ -95,7 +114,7 @@ class EventDetailScreen extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               minimumSize: Size.zero,
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              foregroundColor: Colors.red,
+                              foregroundColor: const Color(0xFF4976C2),
                             ),
                             child: const Text(
                               'Get Direction',
@@ -173,8 +192,7 @@ class EventDetailScreen extends StatelessWidget {
 
                 const SizedBox(height: 23),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // About the Event
                 Container(
@@ -186,32 +204,35 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'About the Event',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       const SizedBox(height: 8),
                       RichText(
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w400,
-                            height: 2,
+                        text: TextSpan(
+                          style: AppTextStyles.medium14.copyWith(
+                            color: Colors.black87,
                           ),
                           children: [
                             TextSpan(
-                              text:
-                                  'Lorem ipsum is a pseudo-Latin text used in web design, typography, layout, and printing in place of English to emphasise design elements over content. It\'s also called placeholder (or filler) text. It\'s a convenient tool for mockups. It helps to outline the visual elements of a document or presentation, eg typography, font ',
+                              text: _showFullDescription
+                                  ? _fullDescription
+                                  : _shortenedDescription,
                             ),
                             TextSpan(
-                              text: 'Read More',
-                              style: TextStyle(
-                                color: Colors.red,
+                              text: _showFullDescription
+                                  ? ' Read Less'
+                                  : ' Read More',
+                              style: const TextStyle(
+                                color: Color(0xFF4976C2),
                                 fontWeight: FontWeight.w500,
                               ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  setState(() {
+                                    _showFullDescription =
+                                        !_showFullDescription;
+                                  });
+                                },
                             ),
                           ],
                         ),
@@ -220,8 +241,7 @@ class EventDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+                const CommonDivider(),
 
                 // Artist
                 Container(
@@ -233,11 +253,7 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Artist',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       const SizedBox(height: 12),
                       Column(
@@ -267,18 +283,12 @@ class EventDetailScreen extends StatelessWidget {
                             children: [
                               Text(
                                 'Shriya Ghoshal',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTextStyles.medium15,
                               ),
                               SizedBox(height: 4),
                               Text(
                                 'Singer',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                                style: AppTextStyles.medium15,
                               ),
                             ],
                           ),
@@ -288,128 +298,132 @@ class EventDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+                const CommonDivider(),
+                const SizedBox(height: 16),
 
                 // Gallery
                 Container(
                   width: double.infinity,
                   color: Colors.white,
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Gallery',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       // Custom gallery layout as per image
-                      Row(
-                        children: [
-                          // Left large image
-                          Expanded(
-                            flex: 1,
-                            child: Column(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: AspectRatio(
-                                    aspectRatio: 1,
-                                    child: Image.asset(
-                                      'assets/images/events/featured_event_img.png',
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        return Container(
-                                          color: Colors.grey[300],
-                                          child:
-                                              const Icon(Icons.image, size: 40),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: AspectRatio(
-                                    aspectRatio: 1,
-                                    child: Image.asset(
-                                      'assets/images/events/carnival_banner.png',
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        return Container(
-                                          color: Colors.grey[300],
-                                          child:
-                                              const Icon(Icons.image, size: 40),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Right column
-                          Expanded(
-                            flex: 1,
-                            child: Column(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: AspectRatio(
-                                    aspectRatio: 16 / 9,
-                                    child: Image.asset(
-                                      'assets/images/events/artist.png',
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        return Container(
-                                          color: Colors.grey[300],
-                                          child:
-                                              const Icon(Icons.image, size: 40),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: AspectRatio(
-                                    aspectRatio: 11 / 16,
-                                    child: Image.asset(
-                                      'assets/images/events/featured_event_img.png',
-                                      fit: BoxFit.cover,
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                        return Container(
-                                          color: Colors.grey[300],
-                                          child:
-                                              const Icon(Icons.image, size: 40),
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                      GalleryGrid(
+                        images: [
+                          'assets/images/events/featured_event_img.png',
+                          'assets/images/events/featured_event_img.png',
+                          'assets/images/events/featured_event_img.png',
+                          'assets/images/events/featured_event_img.png',
                         ],
-                      ),
+                        padding: EdgeInsets.all(0),
+                      )
+                      // Row(
+                      //   children: [
+                      //     // Left large image
+                      //     Expanded(
+                      //       flex: 1,
+                      //       child: Column(
+                      //         children: [
+                      //           ClipRRect(
+                      //             borderRadius: BorderRadius.circular(8),
+                      //             child: AspectRatio(
+                      //               aspectRatio: 1,
+                      //               child: Image.asset(
+                      //                 'assets/images/events/featured_event_img.png',
+                      //                 fit: BoxFit.cover,
+                      //                 errorBuilder:
+                      //                     (context, error, stackTrace) {
+                      //                   return Container(
+                      //                     color: Colors.grey[300],
+                      //                     child:
+                      //                         const Icon(Icons.image, size: 40),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //           const SizedBox(height: 8),
+                      //           ClipRRect(
+                      //             borderRadius: BorderRadius.circular(8),
+                      //             child: AspectRatio(
+                      //               aspectRatio: 1,
+                      //               child: Image.asset(
+                      //                 'assets/images/events/carnival_banner.png',
+                      //                 fit: BoxFit.cover,
+                      //                 errorBuilder:
+                      //                     (context, error, stackTrace) {
+                      //                   return Container(
+                      //                     color: Colors.grey[300],
+                      //                     child:
+                      //                         const Icon(Icons.image, size: 40),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //     const SizedBox(width: 8),
+                      //     // Right column
+                      //     Expanded(
+                      //       flex: 1,
+                      //       child: Column(
+                      //         children: [
+                      //           ClipRRect(
+                      //             borderRadius: BorderRadius.circular(8),
+                      //             child: AspectRatio(
+                      //               aspectRatio: 16 / 9,
+                      //               child: Image.asset(
+                      //                 'assets/images/events/artist.png',
+                      //                 fit: BoxFit.cover,
+                      //                 errorBuilder:
+                      //                     (context, error, stackTrace) {
+                      //                   return Container(
+                      //                     color: Colors.grey[300],
+                      //                     child:
+                      //                         const Icon(Icons.image, size: 40),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //           const SizedBox(height: 8),
+                      //           ClipRRect(
+                      //             borderRadius: BorderRadius.circular(8),
+                      //             child: AspectRatio(
+                      //               aspectRatio: 11 / 16,
+                      //               child: Image.asset(
+                      //                 'assets/images/events/featured_event_img.png',
+                      //                 fit: BoxFit.cover,
+                      //                 errorBuilder:
+                      //                     (context, error, stackTrace) {
+                      //                   return Container(
+                      //                     color: Colors.grey[300],
+                      //                     child:
+                      //                         const Icon(Icons.image, size: 40),
+                      //                   );
+                      //                 },
+                      //               ),
+                      //             ),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ],
+                      // ),
                     ],
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+                const CommonDivider(),
 
                 // Organizer
                 Container(
@@ -421,26 +435,18 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Organizer',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Happening Bazar',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: AppTextStyles.medium15,
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // Social Media
                 Container(
@@ -452,11 +458,7 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       const Text(
                         'Social Media',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -511,8 +513,7 @@ class EventDetailScreen extends StatelessWidget {
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // Website
                 Container(
@@ -524,26 +525,18 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Website',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       SizedBox(height: 8),
                       Text(
                         'https://www.happeningbazar.com/',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
+                        style: AppTextStyles.medium15,
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // Email
                 Container(
@@ -555,26 +548,18 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Email',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       SizedBox(height: 8),
                       Text(
                         'events@happeningbazar.com',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
+                        style: AppTextStyles.medium15,
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // Contact
                 Container(
@@ -586,46 +571,45 @@ class EventDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         'Contact',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
+                        style: AppTextStyles.bold16,
                       ),
                       SizedBox(height: 8),
                       Text(
                         '9655745696',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
+                        style: AppTextStyles.medium15,
                       ),
                     ],
                   ),
                 ),
 
-                const Divider(
-                    height: 1, thickness: 1, color: Color(0xFF909090)),
+                const CommonDivider(),
 
                 // Terms & Conditions
                 Container(
                   width: double.infinity,
                   color: Colors.white,
                   padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Terms & Conditions',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
+                  child: GestureDetector(
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (BuildContext context) =>
+                            const TermsConditionsBottomSheet(),
+                      );
+                    },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Terms & Conditions',
+                          style: AppTextStyles.bold16,
                         ),
-                      ),
-                      Icon(Icons.arrow_forward_ios,
-                          size: 16, color: Colors.grey[700]),
-                    ],
+                        Icon(Icons.arrow_forward_ios,
+                            size: 16, color: Colors.grey[700]),
+                      ],
+                    ),
                   ),
                 ),
 
@@ -655,28 +639,28 @@ class EventDetailScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '₹${event.price.toInt()}',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFFC6E30),
-                    ),
-                  ),
+                        '₹${widget.event.price.toInt()}',
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFC6E30),
+                        ),
+                      ),
                   ElevatedButton(
                     onPressed: () {
-                      // Navigate to ticket options screen
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              TicketOptionsScreen(event: event),
+                              TicketOptionsScreen(event: widget.event),
                         ),
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
+                      backgroundColor: const Color(0xFFE54B4D),
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 32, vertical: 10),
+                          horizontal: 32, vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -684,13 +668,13 @@ class EventDetailScreen extends StatelessWidget {
                     child: const Text(
                       'Book Now',
                       style: TextStyle(
-                        fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontSize: 16,
                       ),
                     ),
                   ),
-                ],
+                 
+                 ],
               ),
             ),
           ),

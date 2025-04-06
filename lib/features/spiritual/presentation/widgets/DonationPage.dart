@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 
 class DonationPage extends StatelessWidget {
   final String? imagePath;
@@ -28,11 +30,7 @@ class DonationPage extends StatelessWidget {
           // Donation options text
           const Text(
             'There are several options to make a donation to Shree Siddhivinayak Ganapati Temple(Prabhadevi) Trust like Cheques & Demand Drafts, Cash Cards, Credit Cards, Debit Cards and Internet Banking (Net Banking).',
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: Colors.black87,
-            ),
+            style: AppTextStyles.medium15,
           ),
 
           const SizedBox(height: 20),
@@ -40,11 +38,7 @@ class DonationPage extends StatelessWidget {
           // Cash donation instructions
           const Text(
             'Please deposit Cash in the Hundis which have been kept all over the Temple premises or pay them at the Pooja Booking Counter inside the temple premises or at the Accounts Office (Donation Dept) on the 4th Floor. Do not hand over cash to any person. Cheques, Demand Drafts and Pay Orders in ANY CURRENCY have to be made in favour of Shree Siddhivinayak Ganapati Temple Trust and handed over at the Pooja Booking Counter inside the temple premises or at the Accounts Office (Donation Dept) on the 4th Floor. The Office will issue a donation receipt.',
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: Colors.black87,
-            ),
+            style: AppTextStyles.medium15,
           ),
 
           const SizedBox(height: 24),
@@ -146,10 +140,6 @@ class DonationPage extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return const Divider(
-      height: 1,
-      thickness: 1,
-      color: Color(0xFFEEEEEE),
-    );
+    return const CommonDivider();
   }
 }

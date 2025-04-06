@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/core/theme/AppTextStyles.dart';
+import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
 
 import 'temple_detail_screen.dart';
@@ -35,7 +37,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
             // Divider
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+              child: const CommonDivider(),
             ),
 
             // Temple listings
@@ -82,46 +84,52 @@ class _TemplesScreenState extends State<TemplesScreen> {
             ],
           ),
           child: Row(
-            children: [
-              const Expanded(
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Search for temple',
-                    hintStyle: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 16,
-                    ),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 15,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: true,
-                    fillColor: Colors.white,
+                    children: [
+                      const Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(8),
+                            bottomLeft: Radius.circular(8),
+                          ),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              hintText: 'Search for temple',
+                              hintStyle: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                              ),
+                              isDense: true,
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 15,
+                              ),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              filled: true,
+                              fillColor: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.horizontal(
+                            right: Radius.circular(8),
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(
+                            Icons.search,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              Container(
-                width: 50,
-                height: 50,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF5F5F5),
-                  borderRadius: BorderRadius.horizontal(
-                    right: Radius.circular(8),
-                  ),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.search,
-                    color: Colors.grey,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -232,7 +240,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
                 const SizedBox(height: 12),
 
                 // Temple info
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     // Temple name and location
@@ -243,13 +251,12 @@ class _TemplesScreenState extends State<TemplesScreen> {
                           children: [
                             Text(
                               'Ayodhya',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                              style: AppTextStyles.bold16.copyWith(
+                                color: Colors.black,
                               ),
                             ),
-                            SizedBox(width: 4),
-                            Icon(
+                            const SizedBox(width: 4),
+                            const Icon(
                               Icons.verified,
                               color: Colors.green,
                               size: 16,
@@ -258,8 +265,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
                         ),
                         Text(
                           'Uttar Pradesh',
-                          style: TextStyle(
-                            fontSize: 14,
+                          style: AppTextStyles.medium14.copyWith(
                             color: Colors.grey,
                           ),
                         ),
@@ -271,10 +277,8 @@ class _TemplesScreenState extends State<TemplesScreen> {
                       children: [
                         Text(
                           '10.1k Followers',
-                          style: TextStyle(
-                            fontSize: 14,
+                          style: AppTextStyles.medium15.copyWith(
                             color: Colors.red,
-                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -287,8 +291,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
                 // Temple description - expanded or collapsed based on state
                 Text(
                   fullDescription,
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: AppTextStyles.medium15.copyWith(
                     color: Colors.black87,
                     height: 1.3,
                   ),
@@ -323,7 +326,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
           // Divider between temple listings
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+            child: const CommonDivider(),
           ),
         ],
       ),
