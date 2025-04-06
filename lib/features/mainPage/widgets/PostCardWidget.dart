@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/comments/comments.dart';
 import 'package:myapp/features/mainPage/data/open_video_from.dart';
@@ -707,12 +708,12 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 Text(
                   _likeCount.toString(),
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                     fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
                         ? _getReactionColor(_selectedReaction!)
-                        : Colors.black,
+                        : Colors.grey[600],
                   ),
                 ),
               ],
@@ -726,18 +727,19 @@ class _PostCardWidgetState extends State<PostCardWidget>
                 _showComments(context, widget.postImage.hashCode.toString()),
             child: Row(
               children: [
-                Image.asset(
-                  'assets/images/comment.png',
-                  width: 24,
-                  height: 24,
+                Icon(
+                  MdiIcons.commentTextMultipleOutline,
+                  size: 26,
+                  color: Colors.grey[600],
                 ),
                 const SizedBox(width: 4),
                 Text(
                   _commentCount.toString(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                     fontFamily: 'FacebookSans',
+                    color: Colors.grey[600],
                   ),
                 ),
               ],
@@ -746,21 +748,20 @@ class _PostCardWidgetState extends State<PostCardWidget>
           const SizedBox(width: 16),
 
           // Share button - using Icon for consistency
-          Image.asset(
-            'assets/images/share.png',
-            width: 22,
-            height: 24,
+          Icon(
+            MdiIcons.shareOutline,
+            size: 26,
+            color: Colors.grey[600],
           ),
-
           const Spacer(),
 
           // Bookmark button
           GestureDetector(
             onTap: _toggleBookmark,
             child: Icon(
-              _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-              color: Colors.black,
-              size: 24,
+              _isBookmarked ? MdiIcons.bookmark : MdiIcons.bookmarkOutline,
+              color: Colors.grey[600],
+              size: 26,
             ),
           ),
         ],
@@ -771,9 +772,9 @@ class _PostCardWidgetState extends State<PostCardWidget>
   Widget _buildReactionIcon() {
     if (_selectedReaction == null) {
       return Icon(
-        _isLiked ? Icons.favorite : Icons.favorite_border,
-        color: _isLiked ? Colors.red : Colors.black,
-        size: 32,
+        _isLiked ? MdiIcons.heart : MdiIcons.heartOutline,
+        color: _isLiked ? Colors.red : Colors.grey[600],
+        size: 26,
       );
     }
 
@@ -795,7 +796,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
         return Icon(
           _isLiked ? Icons.favorite : Icons.favorite_border,
           color: _isLiked ? Colors.red : Theme.of(context).colorScheme.primary,
-          size: 32,
+          size: 26,
         );
     }
   }

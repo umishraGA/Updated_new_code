@@ -19,7 +19,12 @@ class TopAppBarCustom extends StatelessWidget {
   final bool isVisibleSearchBar;
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: () {
+        // Dismiss keyboard when tapping on the app bar
+        FocusScope.of(context).unfocus();
+      },
+      child: Container(
         decoration: BoxDecoration(
           color: color, // Red background
           borderRadius: const BorderRadius.only(
@@ -157,7 +162,9 @@ class TopAppBarCustom extends StatelessWidget {
                 ),
               )
           ],
-        ));
+        ),
+      ),
+    );
   }
 
   void _navigateToLocationSearch(BuildContext context) {
@@ -220,35 +227,43 @@ class _SearchFieldWithAnimatedHintState
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.centerLeft,
-      children: [
-        // The actual text field
-        TextField(
-          controller: _controller,
-          focusNode: _focusNode,
-          decoration: const InputDecoration(
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 15,
+    return GestureDetector(
+      onTap: () {
+        // Unfocus the text field when tapping outside
+        if (_focusNode.hasFocus) {
+          _focusNode.unfocus();
+        }
+      },
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          // The actual text field
+          TextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            decoration: const InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 15,
+              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: true,
+              fillColor: Colors.white,
             ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            filled: true,
-            fillColor: Colors.white,
           ),
-        ),
 
-        // Animated hint text overlay
-        // Only visible when text field is empty
-        if (_isTextFieldEmpty)
-          const Positioned(
-            left: 16,
-            child: AnimatedSearchHint(),
-          ),
-      ],
+          // Animated hint text overlay
+          // Only visible when text field is empty
+          if (_isTextFieldEmpty)
+            const Positioned(
+              left: 16,
+              child: AnimatedSearchHint(),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:myapp/core/services/orientation_service.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/comments/comments.dart';
@@ -332,7 +333,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
   Widget _buildReactionIcon() {
     if (_selectedReaction == null) {
       return Icon(
-        _isLiked ? Icons.favorite : Icons.favorite_border,
+        _isLiked ? MdiIcons.heart : MdiIcons.heartOutline,
         color: _isLiked ? Colors.red : Colors.white,
         size: 32,
       );
@@ -536,7 +537,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                 Text(
                   _likeCount.toString(),
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                     fontFamily: 'FacebookSans',
                     color: _selectedReaction != null
@@ -554,17 +555,16 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             onTap: () => _showComments(context, postId),
             child: Row(
               children: [
-                Image.asset(
-                  'assets/images/comment.png',
-                  width: 28,
-                  height: 28,
+                Icon(
+                  MdiIcons.commentTextMultipleOutline,
+                  size: 26,
                   color: Colors.white,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   _commentCount.toString(),
                   style: const TextStyle(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 16,
                     fontFamily: 'FacebookSans',
                     color: Colors.white,
@@ -576,10 +576,10 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
           const SizedBox(width: 16),
 
           // Share button
-          Image.asset(
-            "assets/images/share.png",
-            width: 24,
-            height: 24,
+          Icon(
+            MdiIcons.shareOutline,
+            size: 26,
+            color: Colors.white,
           ),
 
           const Spacer(),
@@ -588,9 +588,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
           GestureDetector(
             onTap: _toggleBookmark,
             child: Icon(
-              _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+              _isBookmarked ? MdiIcons.bookmark : MdiIcons.bookmarkOutline,
               color: Colors.white,
-              size: 24,
+              size: 26,
             ),
           ),
         ],

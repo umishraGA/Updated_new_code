@@ -3,9 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../mainPage/MainPage.dart';
-import 'forgot_password_screen.dart';
 import 'mobile_verification_screen.dart';
 import 'otp_verification_screen.dart';
+import 'reset_password_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -528,7 +528,11 @@ class _SignInScreenState extends State<SignInScreen>
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  const ForgotPasswordScreen(),
+                                                  ResetPasswordScreen(
+                                                email: _tabController.index == 1
+                                                    ? _emailController.text
+                                                    : null,
+                                              ),
                                             ),
                                           );
                                         },
