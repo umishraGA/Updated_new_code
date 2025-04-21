@@ -27,6 +27,7 @@ class _AartiChalisaScreenState extends State<AartiChalisaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -42,13 +43,13 @@ class _AartiChalisaScreenState extends State<AartiChalisaScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Ram Navami Banner
-                    const Bannercorousal(
+                    Bannercorousal(
                       imagePaths: [
                         'assets/images/spiritual/ram_navmi.png',
                         'assets/images/spiritual/ram_navmi.png',
                         'assets/images/spiritual/ram_navmi.png',
                       ],
-                      height: 160,
+                      height: isTablet ? 360 : 160,
                       // viewportFraction: 0.93,
                       margin: EdgeInsets.symmetric(horizontal: 16),
                     ),

@@ -77,6 +77,14 @@ class CustomBottomNavBar extends StatelessWidget {
                   onTap: () => onItemTapped(4),
                 ),
               ),
+              Expanded(
+                child: _buildNavItemWithIcon(
+                  icon: Icons.quiz,
+                  label: 'Quiz',
+                  isSelected: false,
+                  onTap: () => onItemTapped(5),
+                ),
+              ),
             ],
           ),
         ),
@@ -118,6 +126,45 @@ class CustomBottomNavBar extends StatelessWidget {
               icon,
               width: 24,
               height: 24,
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItemWithIcon({
+    required IconData icon,
+    required String label,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(30),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 24,
+              color: Colors.white,
             ),
             const SizedBox(height: 4),
             FittedBox(

@@ -286,6 +286,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final String postId = widget.postImage.hashCode.toString();
+    final bool isTablet = MediaQuery.of(context).size.width >= 600;
 
     return GestureDetector(
       onTap: () {
@@ -345,14 +346,17 @@ class _PostCardWidgetState extends State<PostCardWidget>
                   Container(
                     margin: const EdgeInsets.only(top: 8, bottom: 8),
                     width: double.infinity,
-                    height: widget.mediaType == PostMediaType.video ? 250 : 300,
+                    height: (switch (widget.mediaType) {
+                      PostMediaType.video => isTablet ? 400 : 250,
+                      _ => isTablet ? 600 : 300,
+                    }),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           // Media content based on type
-                          _buildPostMedia(context),
+                          _buildPostMedia(context, isTablet),
 
                           // Animated heart overlay on double tap with improved animation
                           if (_showBigHeart)
@@ -570,11 +574,11 @@ class _PostCardWidgetState extends State<PostCardWidget>
     );
   }
 
-  Widget _buildPostMedia(BuildContext context) {
+  Widget _buildPostMedia(BuildContext context, bool isTablet) {
     switch (widget.mediaType) {
       case PostMediaType.video:
         return Container(
-          height: 300,
+          height: isTablet ? 400 : 250,
           decoration: const BoxDecoration(color: Colors.black),
           width: double.infinity,
           child: Stack(
@@ -616,7 +620,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
         final allImages = [widget.postImage, ...?widget.additionalImages];
         return MultiImagePostWidget(
           imagePaths: allImages,
-          height: 300,
+          height: isTablet ? 600 : 300,
           onTap: (_) => widget.onTap?.call(),
           onDoubleTap: _doubleTapLike,
         );
@@ -624,7 +628,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
       default:
         // Using same structure as MultiImagePostWidget for consistency
         return SizedBox(
-          height: 300,
+          height: isTablet ? 600 : 300,
           width: double.infinity,
           child: Stack(
             children: [
@@ -647,7 +651,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
                           widget.postImage,
                           fit: BoxFit.fitWidth,
                           width: double.infinity,
-                          height: 300,
+                          height: isTablet ? 600 : 300,
                           gaplessPlayback: true,
                           errorBuilder: (context, error, stackTrace) {
                             return Container(

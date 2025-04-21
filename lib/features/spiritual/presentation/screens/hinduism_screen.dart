@@ -6,6 +6,7 @@ import 'package:myapp/common/navigation/custom_bottom_nav_bar.dart';
 import 'package:myapp/features/common/widgets/BannerCorousal.dart';
 import 'package:myapp/features/spiritual/presentation/screens/aarti_chalisa_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/articles_screen.dart';
+import 'package:myapp/features/spiritual/presentation/screens/festival_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/live_darshan_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/panchang_details_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/temples_screen.dart';
@@ -79,6 +80,8 @@ class _HinduismScreenState extends State<HinduismScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
       backgroundColor: Colors.white,
       extendBody: true, // Make body extend behind bottom navigation bar
@@ -316,7 +319,15 @@ class _HinduismScreenState extends State<HinduismScreen> {
                               'title': 'Festivals',
                               'imagePath':
                                   'assets/images/spiritual/festivals.png',
-                              'onTap': () {},
+                              'onTap': () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const FestivalScreen(),
+                                  ),
+                                );
+                              },
                             },
                             {
                               'title': 'Live Darshan',
@@ -410,15 +421,15 @@ class _HinduismScreenState extends State<HinduismScreen> {
                   ),
                 ),
 
-                const Bannercorousal(
-                  imagePaths: [
+                Bannercorousal(
+                  imagePaths: const [
                     'assets/images/spiritual/ram_navmi.png',
                     'assets/images/spiritual/ram_navmi.png',
                     'assets/images/spiritual/ram_navmi.png',
                   ],
-                  height: 160,
+                  height: isTablet ? 260 : 160,
                   // viewportFraction: 0.93,
-                  margin: EdgeInsets.symmetric(horizontal: 0),
+                  margin: const EdgeInsets.symmetric(horizontal: 0),
                 ),
 
                 Padding(
@@ -709,8 +720,11 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     final Color counterTextColor =
         _selectedTab == 0 ? Colors.white : Colors.black;
 
+    final isTablet = MediaQuery.of(context).size.width > 600;
+
     return Container(
-      height: 220,
+      height: isTablet ? 320 : 220,
+      width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.transparent,
@@ -737,16 +751,17 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                 _selectedTab == 0
                     ? 'assets/images/spiritual/ram.png'
                     : 'assets/images/spiritual/hanuman.png',
-                height: 220,
+                height: isTablet ? 320 : 220,
                 fit: BoxFit.fill,
+                width: double.infinity,
               ),
             ),
           ),
 
           // Counter section - right aligned
           Positioned(
-            right: 24,
-            bottom: 24,
+            right: isTablet ? 100 : 12,
+            bottom: isTablet ? 100 : 12,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [

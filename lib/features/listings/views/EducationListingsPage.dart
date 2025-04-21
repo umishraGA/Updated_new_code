@@ -9,6 +9,7 @@ class EducationListingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -26,7 +27,9 @@ class EducationListingsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     // Banner Carousel
-                    const Bannercorousal(),
+                    Bannercorousal(
+                      height: isTablet ? 360 : 160,
+                    ),
 
                     // Categories List
                     _buildCategoriesList(),

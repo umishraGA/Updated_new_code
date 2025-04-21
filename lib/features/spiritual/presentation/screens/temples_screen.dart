@@ -137,8 +137,9 @@ class _TemplesScreenState extends State<TemplesScreen> {
   }
 
   Widget _buildTempleCategories() {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return SizedBox(
-      height: 110,
+      height: isTablet ? 160 : 110,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
@@ -156,15 +157,16 @@ class _TemplesScreenState extends State<TemplesScreen> {
   }
 
   Widget _buildCategoryItem(String name, String imagePath) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Container(
-      width: 70,
+      width: isTablet ? 120 : 70,
       margin: const EdgeInsets.symmetric(horizontal: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 70,
-            height: 70,
+            width: isTablet ? 120 : 70,
+            height: isTablet ? 120 : 70,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
             ),
@@ -195,6 +197,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
     const String fullDescription =
         'A huge building has been constructed for satsang in the temple, in which 25000 people can sit together. The walls temple, in which 25000 people together. The walls of the temple are adorned with beautiful carvings depicting scenes from the Ramayana. The temple is a symbol of faith and devotion for millions of Hindus around the world. The grand structure features intricate architecture that blends traditional temple styles with modern engineering techniques. Visitors can explore the main sanctum, prayer halls, and surrounding gardens during visiting hours. Special ceremonies and rituals are performed during festivals and auspicious occasions.';
 
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -219,7 +222,7 @@ class _TemplesScreenState extends State<TemplesScreen> {
               children: [
                 // Temple image
                 Container(
-                  height: 160,
+                  height: isTablet ? 360 : 160,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/listings/views/EnquiryPage.dart';
 import 'package:myapp/features/utsav/widgets/AppHeader.dart';
+import 'package:myapp/features/utsav/widgets/TermsConditionsBottomSheet.dart';
 
 import '../models/UtsavVoucher.dart';
 import 'OrderSummaryPage.dart';
@@ -41,7 +42,7 @@ class UtsavItemDetailPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Main image and clinic info
-                    _buildClinicHeader(),
+                    _buildClinicHeader(context),
 
                     // Status bar with voucher information
                     _buildStatusBar(),
@@ -119,13 +120,14 @@ class UtsavItemDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildClinicHeader() {
+  Widget _buildClinicHeader(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Clinic image
         Container(
-          height: 250,
+          height: isTablet ? 360 : 250,
           width: double.infinity,
           margin: const EdgeInsets.symmetric(horizontal: 20),
           child: ClipRRect(
@@ -302,7 +304,13 @@ class UtsavItemDetailPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () {
-                      _showVoucherDetailsDialog(context);
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (BuildContext context) =>
+                            const TermsConditionsBottomSheet(),
+                      );
                     },
                     child: const Text(
                       'Details',

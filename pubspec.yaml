@@ -92,7 +92,9 @@ flutter:
     - assets/images/events/
     - assets/videos/
     - assets/audio/
+    - assets/audio/quiz/
     - assets/images/signin/
+    - assets/images/quiz/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

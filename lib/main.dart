@@ -154,6 +154,7 @@ class MyApp extends StatelessWidget {
             routes: {
               RouteManager.mainPage: (context) =>
                   showHome ? const MainPage() : const SignInScreen(),
+              // showHome ? const QuizScreen() : const SignInScreen(),
             },
             onGenerateRoute: RouteManager.generateRoute,
           ),

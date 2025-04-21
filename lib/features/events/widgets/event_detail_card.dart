@@ -16,6 +16,7 @@ class EventDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return LayoutBuilder(
       builder: (context, constraints) {
         return Column(
@@ -28,12 +29,12 @@ class EventDetailCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Image.asset(
                     event.imagePath,
-                    height: 184,
+                    height: isTablet ? 360 : 184,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        height: 184,
+                        height: isTablet ? 360 : 184,
                         color: Colors.grey[800],
                         width: double.infinity,
                         child: const Center(

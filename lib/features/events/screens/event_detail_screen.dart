@@ -32,6 +32,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: null,
@@ -46,7 +47,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   width: double.infinity,
-                  height: 231,
+                  height: isTablet ? 400 : 231,
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: Image.asset(
@@ -263,8 +264,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                             borderRadius: BorderRadius.circular(8),
                             child: Image.asset(
                               'assets/images/events/artist.png',
-                              width: 122,
-                              height: 171,
+                              width: isTablet ? 200 : 122,
+                              height: isTablet ? 250 : 171,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return Container(
@@ -639,13 +640,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                        '₹${widget.event.price.toInt()}',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFFC6E30),
-                        ),
-                      ),
+                    '₹${widget.event.price.toInt()}',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFFC6E30),
+                    ),
+                  ),
                   ElevatedButton(
                     onPressed: () {
                       Navigator.push(
@@ -673,8 +674,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       ),
                     ),
                   ),
-                 
-                 ],
+                ],
               ),
             ),
           ),

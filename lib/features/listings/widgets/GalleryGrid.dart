@@ -257,9 +257,11 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
                             _transformationControllers[index],
                         minScale: 0.5,
                         maxScale: 5.0, // Allow higher zoom level
-                        boundaryMargin: const EdgeInsets.all(
-                            double.infinity), // Allow panning beyond boundaries
-                        clipBehavior: Clip.none, // Don't clip during panning
+                        boundaryMargin: EdgeInsets
+                            .zero, // Prevent panning beyond boundaries
+                        clipBehavior: Clip.hardEdge, // Clip during panning
+                        constrained:
+                            true, // Constrain the child to the viewport
                         child: Image.asset(
                           widget.images[index],
                           fit: BoxFit.contain,
@@ -313,11 +315,10 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
 
                     // Right arrow (if not last image)
                     if (_currentIndex < widget.images.length - 1)
-                      GestureDetector(  
+                      GestureDetector(
                         onTap: () {
                           _pageController.nextPage(
-                            duration: const 
-                            Duration(milliseconds: 300),
+                            duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
                           );
                         },

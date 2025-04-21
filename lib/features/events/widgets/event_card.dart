@@ -16,6 +16,7 @@ class EventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -46,7 +47,7 @@ class EventCard extends StatelessWidget {
                       bottom: Radius.circular(isFeatured ? 0 : 12),
                     ),
                     child: AspectRatio(
-                      aspectRatio: 16 / 9,
+                      aspectRatio: isTablet ? 16 / 9 : 16 / 10,
                       child: Image.asset(
                         event.imagePath,
                         fit: BoxFit.cover,

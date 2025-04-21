@@ -5,6 +5,7 @@ import 'package:myapp/features/events/screens/events_screen.dart';
 import 'package:myapp/features/listings/views/ListingsPage.dart';
 import 'package:myapp/features/mainPage/widgets/LocationSearchWidget.dart';
 import 'package:myapp/features/mainPage/widgets/SocialFeedWidget.dart';
+import 'package:myapp/features/quiz/presentation/screens/quiz_screen.dart';
 import 'package:myapp/features/spiritual/presentation/screens/spiritual_screen.dart';
 import 'package:myapp/features/utsav/views/UtsavPage.dart';
 
@@ -81,10 +82,18 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
   }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-      _showLocationSearch = false;
-    });
+    if (index == 5) {
+      // If Quiz is selected, navigate to QuizScreen
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const QuizScreen()),
+      );
+    } else {
+      setState(() {
+        _selectedIndex = index;
+        _showLocationSearch = false;
+      });
+    }
   }
 
   void _toggleLocationSearch() {
@@ -140,6 +149,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
       const ListingsPage(),
       const UtsavPage(),
       const EventsScreen(),
+      const QuizScreen(),
     ];
 
     return Scaffold(

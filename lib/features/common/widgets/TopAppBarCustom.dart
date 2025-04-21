@@ -138,7 +138,7 @@ class TopAppBarCustom extends StatelessWidget {
                             topLeft: Radius.circular(8),
                             bottomLeft: Radius.circular(8),
                           ),
-                          child: SearchFieldWithAnimatedHint(),
+                          child: RotatingHintTextField(),
                         ),
                       ),
                       Container(
@@ -178,114 +178,24 @@ class TopAppBarCustom extends StatelessWidget {
   }
 }
 
-/// A TextField with an animated hint that cycles through different suggestions
-class SearchFieldWithAnimatedHint extends StatefulWidget {
-  const SearchFieldWithAnimatedHint({super.key});
+/// A TextField with a hint that changes every 2 seconds
+class RotatingHintTextField extends StatefulWidget {
+  const RotatingHintTextField({super.key});
 
   @override
-  State<SearchFieldWithAnimatedHint> createState() =>
-      _SearchFieldWithAnimatedHintState();
+  State<RotatingHintTextField> createState() => _RotatingHintTextFieldState();
 }
 
-class _SearchFieldWithAnimatedHintState
-    extends State<SearchFieldWithAnimatedHint> {
+class _RotatingHintTextFieldState extends State<RotatingHintTextField> {
   final TextEditingController _controller = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
-  bool _isTextFieldEmpty = true;
-  bool _isTextFieldFocused = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    // Listen for text changes
-    _controller.addListener(() {
-      final isEmpty = _controller.text.isEmpty;
-      if (isEmpty != _isTextFieldEmpty) {
-        setState(() {
-          _isTextFieldEmpty = isEmpty;
-        });
-      }
-    });
-
-    // Listen for focus changes
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus != _isTextFieldFocused) {
-        setState(() {
-          _isTextFieldFocused = _focusNode.hasFocus;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Unfocus the text field when tapping outside
-        if (_focusNode.hasFocus) {
-          _focusNode.unfocus();
-        }
-      },
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          // The actual text field
-          TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            cursorColor: Colors.black,
-            decoration: const InputDecoration(
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 15,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              filled: true,
-              fillColor: Colors.white,
-            ),
-          ),
-
-          // Animated hint text overlay
-          // Only visible when text field is empty
-          if (_isTextFieldEmpty)
-            const Positioned(
-              left: 16,
-              child: AnimatedSearchHint(),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Widget that animates between different search suggestions
-class AnimatedSearchHint extends StatefulWidget {
-  const AnimatedSearchHint({super.key});
-
-  @override
-  State<AnimatedSearchHint> createState() => _AnimatedSearchHintState();
-}
-
-class _AnimatedSearchHintState extends State<AnimatedSearchHint> {
   final List<String> _searchSuggestions = [
-    '\'Wedding Planner\'',
-    '\'Restaurants\'',
-    '\'Hotels\'',
-    '\'Doctors\'',
-    '\'Clinics\'',
-    '\'Temples\'',
-    '\'Events\'',
+    'Search for \'Wedding Planner\'',
+    'Search for \'Restaurants\'',
+    'Search for \'Hotels\'',
+    'Search for \'Doctors\'',
+    'Search for \'Clinics\'',
+    'Search for \'Temples\'',
+    'Search for \'Events\'',
   ];
 
   int _currentIndex = 0;
@@ -305,32 +215,30 @@ class _AnimatedSearchHintState extends State<AnimatedSearchHint> {
   @override
   void dispose() {
     _timer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.0, 0.2), // Only vertical movement (y-axis)
-              end: Offset.zero,
-            ).animate(CurvedAnimation(
-              parent: animation,
-              curve: Curves.easeOut,
-            )),
-            child: child,
-          ),
-        );
-      },
-      child: Text(
-        key: ValueKey<int>(_currentIndex),
-        'Search for ${_searchSuggestions[_currentIndex]}',
-        style: const TextStyle(
+    return TextField(
+      controller: _controller,
+      cursorColor: Colors.black,
+      decoration: InputDecoration(
+        isDense: true,
+        contentPadding: const EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 15,
+          bottom: 12,
+        ),
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        filled: true,
+        fillColor: Colors.white,
+        hintText: _searchSuggestions[_currentIndex],
+        hintStyle: const TextStyle(
           color: Colors.grey,
           fontSize: 16,
         ),

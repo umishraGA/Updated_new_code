@@ -38,7 +38,6 @@ class TermsConditionsBottomSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.8,
       ),
-      padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
         color: Colors.white,
         shape: BoxShape.rectangle,
@@ -56,133 +55,118 @@ class TermsConditionsBottomSheet extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Dialog header with close button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Terms & Conditions',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF4A76C5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      size: 18,
-                      color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Dialog header with close button
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Terms & Conditions',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Single voucher applicable text
-            const Text(
-              'Single voucher applicable per bill.',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Non refundable point
-            const Text(
-              'a. Non Refundable.',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Validity days section
-            const Text(
-              'Validity - ',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _buildValidityDay('S', true),
-                _buildValidityDay('M', true),
-                _buildValidityDay('T', true),
-                _buildValidityDay('W', true),
-                _buildValidityDay('T', true),
-                _buildValidityDay('F', true),
-                _buildValidityDay('S', true),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // How to Redeem section
-            const Text(
-              'How to Redeem',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Scrollable redemption steps when more than 4 items
-            redemptionSteps.length > 4
-                ? Container(
-                    constraints: const BoxConstraints(maxHeight: 200),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          for (var step in redemptionSteps)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _buildRedemptionStep(
-                                step['number']!,
-                                step['text']!,
-                              ),
-                            ),
-                        ],
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF4A76C5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.white,
                       ),
                     ),
-                  )
-                : Column(
-                    children: [
-                      for (var step in redemptionSteps)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: _buildRedemptionStep(
-                            step['number']!,
-                            step['text']!,
-                          ),
-                        ),
-                    ],
                   ),
-          ],
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Single voucher applicable text
+              const Text(
+                'Single voucher applicable per bill.',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Non refundable point
+              const Text(
+                'a. Non Refundable.',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Validity days section
+              const Text(
+                'Validity - ',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildValidityDay('S', true),
+                  _buildValidityDay('M', true),
+                  _buildValidityDay('T', true),
+                  _buildValidityDay('W', true),
+                  _buildValidityDay('T', true),
+                  _buildValidityDay('F', true),
+                  _buildValidityDay('S', true),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // How to Redeem section
+              const Text(
+                'How to Redeem',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Redemption steps
+              Column(
+                children: [
+                  for (var step in redemptionSteps)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildRedemptionStep(
+                        step['number']!,
+                        step['text']!,
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

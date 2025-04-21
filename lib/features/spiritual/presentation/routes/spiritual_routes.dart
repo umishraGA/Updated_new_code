@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../screens/festival_screen.dart';
 import '../screens/hinduism_screen.dart';
 import '../screens/spiritual_screen.dart';
 import '../screens/temple_detail_screen.dart';
@@ -10,6 +11,7 @@ class SpiritualRoutes {
   static const String hinduism = '/spiritual/hinduism';
   static const String temples = '/spiritual/temples';
   static const String templeDetail = '/spiritual/temple/detail';
+  static const String festivals = '/spiritual/festivals';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -19,6 +21,8 @@ class SpiritualRoutes {
         return MaterialPageRoute(builder: (_) => const HinduismScreen());
       case temples:
         return MaterialPageRoute(builder: (_) => const TemplesScreen());
+      case festivals:
+        return MaterialPageRoute(builder: (_) => const FestivalScreen());
       case templeDetail:
         if (settings.arguments is Map<String, dynamic>) {
           final args = settings.arguments as Map<String, dynamic>;

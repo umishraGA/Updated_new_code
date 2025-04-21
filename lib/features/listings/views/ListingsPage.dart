@@ -31,6 +31,8 @@ class _ListingsPageState extends State<ListingsPage> {
     final trendingCategories =
         _categories.where((cat) => cat.isTrending).toList();
 
+    final isTablet = MediaQuery.of(context).size.width > 600;
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -40,14 +42,17 @@ class _ListingsPageState extends State<ListingsPage> {
             const TopAppBarCustom(),
 
             // Banner section
-            const Bannercorousal(),
+            Bannercorousal(
+              height: isTablet ? 360 : 160,
+            ),
 
             // All Categories section
-            _buildCategoriesGrid('All Categories', _categories),
+            _buildCategoriesGrid('All Categories', _categories, isTablet),
 
             const CommonDivider(),
             // Trending Categories section
-            _buildCategoriesGrid('Trending Categories', trendingCategories),
+            _buildCategoriesGrid(
+                'Trending Categories', trendingCategories, isTablet),
 
             const CommonDivider(),
             // Request quote form
@@ -64,7 +69,8 @@ class _ListingsPageState extends State<ListingsPage> {
     );
   }
 
-  Widget _buildCategoriesGrid(String title, List<Category> categories) {
+  Widget _buildCategoriesGrid(
+      String title, List<Category> categories, bool isTablet) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -82,12 +88,12 @@ class _ListingsPageState extends State<ListingsPage> {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 0),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
-            childAspectRatio: 0.8,
-            crossAxisSpacing: 0,
-            mainAxisSpacing: 0,
+            childAspectRatio: isTablet ? 0.59 : 0.6,
+            crossAxisSpacing: isTablet ? 20 : 10,
+            mainAxisSpacing: isTablet ? 20 : 0,
           ),
           itemCount: categories.length,
           itemBuilder: (context, index) {

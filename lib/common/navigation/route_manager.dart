@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
+import 'package:myapp/features/quiz/presentation/routes/quiz_routes.dart';
 import 'package:myapp/features/spiritual/presentation/routes/spiritual_routes.dart';
 
 class RouteManager {
@@ -9,11 +10,19 @@ class RouteManager {
   // Add spiritual routes
   static const String spiritual = '/spiritual';
   static const String hinduism = '/spiritual/hinduism';
+  // Add quiz routes
+  static const String quiz = '/quiz';
+  static const String quizCategory = '/quiz/category';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     // First check if it's a spiritual route
     if (settings.name?.startsWith('/spiritual') == true) {
       return SpiritualRoutes.generateRoute(settings);
+    }
+
+    // Check if it's a quiz route
+    if (settings.name?.startsWith('/quiz') == true) {
+      return QuizRoutes.generateRoute(settings);
     }
 
     // Handle other app routes

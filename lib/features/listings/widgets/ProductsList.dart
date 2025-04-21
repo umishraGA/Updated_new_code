@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/common/widgets/CommonDivider.dart';
+import 'package:myapp/features/listings/views/ProductDetailPage.dart';
 
 class ProductsList extends StatefulWidget {
   const ProductsList({super.key});
@@ -16,9 +17,19 @@ class _ProductsListState extends State<ProductsList> {
     'Kidney Medicines': false,
   };
 
+  // Add scroll controller for synchronized scrolling
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: _scrollController, // Apply the scroll controller
       padding: const EdgeInsets.all(16),
       shrinkWrap: true,
       children: [
@@ -291,7 +302,20 @@ class _ProductsListState extends State<ProductsList> {
                     //   ),
                     // ),
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ProductDetailPage(
+                              name: name,
+                              clinic: 'SSR Ayurvedic and Panchkarma Clinic',
+                              originalPrice: originalPrice,
+                              discountedPrice: discountedPrice,
+                              discount: discount,
+                            ),
+                          ),
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFED3237),
                         foregroundColor: Colors.white,

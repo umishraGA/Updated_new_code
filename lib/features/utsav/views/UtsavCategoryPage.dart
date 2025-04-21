@@ -39,7 +39,7 @@ class UtsavCategoryPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 10),
-                        _buildBannerAd(),
+                        _buildBannerAd(context),
                         const SizedBox(height: 10),
                         const Divider(
                           height: 1,
@@ -75,9 +75,10 @@ class UtsavCategoryPage extends StatelessWidget {
     );
   }
 
-  Widget _buildBannerAd() {
+  Widget _buildBannerAd(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Container(
-        height: 187,
+        height: isTablet ? 360 : 187,
         width: double.infinity,
         margin: const EdgeInsets.symmetric(vertical: 0, horizontal: 20),
         decoration: BoxDecoration(
@@ -95,6 +96,7 @@ class UtsavCategoryPage extends StatelessWidget {
   }
 
   Widget _buildListingItem(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -119,7 +121,7 @@ class UtsavCategoryPage extends StatelessWidget {
             Stack(
               children: [
                 SizedBox(
-                  height: 200,
+                  height: isTablet ? 360 : 200,
                   width: double.infinity,
                   child: ClipRRect(
                     borderRadius: const BorderRadius.all(

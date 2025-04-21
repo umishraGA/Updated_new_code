@@ -48,6 +48,7 @@ class _EventsScreenState extends State<EventsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: null,
@@ -59,12 +60,13 @@ class _EventsScreenState extends State<EventsScreen> {
 
             const SizedBox(height: 16),
 
-            const Bannercorousal(
-              imagePaths: [
+            Bannercorousal(
+              imagePaths: const [
                 'assets/images/events/carnival_banner.png',
                 'assets/images/events/carnival_banner.png',
                 'assets/images/events/carnival_banner.png',
               ],
+              height: isTablet ? 360 : 160,
             ),
 
             const SizedBox(height: 16),
@@ -90,7 +92,7 @@ class _EventsScreenState extends State<EventsScreen> {
               ),
               const SizedBox(height: 12),
               SizedBox(
-                height: 400,
+                height: isTablet ? 600 : 400,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding:
@@ -133,12 +135,11 @@ class _EventsScreenState extends State<EventsScreen> {
                       ),
                     )
                   : GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
-                        childAspectRatio: 0.78,
+                        childAspectRatio: isTablet ? 1 : 0.78,
                       ),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),

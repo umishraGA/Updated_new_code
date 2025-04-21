@@ -98,45 +98,49 @@ class _ReligionCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            // Back shadow
-            BoxShadow(
-              color: color.withOpacity(0.2),
-              offset: const Offset(4, 4),
-              blurRadius: 10,
-              spreadRadius: -2,
-            ),
-            // Main shadow
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              offset: const Offset(0, 4),
-              blurRadius: 12,
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Stack(
-            alignment: Alignment.topLeft,
-            children: [
-              Image.asset(
-                iconPath,
-                height: 180,
-                width: 180,
-                fit: BoxFit.cover,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: double.infinity,
+          height: 180,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              // // Back shadow
+              BoxShadow(
+                color: color.withOpacity(0.2),
+                // offset: const Offset(4, 4),
+                blurRadius: 10,
+                spreadRadius: -2,
               ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  title,
-                  style: AppTextStyles.medium18.withColor(Colors.white),
-                ),
+              // Main shadow
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                // offset: const Offset(0, 0),
+                blurRadius: 12,
+                spreadRadius: 0,
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                Image.asset(
+                  width: double.infinity,
+                  height: double.infinity,
+                  iconPath,
+                  fit: BoxFit.cover,
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(
+                    title,
+                    style: AppTextStyles.medium18.withColor(Colors.white),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

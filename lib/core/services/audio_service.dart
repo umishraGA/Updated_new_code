@@ -7,13 +7,13 @@ class AudioService {
   AudioService._internal();
 
   bool _initialized = false;
-  final AudioPlayer _player = AudioPlayer();
+  final AudioPlayer _likePlayer = AudioPlayer();
 
   Future<void> initialize() async {
     if (_initialized) return;
 
     try {
-      await _player.setAsset('assets/audio/like_button_audio.mp3');
+      await _likePlayer.setAsset('assets/audio/quiz/like button audio.mp3');
       _initialized = true;
     } catch (e) {
       debugPrint('Error initializing audio service: $e');
@@ -22,14 +22,14 @@ class AudioService {
 
   Future<void> playLikeSound() async {
     try {
-      await _player.seek(Duration.zero);
-      await _player.play();
+      await _likePlayer.seek(Duration.zero);
+      await _likePlayer.play();
     } catch (e) {
       debugPrint('Error playing like sound: $e');
     }
   }
 
   void dispose() {
-    _player.dispose();
+    _likePlayer.dispose();
   }
 }

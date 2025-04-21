@@ -20,41 +20,45 @@ class CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Default container size if itemWidth not provided
     final double containerSize = itemWidth != null ? itemWidth! * 0.85 : 90;
+    final isTablet = MediaQuery.of(context).size.width > 600;
 
     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEE7AA), // Light golden background
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 3,
-                  offset: const Offset(0, 2),
+          AspectRatio(
+            aspectRatio: isTablet ? 0.66 : 0.8,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEE7AA), // Light golden background
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 3,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(
+                  category.imagePath,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Colors.grey.shade100,
+                      child: Icon(
+                        Icons.image_not_supported_rounded,
+                        color: Colors.grey.shade300,
+                        size: 32,
+                      ),
+                    );
+                  },
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.asset(
-                category.imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey.shade100,
-                    child: Icon(
-                      Icons.image_not_supported_rounded,
-                      color: Colors.grey.shade300,
-                      size: 32,
-                    ),
-                  );
-                },
               ),
             ),
           ),

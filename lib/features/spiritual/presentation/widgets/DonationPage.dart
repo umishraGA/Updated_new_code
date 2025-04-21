@@ -9,6 +9,7 @@ class DonationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -20,7 +21,7 @@ class DonationPage extends StatelessWidget {
             child: Image.asset(
               imagePath ?? 'assets/images/spiritual/temple_donation.jpg',
               width: double.infinity,
-              height: 200,
+              height: isTablet ? 360 : 200,
               fit: BoxFit.cover,
             ),
           ),

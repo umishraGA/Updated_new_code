@@ -54,6 +54,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -70,13 +71,13 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                   children: [
                     const SizedBox(height: 8),
                     // Ram Navami Banner
-                    const Bannercorousal(
+                    Bannercorousal(
                       imagePaths: [
                         'assets/images/spiritual/ram_navmi.png',
                         'assets/images/spiritual/ram_navmi.png',
                         'assets/images/spiritual/ram_navmi.png',
                       ],
-                      height: 160,
+                      height: isTablet ? 360 : 160,
                       margin: EdgeInsets.symmetric(horizontal: 16),
                       // viewportFraction: 0.93,
                     ),

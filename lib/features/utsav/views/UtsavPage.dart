@@ -100,6 +100,7 @@ class _UtsavPageState extends State<UtsavPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       appBar: null,
       body: RefreshIndicator(
@@ -121,7 +122,9 @@ class _UtsavPageState extends State<UtsavPage> {
               // Banner carousel
               // _buildBannerCarousel(),
 
-              const Bannercorousal(),
+              Bannercorousal(
+                height: isTablet ? 360 : 160,
+              ),
 
               // Popular categories
               _buildPopularCategories(),
