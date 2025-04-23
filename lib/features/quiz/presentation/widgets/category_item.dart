@@ -33,18 +33,20 @@ class CategoryItem extends StatelessWidget {
         child: Stack(
           children: [
             // Image part (takes most of the space)
-            Expanded(
+            Positioned.fill(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image.asset(
                   icon,
                   fit: BoxFit.fill,
-                  height: double.infinity,
                   errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      getIconForCategory(name),
-                      size: 60,
-                      color: Colors.white,
+                    return Container(
+                      color: Colors.grey.shade300,
+                      child: Icon(
+                        getIconForCategory(name),
+                        size: 60,
+                        color: Colors.white,
+                      ),
                     );
                   },
                 ),

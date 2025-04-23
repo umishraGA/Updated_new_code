@@ -279,12 +279,12 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
                     // Banner Carousel
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Positioned.fill(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
                         child: Image.asset(
                           'assets/images/utsav/banners/limited_time_offer.png',
                           width: double.infinity,
-                          // height: double.infinity,
-                          fit: BoxFit.fill,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),
