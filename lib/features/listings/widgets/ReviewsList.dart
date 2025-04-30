@@ -73,7 +73,7 @@ class _ReviewsListState extends State<ReviewsList> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFFE8F5E9),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
         children: [
@@ -179,11 +179,12 @@ class _ReviewsListState extends State<ReviewsList> {
                   ),
                   const SizedBox(height: 8),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
                       return Container(
-                        margin: const EdgeInsets.only(right: 4),
-                        width: 28,
-                        height: 28,
+                        margin: const EdgeInsets.only(right: 2),
+                        width: 24,
+                        height: 24,
                         decoration: BoxDecoration(
                           color: index < 4 ? Colors.red : Colors.grey[300],
                           borderRadius: BorderRadius.circular(4),
@@ -191,7 +192,7 @@ class _ReviewsListState extends State<ReviewsList> {
                         child: const Icon(
                           Icons.star,
                           color: Colors.white,
-                          size: 20,
+                          size: 16,
                         ),
                       );
                     }),

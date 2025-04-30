@@ -411,7 +411,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
 
   Widget _buildPostHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 0, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -481,7 +481,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          // const SizedBox(width: 8),
 
           // More options icon
           PopupMenuButton<String>(

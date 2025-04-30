@@ -50,6 +50,13 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
   bool _hasBombLifeline = true;
   bool _hasSkipLifeline = true;
 
+  // Audience poll data
+  List<int>? _audiencePollPercentages;
+  int? _pollQuestionIndex; // Track which question used the poll lifeline
+  // Removed wrong options (for bomb lifeline)
+  List<int>? _removedOptions;
+  int? _bombQuestionIndex; // Track which question used the bomb lifeline
+
   // Multiple choice questions
   final List<Map<String, dynamic>> _questions = [
     {
@@ -289,6 +296,11 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           _timeLeft = 20;
           _answerState = AnswerState.unanswered;
           _selectedAnswerIndex = null;
+
+          // Clear removed options if they were for the previous question
+          if (_bombQuestionIndex != _currentQuestionIndex) {
+            _removedOptions = null;
+          }
         });
         _startTimer();
       } else {
@@ -391,9 +403,20 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
             if (confirmed) {
               setState(() {
                 _hasPollLifeline = false;
+
+                // Generate audience poll percentages
+                if (widget.quizType == QuizType.multipleChoice) {
+                  final correctIndex =
+                      _questions[_currentQuestionIndex]['correctIndex'] as int;
+                  _audiencePollPercentages =
+                      _generateAudiencePollData(correctIndex);
+                  _pollQuestionIndex =
+                      _currentQuestionIndex; // Store the current question index
+
+                  // Show audience poll bottom sheet
+                  _showAudiencePollResults();
+                }
               });
-              // Show audience poll results
-              // Implementation would go here
             }
           });
         }
@@ -408,7 +431,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
             if (confirmed) {
               setState(() {
                 _hasTimeLifeline = false;
-                _timeLeft += 10; // Add 10 seconds
+                _timeLeft += 30; // Increase by 30 seconds instead of 10
               });
             }
           });
@@ -424,7 +447,10 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
             if (confirmed) {
               setState(() {
                 _hasBombLifeline = false;
-                // Remove two wrong answers (implementation would go here)
+                // Remove two wrong answers
+                _removedOptions = _removeTwoWrongOptions();
+                _bombQuestionIndex =
+                    _currentQuestionIndex; // Store the current question index
               });
             }
           });
@@ -447,6 +473,177 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
         }
         break;
     }
+  }
+
+  // Generate audience poll data with higher percentage for correct answer
+  List<int> _generateAudiencePollData(int correctIndex) {
+    // Create a list to hold percentages for each option
+    final optionsCount =
+        (_questions[_currentQuestionIndex]['options'] as List<dynamic>).length;
+    List<int> percentages = List.filled(optionsCount, 0);
+
+    // Assign a high percentage (40-70%) to the correct answer
+    percentages[correctIndex] = 40 + (DateTime.now().millisecond % 30);
+
+    // Distribute remaining percentage among other options
+    int remainingPercentage = 100 - percentages[correctIndex];
+    for (int i = 0; i < optionsCount; i++) {
+      if (i != correctIndex) {
+        // Assign a random percentage from the remaining pool
+        int randomPercent = remainingPercentage ~/ (optionsCount - 1);
+        // Add some randomness (±5%)
+        randomPercent += (DateTime.now().microsecond % 10) - 5;
+        randomPercent = randomPercent.clamp(5, remainingPercentage);
+        percentages[i] = randomPercent;
+        remainingPercentage -= randomPercent;
+      }
+    }
+
+    // Assign any remaining percentage to the last wrong option
+    for (int i = 0; i < optionsCount; i++) {
+      if (i != correctIndex && remainingPercentage > 0) {
+        percentages[i] += remainingPercentage;
+        break;
+      }
+    }
+
+    return percentages;
+  }
+
+  // Show audience poll results in a bottom sheet
+  void _showAudiencePollResults() {
+    if (_audiencePollPercentages == null) return;
+
+    // Show a custom bottom sheet with poll results
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isDismissible: true,
+      isScrollControlled: true,
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Audience Poll Results',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 20),
+              ...List.generate(_audiencePollPercentages!.length, (index) {
+                final options = _questions[_currentQuestionIndex]['options']
+                    as List<String>;
+                final percentage = _audiencePollPercentages![index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Text(
+                        '${String.fromCharCode(65 + index)}:',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              options[index],
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                            const SizedBox(height: 4),
+                            Stack(
+                              children: [
+                                Container(
+                                  height: 16,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade200,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                FractionallySizedBox(
+                                  widthFactor: percentage / 100.0,
+                                  child: Container(
+                                    height: 16,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        colors: [
+                                          Color(0xFF8F7AE8),
+                                          Color(0xFF9D8AE6)
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$percentage%',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFF4A44A),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Got it'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // Remove two wrong options for bomb lifeline
+  List<int> _removeTwoWrongOptions() {
+    final correctIndex =
+        _questions[_currentQuestionIndex]['correctIndex'] as int;
+    final optionsCount =
+        (_questions[_currentQuestionIndex]['options'] as List<dynamic>).length;
+
+    // Create a list of wrong option indices
+    List<int> wrongIndices = [];
+    for (int i = 0; i < optionsCount; i++) {
+      if (i != correctIndex) {
+        wrongIndices.add(i);
+      }
+    }
+
+    // Shuffle the wrong indices and take 2 (or less if not enough wrong answers)
+    wrongIndices.shuffle();
+    return wrongIndices.take(2).toList();
   }
 
   void _reportCurrentQuestion() {
@@ -483,19 +680,37 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildQuizHeader(),
-            Expanded(
-              child: widget.quizType == QuizType.multipleChoice
-                  ? _buildMultipleChoiceContent()
-                  : _buildWordGuessContent(),
-            ),
-            _buildLifelines(),
-          ],
+    return WillPopScope(
+      onWillPop: () async {
+        // Show the quit confirmation dialog
+        final bool shouldResume =
+            await QuizDialogs.showQuitConfirmationDialog(context);
+
+        if (shouldResume) {
+          // User wants to continue the quiz
+          return false;
+        } else {
+          // User wants to quit
+          _timer.cancel();
+          return true;
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F5),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _buildQuizHeader(),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: widget.quizType == QuizType.multipleChoice
+                      ? _buildMultipleChoiceContent()
+                      : _buildWordGuessContent(),
+                ),
+              ),
+              _buildLifelines(),
+            ],
+          ),
         ),
       ),
     );
@@ -509,8 +724,19 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           child: Row(
             children: [
               GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
+                onTap: () async {
+                  // Show the quit confirmation dialog when back button is tapped
+                  final bool shouldResume =
+                      await QuizDialogs.showQuitConfirmationDialog(context);
+
+                  if (shouldResume) {
+                    // User wants to continue the quiz
+                    return;
+                  } else {
+                    // User wants to quit
+                    _timer.cancel();
+                    Navigator.pop(context);
+                  }
                 },
                 child: const Icon(Icons.arrow_back),
               ),
@@ -581,6 +807,14 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
       feedbackText = 'Oops\nTime Out!';
     }
 
+    // Check if poll should be shown for this question
+    final bool shouldShowPoll = _pollQuestionIndex == _currentQuestionIndex &&
+        _audiencePollPercentages != null;
+
+    // Check if bomb should be applied for this question
+    final bool shouldApplyBomb =
+        _bombQuestionIndex == _currentQuestionIndex && _removedOptions != null;
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -635,6 +869,10 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
               Color borderColor = Colors.grey;
               IconData? icon;
 
+              // Check if this option is removed by the bomb lifeline
+              bool isRemovedByBomb =
+                  shouldApplyBomb && _removedOptions!.contains(index);
+
               // Styling based on answer state
               if (_answerState != AnswerState.unanswered) {
                 final correctIndex = currentQuestion['correctIndex'] as int;
@@ -656,6 +894,41 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   borderColor =
                       const Color(0xFF9D8AE6); // Darker purple for border
                 }
+
+                // If this option was removed by bomb lifeline
+                if (isRemovedByBomb) {
+                  backgroundColor = Colors.grey.shade200;
+                  borderColor = Colors.grey.shade400;
+                }
+              }
+
+              // Build audience poll indicator if poll lifeline was used
+              Widget? pollIndicator;
+              if (shouldShowPoll && _answerState == AnswerState.unanswered) {
+                final percentage = _audiencePollPercentages![index];
+                pollIndicator = Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 60,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        color: Colors.purple.shade100,
+                        borderRadius: BorderRadius.circular(13),
+                        border: Border.all(color: Colors.purple.shade300),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '$percentage%',
+                        style: TextStyle(
+                          color: Colors.purple.shade800,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
               }
 
               return Container(
@@ -669,7 +942,8 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: _answerState == AnswerState.unanswered
+                    onTap: (_answerState == AnswerState.unanswered &&
+                            !isRemovedByBomb)
                         ? () => _selectOption(index)
                         : null,
                     borderRadius: BorderRadius.circular(8),
@@ -681,22 +955,38 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Expanded(
-                            child: Text(
-                              options[index],
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
+                          if (isRemovedByBomb)
+                            const Expanded(
+                              child: Text(
+                                '-- Option Removed --',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.grey,
+                                  fontStyle: FontStyle.italic,
+                                ),
+                              ),
+                            )
+                          else
+                            Expanded(
+                              child: Text(
+                                options[index],
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: isRemovedByBomb ? Colors.grey : null,
+                                ),
                               ),
                             ),
-                          ),
                           if (icon != null)
                             Icon(
                               icon,
                               color: icon == Icons.check
                                   ? Colors.green
                                   : Colors.red,
-                            ),
+                            )
+                          else if (pollIndicator != null)
+                            pollIndicator,
                         ],
                       ),
                     ),
@@ -868,9 +1158,11 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           Center(
             child: Column(
               children: [
-                // First row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // First row - replaced Row with Wrap
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8, // horizontal spacing
+                  runSpacing: 8, // vertical spacing
                   children: keyboard.sublist(0, 7).map((letter) {
                     bool isSelected = _lettersSelected.contains(letter);
                     bool isPrefilledLetter = (letter == 'V' || letter == 'I');
@@ -878,7 +1170,6 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                     return Container(
                       width: 40,
                       height: 40,
-                      margin: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: isPrefilledLetter
                             ? Colors.red
@@ -921,9 +1212,13 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   }).toList(),
                 ),
 
-                // Second row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                const SizedBox(height: 8),
+
+                // Second row - replaced Row with Wrap
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8, // horizontal spacing
+                  runSpacing: 8, // vertical spacing
                   children: keyboard.sublist(7).map((letter) {
                     if (letter == '_') {
                       return const SizedBox(width: 40, height: 40);
@@ -933,7 +1228,6 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                     return Container(
                       width: 40,
                       height: 40,
-                      margin: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? Colors.grey.shade300
@@ -1106,7 +1400,10 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   color: isActive
                       ? Color.lerp(const Color(0xFF9D8AE6), Colors.white,
                           _lifelineAnimController.value)
-                      : const Color(0xFF9D8AE6),
+                      : isAvailable
+                          ? const Color(0xFF9D8AE6)
+                          : Colors
+                              .grey, // Changed to plain grey when unavailable
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: isActive
                       ? [

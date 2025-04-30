@@ -185,6 +185,7 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
                                 labelPadding:
                                     const EdgeInsets.symmetric(horizontal: 16),
                                 indicatorPadding: EdgeInsets.zero,
+                                dividerColor: const Color(0xFFEEEEEE),
                                 tabs: const [
                                   Tab(text: 'About us'),
                                   Tab(text: 'Products'),
@@ -509,45 +510,30 @@ class _ClinicDetailsPageState extends State<ClinicDetailsPage>
           const Row(
             children: [
               RatingItem(),
-              Spacer(),
-              Row(
-                children: [
-                  Text(
-                    '100',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w500,
-                    ),
+              SizedBox(width: 8),
+              Expanded(
+                child: DefaultTextStyle(
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    ' likes',
-                    style: TextStyle(
-                      color: Color(0xFF909090),
-                      fontWeight: FontWeight.w400,
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '100 likes',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    ' . ',
-                    style: TextStyle(
-                      color: Color(0xFF909090),
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                  Text(
-                    '250',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    ' followers',
-                    style: TextStyle(
-                      color: Color(0xFF909090),
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           )

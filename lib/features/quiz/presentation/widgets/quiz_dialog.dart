@@ -48,6 +48,17 @@ class QuizDialogs {
     );
     return result;
   }
+
+  /// Shows a dialog asking if the user wants to quit the quiz
+  static Future<bool> showQuitConfirmationDialog(
+    BuildContext context,
+  ) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _QuitConfirmationDialog(),
+    );
+    return result ?? false;
+  }
 }
 
 /// Base bottom sheet widget with common styling
@@ -374,5 +385,63 @@ class _ReportQuestionBottomSheetState
         _selectedReason = selectedReason;
       });
     }
+  }
+}
+
+/// Dialog shown when user tries to exit a quiz
+class _QuitConfirmationDialog extends StatelessWidget {
+  const _QuitConfirmationDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      title: const Text(
+        'Resume Quiz',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+        textAlign: TextAlign.center,
+      ),
+      content: const Text(
+        'Would you like to resume from where you left off or start over?',
+        textAlign: TextAlign.center,
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      actions: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF8F7AE8),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Resume Quiz'),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(
+                'Start Over',
+                style: TextStyle(
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }

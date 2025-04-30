@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/common/navigation/route_manager.dart' show RouteManager;
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 import 'package:myapp/features/mainPage/widgets/PostCardWidget.dart';
@@ -425,32 +426,32 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Text(
-                      'Charbag',
-                      style: AppTextStyles.semiBold18,
-                    ),
-                    const SizedBox(width: 4),
-                    Image.asset(
-                      'assets/images/down_arrow.png',
-                      width: 13,
-                      height: 9,
-                    ),
-                  ],
-                ),
-                GestureDetector(
-                  onTap: () => _navigateToLocationSearch(context),
-                  child: Text(
+            child: GestureDetector(
+              onTap: () => _navigateToLocationSearch(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Text(
+                        'Charbag',
+                        style: AppTextStyles.semiBold18,
+                      ),
+                      const SizedBox(width: 4),
+                      Image.asset(
+                        'assets/images/down_arrow.png',
+                        width: 13,
+                        height: 9,
+                      ),
+                    ],
+                  ),
+                  Text(
                     'Mattyari, Lucknow - 226028',
                     style: AppTextStyles.regular12
                         .withColor(const Color(0xFF909090)),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           // Test Description Button
@@ -478,9 +479,14 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
           ),
           const SizedBox(width: 10),
           // Profile image
-          const CircleAvatar(
-            radius: 18,
-            backgroundImage: AssetImage('assets/images/profile_pic.png'),
+          GestureDetector(
+            onTap: () {
+              Navigator.pushNamed(context, RouteManager.profilePage);
+            },
+            child: const CircleAvatar(
+              radius: 18,
+              backgroundImage: AssetImage('assets/images/profile_pic.png'),
+            ),
           ),
         ],
       ),

@@ -31,7 +31,7 @@ class QuizScreen extends StatelessWidget {
             ),
             // Game Categories
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -81,7 +81,7 @@ class QuizScreen extends StatelessWidget {
 
             // Play Different Zone
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
               child: Text(
                 'Play Different Zone',
                 style: TextStyle(
@@ -221,6 +221,8 @@ class QuizScreen extends StatelessWidget {
                 ],
               ),
             ),
+
+            const SizedBox(height: 16),
 
             // Banner
             Bannercorousal(

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'dart:math';
 
+import 'package:flutter/material.dart';
+
 class GuessWordScreen extends StatefulWidget {
-  const GuessWordScreen({Key? key}) : super(key: key);
+  const GuessWordScreen({super.key});
 
   @override
   State<GuessWordScreen> createState() => _GuessWordScreenState();
@@ -55,7 +56,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
 
     setState(() {
       _usedLetters.add(letter);
-      
+
       if (_currentWord.contains(letter)) {
         // Correct guess - reveal the letter
         for (int i = 0; i < _currentWord.length; i++) {
@@ -63,7 +64,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
             _displayWord[i] = letter;
           }
         }
-        
+
         // Check if the word is complete
         if (!_displayWord.contains('_')) {
           _isGameOver = true;
@@ -72,7 +73,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
       } else {
         // Wrong guess
         _wrongGuesses++;
-        
+
         if (_wrongGuesses >= _maxWrongGuesses) {
           _isGameOver = true;
           _isWinner = false;
@@ -92,8 +93,8 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _isWinner 
-                    ? 'You guessed the word: $_currentWord' 
+                _isWinner
+                    ? 'You guessed the word: $_currentWord'
                     : 'The word was: $_currentWord',
                 style: TextStyle(
                   fontSize: 18,
@@ -103,8 +104,8 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                _isWinner 
-                    ? 'Great job! You guessed the word with $_wrongGuesses wrong guesses.' 
+                _isWinner
+                    ? 'Great job! You guessed the word with $_wrongGuesses wrong guesses.'
                     : 'Better luck next time!',
                 textAlign: TextAlign.center,
               ),
@@ -151,10 +152,10 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
               child: LinearProgressIndicator(
                 value: _wrongGuesses / _maxWrongGuesses,
                 backgroundColor: Colors.blue.shade100,
-                color: _wrongGuesses < _maxWrongGuesses * 0.6 
-                    ? Colors.blue 
-                    : _wrongGuesses < _maxWrongGuesses * 0.8 
-                        ? Colors.orange 
+                color: _wrongGuesses < _maxWrongGuesses * 0.6
+                    ? Colors.blue
+                    : _wrongGuesses < _maxWrongGuesses * 0.8
+                        ? Colors.orange
                         : Colors.red,
               ),
             ),
@@ -165,7 +166,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            
+
             // Word display
             Expanded(
               flex: 2,
@@ -179,7 +180,9 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
                       width: 36,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: letter == '_' ? Colors.blue.shade50 : Colors.blue.shade200,
+                        color: letter == '_'
+                            ? Colors.blue.shade50
+                            : Colors.blue.shade200,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(color: Colors.blue.shade600),
                       ),
@@ -197,7 +200,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
                 ),
               ),
             ),
-            
+
             // Game status
             if (_isGameOver)
               Padding(
@@ -207,7 +210,8 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _isWinner ? Colors.green : Colors.red,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 32, vertical: 12),
                   ),
                   child: Text(
                     _isWinner ? 'You Win!' : 'Game Over',
@@ -215,7 +219,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
                   ),
                 ),
               ),
-              
+
             // Keyboard
             Expanded(
               flex: 3,
@@ -235,7 +239,7 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
       ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
       ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
     ];
-    
+
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: letters.map((row) {
@@ -246,20 +250,26 @@ class _GuessWordScreenState extends State<GuessWordScreen> {
             children: row.map((letter) {
               final isUsed = _usedLetters.contains(letter);
               final isCorrect = _currentWord.contains(letter) && isUsed;
-              
+
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3.0),
                 child: SizedBox(
                   width: 33,
                   height: 40,
                   child: ElevatedButton(
-                    onPressed: isUsed || _isGameOver ? null : () => _guessLetter(letter),
+                    onPressed: isUsed || _isGameOver
+                        ? null
+                        : () => _guessLetter(letter),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isUsed 
-                          ? (isCorrect ? Colors.green.shade200 : Colors.red.shade200)
+                      backgroundColor: isUsed
+                          ? (isCorrect
+                              ? Colors.green.shade200
+                              : Colors.red.shade200)
                           : Colors.white,
                       foregroundColor: isUsed ? Colors.white : Colors.blue,
-                      disabledBackgroundColor: isCorrect ? Colors.green.shade200 : Colors.red.shade200,
+                      disabledBackgroundColor: isCorrect
+                          ? Colors.green.shade200
+                          : Colors.red.shade200,
                       disabledForegroundColor: Colors.white,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(

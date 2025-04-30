@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:myapp/common/navigation/route_manager.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/location/LocationSearchPage.dart';
 
@@ -63,7 +64,9 @@ class TopAppBarCustom extends StatelessWidget {
 
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Column(
+                  child: GestureDetector(
+                    onTap: () => _navigateToLocationSearch(context),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -88,6 +91,7 @@ class TopAppBarCustom extends StatelessWidget {
                       ),
                     ],
                   ),
+                  ),
                 ),
                 // Notification bell
                 GestureDetector(
@@ -107,9 +111,14 @@ class TopAppBarCustom extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 // Profile image
-                const CircleAvatar(
-                  radius: 18,
-                  backgroundImage: AssetImage('assets/images/profile_pic.png'),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushNamed(context, RouteManager.profilePage);
+                  },
+                  child: const CircleAvatar(
+                    radius: 18,
+                    backgroundImage: AssetImage('assets/images/profile_pic.png'),
+                  ),
                 ),
               ],
             ),

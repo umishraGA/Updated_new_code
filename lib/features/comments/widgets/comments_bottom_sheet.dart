@@ -312,46 +312,48 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 ),
 
               // Comment input
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 4,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
                 ),
-                child: Row(
-                  children: [
-                    // Profile image
-                    const CircleAvatar(
-                      radius: 18,
-                      backgroundImage:
-                          AssetImage('assets/images/username_comment.png'),
-                    ),
-                    const SizedBox(width: 8),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 4,
+                        offset: const Offset(0, -2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // Profile image
+                      const CircleAvatar(
+                        radius: 18,
+                        backgroundImage:
+                            AssetImage('assets/images/username_comment.png'),
+                      ),
+                      const SizedBox(width: 8),
 
-                    // Input field
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.grey.shade300),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 4),
-                        constraints: const BoxConstraints(
-                          minHeight: 40,
-                          maxHeight: 120, // Approximately 4 lines of text
-                        ),
-                        child: SingleChildScrollView(
-                          // Enable scrolling within the container when content exceeds maxHeight
-                          physics: const BouncingScrollPhysics(),
+                      // Input field
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 4),
+                          constraints: const BoxConstraints(
+                            minHeight: 40,
+                            maxHeight: 100, // Reduced max height
+                          ),
                           child: TextField(
                             controller: _commentController,
                             focusNode: _focusNode,
@@ -365,37 +367,47 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                               enabledBorder: InputBorder.none,
                               contentPadding:
                                   const EdgeInsets.symmetric(vertical: 8),
+                              isDense: true, // Important to reduce height
                             ),
                             textCapitalization: TextCapitalization.sentences,
                             minLines: 1,
                             maxLines: 4,
                             keyboardType: TextInputType.multiline,
                             textInputAction: TextInputAction.newline,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              height: 1.3, // Reduce line height
+                            ),
                             onChanged: (text) {
                               setState(() {});
                             },
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
+                      const SizedBox(width: 8),
 
-                    // Send button
-                    Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF426DB3),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.send,
-                          color: Colors.white,
-                          size: 20,
+                      // Send button
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF426DB3),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                        onPressed: _addComment,
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.send,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 36,
+                            minHeight: 36,
+                          ),
+                          onPressed: _addComment,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

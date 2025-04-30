@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/listings/views/EnquiryPage.dart';
+import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 class GalleryGrid extends StatelessWidget {
   final List<String>? images;
@@ -205,8 +206,8 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
       // If already zoomed in, animate back to identity
       _animateMatrix(controller.value, Matrix4.identity());
     } else {
-      // Use a larger zoom for full screen effect
-      const double targetScale = 3.0;
+      // Use a fixed reasonable zoom factor
+      const double targetScale = 2.0;
 
       // Calculate the matrix for the zoomed state
       final Matrix4 endMatrix = Matrix4.identity()
@@ -216,6 +217,138 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
 
       // Animate to the zoomed state
       _animateMatrix(Matrix4.identity(), endMatrix);
+    }
+  }
+
+  double _calculateMaxScale(BuildContext context, String imagePath) {
+    // Get the screen dimensions
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+
+    // Default max scale - will be used if we can't determine image dimensions
+    double maxScale = 2.0;
+
+    try {
+      // Get the asset image and its dimensions at runtime
+      // This is a simplified approach - in a real app we'd use a more robust method
+      // to get image dimensions, possibly by caching them or using a precached image
+      final AssetImage assetImage = AssetImage(imagePath);
+      final ImageStream stream = assetImage.resolve(ImageConfiguration.empty);
+
+      stream.addListener(ImageStreamListener((ImageInfo info, bool _) {
+        final double imageHeight = info.image.height.toDouble();
+        final double imageWidth = info.image.width.toDouble();
+
+        // Calculate the displayed image size when fit to screen
+        double displayHeight, displayWidth;
+
+        // Calculate aspect ratios
+        final double screenAspect = screenWidth / screenHeight;
+        final double imageAspect = imageWidth / imageHeight;
+
+        if (screenAspect > imageAspect) {
+          // Image is limited by height
+          displayHeight = screenHeight;
+          displayWidth = screenHeight * imageAspect;
+        } else {
+          // Image is limited by width
+          displayWidth = screenWidth;
+          displayHeight = screenWidth / imageAspect;
+        }
+
+        // Limit zoom to fit image height to screen height
+        // This ensures you can't zoom beyond the natural image height
+        maxScale = screenHeight / displayHeight;
+
+        // Ensure max scale is reasonable (not too small or large)
+        maxScale = maxScale.clamp(1.0, 3.0);
+      }));
+    } catch (e) {
+      debugPrint('Error calculating max scale: $e');
+    }
+
+    return maxScale;
+  }
+
+  void _ensureImageInBounds(int index) {
+    final TransformationController controller =
+        _transformationControllers[index]!;
+    final Matrix4 matrix = controller.value;
+
+    // Don't do anything if not transformed
+    if (matrix == Matrix4.identity()) return;
+
+    // Get scale from the matrix
+    final double scale = matrix.getMaxScaleOnAxis();
+
+    // If the scale is less than 1.0, reset to identity
+    if (scale < 1.0) {
+      _animateMatrix(matrix, Matrix4.identity());
+      return;
+    }
+
+    // Extract translation values
+    final double translationX = matrix.getTranslation().x;
+    final double translationY = matrix.getTranslation().y;
+
+    // Size of the screen
+    final Size screenSize = MediaQuery.of(context).size;
+
+    // Calculate the size of the scaled image
+    final double scaledWidth = screenSize.width * scale;
+    final double scaledHeight = screenSize.height * scale;
+
+    // Calculate how much the image can be translated
+    // For width: if the scaled width is larger than screen, allow translation
+    // up to the difference between scaled width and screen width
+    final double maxTranslationX = (scaledWidth - screenSize.width) / 2;
+    final double maxTranslationY = (scaledHeight - screenSize.height) / 2;
+
+    // Calculate the bounds for allowed translations
+    double minX = -maxTranslationX;
+    double maxX = maxTranslationX;
+    double minY = -maxTranslationY;
+    double maxY = maxTranslationY;
+
+    // If image is smaller than screen in either dimension, center it
+    if (scaledWidth <= screenSize.width) {
+      minX = 0;
+      maxX = 0;
+    }
+
+    if (scaledHeight <= screenSize.height) {
+      minY = 0;
+      maxY = 0;
+    }
+
+    // Check if we need to adjust the translation
+    bool needsAdjustment = false;
+    double newTranslationX = translationX;
+    double newTranslationY = translationY;
+
+    if (translationX < minX) {
+      newTranslationX = minX;
+      needsAdjustment = true;
+    } else if (translationX > maxX) {
+      newTranslationX = maxX;
+      needsAdjustment = true;
+    }
+
+    if (translationY < minY) {
+      newTranslationY = minY;
+      needsAdjustment = true;
+    } else if (translationY > maxY) {
+      newTranslationY = maxY;
+      needsAdjustment = true;
+    }
+
+    // If we need to adjust, create a new matrix and animate to it
+    if (needsAdjustment) {
+      final Matrix4 adjustedMatrix = Matrix4.copy(matrix);
+      adjustedMatrix
+          .setTranslation(Vector3(newTranslationX, newTranslationY, 0));
+
+      _animateMatrix(matrix, adjustedMatrix);
     }
   }
 
@@ -255,13 +388,20 @@ class _FullScreenImageViewState extends State<_FullScreenImageView>
                       child: InteractiveViewer(
                         transformationController:
                             _transformationControllers[index],
-                        minScale: 0.5,
-                        maxScale: 5.0, // Allow higher zoom level
-                        boundaryMargin: EdgeInsets
-                            .zero, // Prevent panning beyond boundaries
-                        clipBehavior: Clip.hardEdge, // Clip during panning
-                        constrained:
-                            true, // Constrain the child to the viewport
+                        minScale:
+                            1.0, // Start at 1.0 to prevent going smaller than screen
+                        // Limit max scale based on image dimensions
+                        maxScale: 2.0, // Fixed reasonable max zoom
+                        boundaryMargin: const EdgeInsets.all(
+                            0), // No margin to prevent scrolling beyond bounds
+                        clipBehavior: Clip.hardEdge,
+                        constrained: true,
+                        panEnabled: true, // Enable panning
+                        scaleEnabled: true, // Enable scaling
+                        onInteractionEnd: (ScaleEndDetails details) {
+                          // Check if we need to snap back to bounds
+                          _ensureImageInBounds(index);
+                        },
                         child: Image.asset(
                           widget.images[index],
                           fit: BoxFit.contain,

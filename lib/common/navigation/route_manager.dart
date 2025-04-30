@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
+import 'package:myapp/features/profile/screens/member_information_screen.dart';
+import 'package:myapp/features/profile/screens/profile_page.dart';
 import 'package:myapp/features/quiz/presentation/routes/quiz_routes.dart';
 import 'package:myapp/features/spiritual/presentation/routes/spiritual_routes.dart';
 
 class RouteManager {
   static const String mainPage = '/main';
   static const String postDetailPage = '/post_detail';
+  static const String profilePage = '/profile';
+  static const String memberInformationPage = '/member-information';
   // Add spiritual routes
   static const String spiritual = '/spiritual';
   static const String hinduism = '/spiritual/hinduism';
@@ -30,6 +34,16 @@ class RouteManager {
       case mainPage:
         return MaterialPageRoute(
           builder: (_) => const MainPage(),
+        );
+
+      case profilePage:
+        return MaterialPageRoute(
+          builder: (_) => const ProfilePage(),
+        );
+
+      case memberInformationPage:
+        return MaterialPageRoute(
+          builder: (_) => const MemberInformationScreen(),
         );
 
       case postDetailPage:

@@ -78,255 +78,266 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
       backgroundColor:
           isWin ? const Color(0xFF4CAF50) : const Color(0xFFE74C3C),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            children: [
-              const Spacer(),
-
-              // Title and name
-              Text(
-                isWin ? 'Well Done !' : 'Good Effort !',
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height -
+                    48, // Account for padding
               ),
-
-              Text(
-                widget.playerName,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFC107),
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Subtitle text
-              if (!isWin)
-                const Text(
-                  'Keep learning and trying again!',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-              const Spacer(),
-
-              // Trophy or broken trophy image
-              isWin
-                  ? Image.asset(
-                      'assets/images/quiz/trophy.png',
-                      height: 150,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const Icon(
-                          Icons.emoji_events,
-                          size: 150,
-                          color: Color(0xFFFFC107),
-                        );
-                      },
-                    )
-                  : Image.asset(
-                      'assets/images/quiz/broken_trophy.png',
-                      height: 150,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          Icons.broken_image,
-                          size: 150,
-                          color: Colors.white.withOpacity(0.8),
-                        );
-                      },
-                    ),
-
-              const Spacer(),
-
-              // Score badges
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(20),
+                  const SizedBox(height: 16),
+
+                  // Title and name
+                  Text(
+                    isWin ? 'Well Done !' : 'Good Effort !',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
-                    child: Row(
+                  ),
+
+                  Text(
+                    widget.playerName,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFFFC107),
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Subtitle text
+                  if (!isWin)
+                    const Text(
+                      'Keep learning and trying again!',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+
+                  const SizedBox(height: 24),
+
+                  // Trophy or broken trophy image
+                  isWin
+                      ? Image.asset(
+                          'assets/images/quiz/trophy.png',
+                          height: 150,
+                          errorBuilder: (context, error, stackTrace) {
+                            return const Icon(
+                              Icons.emoji_events,
+                              size: 150,
+                              color: Color(0xFFFFC107),
+                            );
+                          },
+                        )
+                      : Image.asset(
+                          'assets/images/quiz/broken_trophy.png',
+                          height: 150,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Icon(
+                              Icons.broken_image,
+                              size: 150,
+                              color: Colors.white.withOpacity(0.8),
+                            );
+                          },
+                        ),
+
+                  const SizedBox(height: 24),
+
+                  // Score badges
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.red,
+                                size: 16,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${widget.totalQuestions - widget.correctAnswers}/${widget.totalQuestions}',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 40),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.check,
+                                color: Colors.green,
+                                size: 16,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${widget.correctAnswers}/${widget.totalQuestions}',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Status text
+                  if (isWin)
+                    Column(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
+                        Text(
+                          'Level ${widget.level}',
+                          style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
                             color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close,
-                            color: Colors.red,
-                            size: 16,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${widget.totalQuestions - widget.correctAnswers}/$widget.totalQuestions',
-                          style: const TextStyle(
-                            fontSize: 18,
+                        const Text(
+                          'Completed',
+                          style: TextStyle(
+                            fontSize: 32,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
                       ],
+                    )
+                  else
+                    const Text(
+                      'Not quite there yet, but don\'t give up!\nTry again and see if you can improve\nyour score!',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
+
+                  const SizedBox(height: 16),
+
+                  Text(
+                    'Level ${widget.level} of ${widget.categoryName} quiz',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      color: Colors.white,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(width: 40),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+
+                  const SizedBox(height: 24),
+
+                  // Action buttons
+                  isWin && widget.onNextLevel != null
+                      ? ElevatedButton(
+                          onPressed: widget.onNextLevel,
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 56),
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.green,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.check,
-                            color: Colors.green,
-                            size: 16,
+                          child: const Text(
+                            'Next Level',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        )
+                      : ElevatedButton(
+                          onPressed: widget.onPlayAgain,
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(double.infinity, 56),
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.red,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Play Again',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${widget.correctAnswers}/$widget.totalQuestions',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
+
+                  const SizedBox(height: 16),
+
+                  // Home button
+                  ElevatedButton(
+                    onPressed: widget.onHome,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 56),
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Home',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
+
+                  const SizedBox(height: 16),
                 ],
               ),
-
-              const Spacer(),
-
-              // Status text
-              if (isWin)
-                Column(
-                  children: [
-                    Text(
-                      'Level ${widget.level}',
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Text(
-                      'Completed',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                )
-              else
-                const Text(
-                  'Not quite there yet, but don\'t give up!\nTry again and see if you can improve\nyour score!',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-
-              const SizedBox(height: 20),
-
-              Text(
-                'Level ${widget.level} of ${widget.categoryName} quiz',
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: Colors.white,
-                ),
-                textAlign: TextAlign.center,
-              ),
-
-              const Spacer(),
-
-              // Action buttons
-              isWin && widget.onNextLevel != null
-                  ? ElevatedButton(
-                      onPressed: widget.onNextLevel,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 56),
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.green,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Next Level',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    )
-                  : ElevatedButton(
-                      onPressed: widget.onPlayAgain,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 56),
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.red,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Play Again',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-
-              const SizedBox(height: 16),
-
-              // Home button
-              ElevatedButton(
-                onPressed: widget.onHome,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 56),
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'Home',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

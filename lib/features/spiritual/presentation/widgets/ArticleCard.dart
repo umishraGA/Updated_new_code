@@ -26,6 +26,7 @@ class ArticleCard extends StatelessWidget {
 
   // Vertical layout for main articles list
   Widget _buildVerticalCard(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -47,7 +48,7 @@ class ArticleCard extends StatelessWidget {
               child: Image.asset(
                 imagePath,
                 width: double.infinity,
-                height: 180,
+                height: isTablet ? 270 : 180,
                 fit: BoxFit.cover,
               ),
             ),
@@ -86,6 +87,7 @@ class ArticleCard extends StatelessWidget {
 
   // Horizontal layout for related posts
   Widget _buildHorizontalCard(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -104,8 +106,8 @@ class ArticleCard extends StatelessWidget {
               ),
               child: Image.asset(
                 imagePath,
-                width: 100,
-                height: 100,
+                width: isTablet ? 100 : 150,
+                height: isTablet ? 100 : 150,
                 fit: BoxFit.cover,
               ),
             ),

@@ -17,6 +17,7 @@ class ArticleDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -32,7 +33,7 @@ class ArticleDetailScreen extends StatelessWidget {
                     Image.asset(
                       image,
                       width: double.infinity,
-                      height: 230,
+                      height: isTablet ? 370 : 230,
                       fit: BoxFit.cover,
                     ),
 

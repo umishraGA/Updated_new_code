@@ -136,6 +136,10 @@ class ClinicCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 vertical: 6, horizontal: 12),
                             decoration: const BoxDecoration(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(8),
+                                bottomLeft: Radius.circular(8),
+                              ),
                               gradient: LinearGradient(
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,

@@ -51,6 +51,9 @@ class _ListingsPageState extends State<ListingsPage> {
 
             const CommonDivider(),
             // Trending Categories section
+            const SizedBox(
+              height: 10,
+            ),
             _buildCategoriesGrid(
                 'Trending Categories', trendingCategories, isTablet),
 
@@ -62,7 +65,7 @@ class _ListingsPageState extends State<ListingsPage> {
             // Business promotion banner
             _buildBusinessPromotionBanner(),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 100),
           ],
         ),
       ),

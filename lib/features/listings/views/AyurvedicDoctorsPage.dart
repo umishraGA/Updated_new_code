@@ -257,6 +257,461 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
     );
   }
 
+  void _showCombinedFiltersBottomSheet() {
+    String tempSelectedRating = _selectedRating;
+    String tempSelectedSort = _selectedSort;
+    bool tempIsVerified = false;
+    RangeValues tempPriceRange = const RangeValues(0, 5000);
+    List<String> tempSelectedSpecialties = [];
+    List<String> tempSelectedAvailability = [];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.85,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Header with title and close button
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'All Filters',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Scrollable filter options
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Sort options
+                            const Text(
+                              'Sort By',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                'Most Relevant',
+                                'Rating: High to Low',
+                                'Rating: Low to High',
+                                'Distance: Near to Far',
+                                'Distance: Far to Near',
+                              ]
+                                  .map((option) => InkWell(
+                                        onTap: () {
+                                          setModalState(() {
+                                            tempSelectedSort = option;
+                                          });
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: tempSelectedSort == option
+                                                ? const Color(0xFFED3237)
+                                                : Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: tempSelectedSort == option
+                                                  ? const Color(0xFFED3237)
+                                                  : Colors.grey[300]!,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            option,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: tempSelectedSort == option
+                                                  ? Colors.white
+                                                  : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Ratings filter
+                            const Text(
+                              'Ratings',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                'Any',
+                                '3.5+',
+                                '4.0+',
+                                '4.5+',
+                                '5',
+                              ]
+                                  .map((option) => InkWell(
+                                        onTap: () {
+                                          setModalState(() {
+                                            tempSelectedRating = option;
+                                          });
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 16, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: tempSelectedRating == option
+                                                ? const Color(0xFFED3237)
+                                                : Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color:
+                                                  tempSelectedRating == option
+                                                      ? const Color(0xFFED3237)
+                                                      : Colors.grey[300]!,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            option,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color:
+                                                  tempSelectedRating == option
+                                                      ? Colors.white
+                                                      : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // HB Verified toggle
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'HB Verified',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Switch(
+                                  value: tempIsVerified,
+                                  onChanged: (value) {
+                                    setModalState(() {
+                                      tempIsVerified = value;
+                                    });
+                                  },
+                                  activeColor: const Color(0xFFED3237),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Price range slider
+                            const Text(
+                              'Price Range',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  '₹${tempPriceRange.start.round()}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Text(
+                                  '₹${tempPriceRange.end.round()}',
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            RangeSlider(
+                              values: tempPriceRange,
+                              min: 0,
+                              max: 5000,
+                              divisions: 50,
+                              activeColor: const Color(0xFFED3237),
+                              inactiveColor: Colors.grey[300],
+                              labels: RangeLabels(
+                                '₹${tempPriceRange.start.round()}',
+                                '₹${tempPriceRange.end.round()}',
+                              ),
+                              onChanged: (values) {
+                                setModalState(() {
+                                  tempPriceRange = values;
+                                });
+                              },
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Specialties
+                            const Text(
+                              'Specialties',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                'Arthritis',
+                                'Skin Diseases',
+                                'Digestion',
+                                'Weight Management',
+                                'Mental Health',
+                                'Panchakarma',
+                              ]
+                                  .map((option) => InkWell(
+                                        onTap: () {
+                                          setModalState(() {
+                                            if (tempSelectedSpecialties
+                                                .contains(option)) {
+                                              tempSelectedSpecialties
+                                                  .remove(option);
+                                            } else {
+                                              tempSelectedSpecialties
+                                                  .add(option);
+                                            }
+                                          });
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: tempSelectedSpecialties
+                                                    .contains(option)
+                                                ? const Color(0xFFED3237)
+                                                : Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: tempSelectedSpecialties
+                                                      .contains(option)
+                                                  ? const Color(0xFFED3237)
+                                                  : Colors.grey[300]!,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            option,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: tempSelectedSpecialties
+                                                      .contains(option)
+                                                  ? Colors.white
+                                                  : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+
+                            const SizedBox(height: 24),
+
+                            // Availability
+                            const Text(
+                              'Availability',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                'Today',
+                                'Tomorrow',
+                                'This Week',
+                                'Weekend',
+                              ]
+                                  .map((option) => InkWell(
+                                        onTap: () {
+                                          setModalState(() {
+                                            if (tempSelectedAvailability
+                                                .contains(option)) {
+                                              tempSelectedAvailability
+                                                  .remove(option);
+                                            } else {
+                                              tempSelectedAvailability
+                                                  .add(option);
+                                            }
+                                          });
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 8),
+                                          decoration: BoxDecoration(
+                                            color: tempSelectedAvailability
+                                                    .contains(option)
+                                                ? const Color(0xFFED3237)
+                                                : Colors.white,
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                            border: Border.all(
+                                              color: tempSelectedAvailability
+                                                      .contains(option)
+                                                  ? const Color(0xFFED3237)
+                                                  : Colors.grey[300]!,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            option,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: tempSelectedAvailability
+                                                      .contains(option)
+                                                  ? Colors.white
+                                                  : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                      ))
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Action buttons at the bottom
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              setState(() {
+                                _selectedRating = 'Any';
+                                _selectedSort = 'Most Relevant';
+                              });
+                              Navigator.pop(context);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.black87,
+                              side: BorderSide(color: Colors.grey[300]!),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Clear All'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                _selectedRating = tempSelectedRating;
+                                _selectedSort = tempSelectedSort;
+                              });
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFED3237),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Apply'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -328,6 +783,7 @@ class _AyurvedicDoctorsPageState extends State<AyurvedicDoctorsPage> {
             'All Filters',
             icon: Icons.filter_list,
             isFirst: true,
+            onTap: _showCombinedFiltersBottomSheet,
           ),
           _buildFilterButton(
             'Sort By',

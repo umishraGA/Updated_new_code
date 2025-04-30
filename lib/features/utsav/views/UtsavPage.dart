@@ -131,6 +131,10 @@ class _UtsavPageState extends State<UtsavPage> {
 
               // Categories grid
               _buildCategoriesGrid(),
+
+              const SizedBox(
+                height: 100,
+              ),
             ],
           ),
         ),
@@ -143,12 +147,14 @@ class _UtsavPageState extends State<UtsavPage> {
       padding: EdgeInsets.only(
         left: 16.0,
         right: 16.0,
+        top: 10.0,
       ),
       child: Text(
         'All Utsav Categories',
         style: TextStyle(
           fontSize: 20,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w500,
+          color: Colors.black87,
         ),
       ),
     );

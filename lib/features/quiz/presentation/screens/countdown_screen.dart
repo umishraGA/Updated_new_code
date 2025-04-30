@@ -22,79 +22,137 @@ class CountdownScreen extends StatefulWidget {
 
 class _CountdownScreenState extends State<CountdownScreen>
     with SingleTickerProviderStateMixin {
-  int _countdown = 3;
-  late Timer _timer;
+  // Start countdown from 3
+  int _displayNumber = 3;
+  final int _elapsedSeconds = 0;
   late AnimationController _animationController;
   late Animation<double> _animation;
   final AudioPlayer _tickSoundPlayer = AudioPlayer();
+  bool _isAudioReady = false;
+  bool _isAnimating = false;
+  bool _countdownStarted = false;
+
+  // Timers for cleanup
+  final List<Timer> _timers = [];
 
   @override
   void initState() {
     super.initState();
 
-    // Initialize animation
+    // Initialize animation with longer duration for more visibility
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 800),
     );
 
-    _animation = Tween<double>(begin: 1.0, end: 2.5).animate(
+    _animation = Tween<double>(begin: 1.0, end: 3.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: Curves.easeOut,
+        curve: Curves.easeOutBack,
       ),
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           _animationController.reverse();
+        } else if (status == AnimationStatus.dismissed) {
+          setState(() {
+            _isAnimating = false;
+          });
         }
       });
 
+    // Initialize audio and start countdown sequence with initial delay
+    _initializeAndStart();
+  }
+
+  Future<void> _initializeAndStart() async {
     // Initialize audio
-    _initAudio();
-
-    // Play tick sound and start countdown
-    _playTickSound();
-
-    // Start timer after a short delay
-    Future.delayed(const Duration(milliseconds: 300), () {
-      _startCountdown();
+    await _initAudio();
+    setState(() {
+      _isAudioReady = true;
     });
+
+    // Add initial delay of 1 second before starting the countdown
+    _timers.add(Timer(const Duration(seconds: 1), () {
+      if (mounted) {
+        setState(() {
+          _countdownStarted = true;
+          _displayNumber = 3;
+        });
+
+        // First beep at 1 second with number "3"
+        _triggerSoundAndAnimation();
+
+        // Schedule remaining beeps
+        _scheduleRemainingBeeps();
+      }
+    }));
   }
 
   Future<void> _initAudio() async {
     try {
+      // Load the sound file
       await _tickSoundPlayer
           .setAsset('assets/audio/quiz/countdown-beep-104007.mp3');
+      // Set volume to maximum
+      await _tickSoundPlayer.setVolume(1.0);
     } catch (e) {
       debugPrint('Error initializing countdown audio: $e');
     }
   }
 
-  void _startCountdown() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_countdown > 1) {
+  void _scheduleRemainingBeeps() {
+    // Second beep at 3 seconds (1+2) with number "2"
+    _timers.add(Timer(const Duration(seconds: 2), () {
+      if (mounted) {
         setState(() {
-          _countdown--;
+          _displayNumber = 2;
         });
-        _playTickSound();
-        _animationController.forward(from: 0.0);
-      } else {
-        _timer.cancel();
-        // Final tick and completion
-        _playTickSound();
-        Future.delayed(const Duration(milliseconds: 800), () {
-          widget.onCountdownComplete();
-        });
+        _triggerSoundAndAnimation();
       }
-    });
+    }));
+
+    // Third beep at 5 seconds (1+4) with number "1"
+    _timers.add(Timer(const Duration(seconds: 4), () {
+      if (mounted) {
+        setState(() {
+          _displayNumber = 1;
+        });
+        _triggerSoundAndAnimation();
+      }
+    }));
+
+    // Complete the countdown at 7 seconds (1+6)
+    _timers.add(Timer(const Duration(seconds: 6), () {
+      if (mounted) {
+        widget.onCountdownComplete();
+      }
+    }));
   }
 
-  void _playTickSound() {
-    // Play a tick sound effect
+  void _triggerSoundAndAnimation() {
+    _playTickSound();
+    setState(() {
+      _isAnimating = true;
+    });
+    _animationController.reset();
+    _animationController.forward();
+  }
+
+  Future<void> _playTickSound() async {
+    if (!_isAudioReady) return;
+
+    // Play a tick sound effect with haptic feedback
     HapticFeedback.mediumImpact();
+
     try {
-      _tickSoundPlayer.seek(Duration.zero);
-      _tickSoundPlayer.play();
+      // Reset to the beginning of the audio
+      await _tickSoundPlayer.seek(Duration.zero);
+
+      // Play the sound and ensure it plays to completion
+      await _tickSoundPlayer.play();
+
+      // Debug message to confirm sound is playing
+      debugPrint('Playing sound for number: $_displayNumber');
     } catch (e) {
       debugPrint('Error playing countdown sound: $e');
     }
@@ -102,7 +160,11 @@ class _CountdownScreenState extends State<CountdownScreen>
 
   @override
   void dispose() {
-    _timer.cancel();
+    // Cancel all timers
+    for (var timer in _timers) {
+      timer.cancel();
+    }
+
     _animationController.dispose();
     _tickSoundPlayer.dispose();
     super.dispose();
@@ -122,11 +184,18 @@ class _CountdownScreenState extends State<CountdownScreen>
             );
           },
           child: Text(
-            '$_countdown',
+            _countdownStarted ? '$_displayNumber' : '',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 120,
               fontWeight: FontWeight.bold,
+              shadows: [
+                Shadow(
+                  blurRadius: 10.0,
+                  color: Colors.black26,
+                  offset: Offset(5.0, 5.0),
+                ),
+              ],
             ),
           ),
         ),

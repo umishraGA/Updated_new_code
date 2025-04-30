@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/common/navigation/route_manager.dart';
 
 class TopAppBarQuiz extends StatelessWidget {
   const TopAppBarQuiz({
@@ -17,11 +18,12 @@ class TopAppBarQuiz extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color textColor = useDarkTheme ? Colors.white : Colors.black;
+    final double screenWidth = MediaQuery.of(context).size.width;
 
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: Colors.transparent, // Light blue color from the screenshot
+        color: Colors.transparent,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(18),
           bottomRight: Radius.circular(18),
@@ -37,33 +39,44 @@ class TopAppBarQuiz extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Back button
-          Row(
-            children: [
-              GestureDetector(
-                onTap: onBack ?? () => Navigator.of(context).pop(),
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color: textColor,
-                  size: 28,
+          // Back button and title
+          Expanded(
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: onBack ?? () => Navigator.of(context).pop(),
+                  child: Icon(
+                    Icons.arrow_back_ios,
+                    color: textColor,
+                    size: 24, // Slightly smaller
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8), // Reduced spacing
 
-              const SizedBox(width: 12),
-
-              // Title
-              Text(
-                title ?? "Quiz",
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
+                // Title with overflow handling
+                Expanded(
+                  child: Text(
+                    title ?? "Quiz",
+                    style: TextStyle(
+                      fontSize:
+                          screenWidth < 360 ? 20 : 22, // Adaptive font size
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                    overflow:
+                        TextOverflow.ellipsis, // Handle overflow with ellipsis
+                    maxLines: 1,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+
+          const SizedBox(width: 4), // Small spacing between sections
+
           // Coin display and profile
           Row(
+            mainAxisSize: MainAxisSize.min, // Only take needed space
             children: [
               // Coin counter - Now clickable
               GestureDetector(
@@ -71,36 +84,39 @@ class TopAppBarQuiz extends StatelessWidget {
                   Navigator.of(context).pushNamed('/quiz/coin-management');
                 },
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ), // Slightly smaller padding
                   decoration: BoxDecoration(
-                    color: const Color(
-                        0xFF8F7AE8), // Purple color from the screenshot
+                    color: const Color(0xFF8F7AE8),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Row(
+                    mainAxisSize:
+                        MainAxisSize.min, // Important for proper sizing
                     children: [
                       // Gold coin icon
                       Container(
-                        width: 24,
-                        height: 24,
+                        width: 20,
+                        height: 20, // Slightly smaller
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFFFD700), // Gold color
+                          color: Color(0xFFFFD700),
                         ),
                         child: const Icon(
                           Icons.star,
                           color: Colors.orangeAccent,
-                          size: 18,
+                          size: 14, // Smaller icon
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4), // Less spacing
                       // Coin count
                       Text(
                         coins,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 14, // Smaller text
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -109,13 +125,18 @@ class TopAppBarQuiz extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(width: 12),
+              const SizedBox(width: 8), // Less spacing
 
               // Profile image
-              const CircleAvatar(
-                radius: 20,
-                backgroundImage: AssetImage('assets/images/profile_pic.png'),
-                backgroundColor: Colors.white,
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(context, RouteManager.profilePage);
+                },
+                child: const CircleAvatar(
+                  radius: 18, // Slightly smaller
+                  backgroundImage: AssetImage('assets/images/profile_pic.png'),
+                  backgroundColor: Colors.white,
+                ),
               ),
             ],
           ),

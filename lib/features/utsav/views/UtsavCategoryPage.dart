@@ -271,8 +271,8 @@ class UtsavCategoryPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                             child: Image.asset(
                               'assets/images/utsav/banners/discount_offer.png',
-                              fit: BoxFit.cover,
-                              width: 200,
+                              fit: BoxFit.fill,
+                              width: 210,
                               height: 33,
                             ),
                           ),

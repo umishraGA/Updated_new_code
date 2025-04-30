@@ -259,117 +259,175 @@ class UtsavItemDetailPage extends StatelessWidget {
   Widget _buildVoucherItem(BuildContext context,
       {required bool isFree, String? price}) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEF3340).withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            // Left side content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Voucher worth Rs. 250',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    '10 Sep 2025 - 10 Oct 2025',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black54,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Maximum Uses : 5 Time',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black54,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  GestureDetector(
-                    onTap: () {
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (BuildContext context) =>
-                            const TermsConditionsBottomSheet(),
-                      );
-                    },
-                    child: const Text(
-                      'Details',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xFF4976C2),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Right side with claim button
-            ElevatedButton(
-              onPressed: () {
-                _handleClaimVoucher(context, isFree, price);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF3340),
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
-                elevation: 0,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: CustomPaint(
+        painter: VoucherPainter(),
+        child: ClipPath(
+          clipper: VoucherClipper(),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
                 ),
-              ),
-              child: const Text('Claim'),
-            )
-            // SizedBox(
-            //   height: 40,
-            //   child: ElevatedButton(
-            //     onPressed: () {
-            //       _handleClaimVoucher(context, isFree, price);
-            //     },
-            //     style: ElevatedButton.styleFrom(
-            //       backgroundColor: const Color(0xFFEF3340),
-            //       foregroundColor: Colors.white,
-            //       elevation: 0,
-            //       shape: RoundedRectangleBorder(
-            //         borderRadius: BorderRadius.circular(20),
-            //       ),
-            //       padding: const EdgeInsets.symmetric(
-            //         horizontal: 24,
-            //         vertical: 0,
-            //       ),
-            //     ),
-            //     child: const Text(
-            //       'Claim',
-            //       style: TextStyle(
-            //         fontWeight: FontWeight.w500,
-            //         fontSize: 15,
-            //       ),
-            //     ),
-            //   ),
-            // ),
-          ],
+              ],
+            ),
+            child: Column(
+              children: [
+                // Voucher content
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      // Left side content with discount icon
+                      Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF3340).withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.local_offer,
+                          color: Color(0xFFEF3340),
+                          size: 28,
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      // Voucher details
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Voucher worth Rs. 250',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.calendar_today,
+                                  size: 14,
+                                  color: Colors.grey,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  '10 Sep - 10 Oct 2025',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.replay,
+                                  size: 14,
+                                  color: Colors.grey,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'Maximum Uses: 5 Times',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Dotted divider
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: CustomPaint(
+                    painter: DashedLinePainter(),
+                    size: const Size(double.infinity, 1),
+                  ),
+                ),
+
+                // Bottom section with claim button
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (BuildContext context) =>
+                                const TermsConditionsBottomSheet(),
+                          );
+                        },
+                        child: const Row(
+                          children: [
+                            Text(
+                              'View Details',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF4976C2),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              size: 12,
+                              color: Color(0xFF4976C2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          _handleClaimVoucher(context, isFree, price);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFEF3340),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 30),
+                          elevation: 0,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                          ),
+                        ),
+                        child: const Text(
+                          'Claim',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -809,4 +867,139 @@ class DashedBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// Custom clipper for the voucher shape with zigzag cutouts at the bottom
+class VoucherClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    const radius = 16.0;
+    const circleRadius = 8.0;
+    final zigzagWidth = size.width / 16; // Width of each zigzag
+
+    // Top left corner
+    path.moveTo(radius, 0);
+
+    // Top edge
+    path.lineTo(size.width - radius, 0);
+
+    // Top right corner
+    path.quadraticBezierTo(size.width, 0, size.width, radius);
+
+    // Right edge
+    path.lineTo(size.width, size.height - radius);
+
+    // Bottom right corner
+    path.quadraticBezierTo(
+        size.width, size.height, size.width - radius, size.height);
+
+    // Bottom edge with zigzag pattern
+    // Draw zigzag pattern from right to left
+    double x = size.width - radius;
+    while (x > radius) {
+      // Draw down part of zigzag
+      path.lineTo(x - zigzagWidth / 2, size.height - circleRadius);
+      // Draw up part of zigzag
+      path.lineTo(x - zigzagWidth, size.height);
+      x -= zigzagWidth;
+    }
+
+    // Bottom left corner
+    path.quadraticBezierTo(0, size.height, 0, size.height - radius);
+
+    // Left edge
+    path.lineTo(0, radius);
+
+    // Top left corner
+    path.quadraticBezierTo(0, 0, radius, 0);
+
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
+
+// Custom painter for the voucher background and border
+class VoucherPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFEF3340).withOpacity(0.1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    final path = Path();
+    const radius = 16.0;
+    const circleRadius = 8.0;
+    final zigzagWidth = size.width / 16; // Width of each zigzag
+
+    // Top left corner
+    path.moveTo(radius, 0);
+
+    // Top edge
+    path.lineTo(size.width - radius, 0);
+
+    // Top right corner
+    path.quadraticBezierTo(size.width, 0, size.width, radius);
+
+    // Right edge
+    path.lineTo(size.width, size.height - radius);
+
+    // Bottom right corner
+    path.quadraticBezierTo(
+        size.width, size.height, size.width - radius, size.height);
+
+    // Bottom edge with zigzag pattern
+    // Draw zigzag pattern from right to left
+    double x = size.width - radius;
+    while (x > radius) {
+      // Draw down part of zigzag
+      path.lineTo(x - zigzagWidth / 2, size.height - circleRadius);
+      // Draw up part of zigzag
+      path.lineTo(x - zigzagWidth, size.height);
+      x -= zigzagWidth;
+    }
+
+    // Bottom left corner
+    path.quadraticBezierTo(0, size.height, 0, size.height - radius);
+
+    // Left edge
+    path.lineTo(0, radius);
+
+    // Top left corner
+    path.quadraticBezierTo(0, 0, radius, 0);
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
+}
+
+// Custom painter for the dashed divider line
+class DashedLinePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.grey.withOpacity(0.5)
+      ..strokeWidth = 1;
+
+    const dashWidth = 5;
+    const dashSpace = 5;
+    double startX = 0;
+
+    while (startX < size.width) {
+      canvas.drawLine(
+        Offset(startX, 0),
+        Offset(startX + dashWidth, 0),
+        paint,
+      );
+      startX += dashWidth + dashSpace;
+    }
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) => false;
 }

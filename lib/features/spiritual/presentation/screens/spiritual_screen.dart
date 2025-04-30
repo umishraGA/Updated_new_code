@@ -70,6 +70,9 @@ class SpiritualScreen extends StatelessWidget {
                     color: const Color(0xFF6B4B3B),
                     onTap: () {},
                   ),
+                  const SizedBox(
+                    height: 10,
+                  ),
                 ],
               ),
             ),

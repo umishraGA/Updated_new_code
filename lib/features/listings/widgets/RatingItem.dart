@@ -22,8 +22,8 @@ class RatingItem extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: Color(0xFF059E54), // Green background
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(6),
-                  bottomLeft: Radius.circular(6),
+                  topLeft: Radius.circular(5),
+                  bottomLeft: Radius.circular(5),
                 ),
               ),
               child: const Row(

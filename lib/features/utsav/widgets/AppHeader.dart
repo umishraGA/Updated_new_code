@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/features/common/widgets/CommonDivider.dart';
+import 'package:myapp/features/location/LocationSearchPage.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../views/search_page.dart';
 
 class AppHeader extends StatelessWidget {
   final String title;
@@ -13,6 +18,9 @@ class AppHeader extends StatelessWidget {
   final VoidCallback? onReportBusiness;
   final bool showMenu;
   final bool showShare;
+  final bool showSearch;
+  final String shareUrl;
+  final String shareText;
 
   const AppHeader({
     super.key,
@@ -27,7 +35,64 @@ class AppHeader extends StatelessWidget {
     this.onReportBusiness,
     this.showMenu = false,
     this.showShare = true,
+    this.showSearch = true,
+    this.shareUrl = 'https://happeningbazar.com',
+    this.shareText = 'Check out this amazing content on Happening Bazar!',
   });
+
+  Future<void> _shareContent(BuildContext context) async {
+    final String shareString = '$shareText\n$shareUrl';
+
+    try {
+      // Use share_plus for a more native sharing experience
+      await Share.share(
+        shareString,
+        subject: 'Shared from Happening Bazar',
+      );
+    } catch (e) {
+      // Fallback to URL launching if sharing fails
+      try {
+        final Uri uri = Uri.parse(
+            'mailto:?subject=Shared from Happening Bazar&body=${Uri.encodeComponent(shareString)}');
+
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri);
+        } else {
+          // If email doesn't work, try WhatsApp
+          final whatsappUri = Uri.parse(
+              'https://api.whatsapp.com/send?text=${Uri.encodeComponent(shareString)}');
+
+          if (await canLaunchUrl(whatsappUri)) {
+            await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
+          } else {
+            // Show error if all methods fail
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Could not share content')),
+              );
+            }
+          }
+        }
+      } catch (e) {
+        // Handle exceptions from the fallback
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error sharing content: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  void _navigateToLocationSearch(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => const LocationSearchPage(
+          currentLocation: 'Mattyari, Lucknow - 226028',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +144,12 @@ class AppHeader extends StatelessWidget {
 
                 Expanded(
                   child: GestureDetector(
-                    onTap: onTitleTap,
+                    onTap: () {
+                      if (onTitleTap != null) {
+                        onTitleTap!();
+                      }
+                      _navigateToLocationSearch(context);
+                    },
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -133,21 +203,29 @@ class AppHeader extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 26,
-                          minHeight: 26,
+                      if (showSearch)
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 26,
+                            minHeight: 26,
+                          ),
+                          icon: Icon(
+                            Icons.search,
+                            color: Colors.black,
+                            size: showMenu ? 26 : 24,
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SearchPage(),
+                              ),
+                            );
+                          },
+                          highlightColor: Colors.transparent,
+                          splashColor: Colors.grey.withOpacity(0.1),
                         ),
-                        icon: Icon(
-                          Icons.search,
-                          color: Colors.black,
-                          size: showMenu ? 26 : 24,
-                        ),
-                        onPressed: () {},
-                        highlightColor: Colors.transparent,
-                        splashColor: Colors.grey.withOpacity(0.1),
-                      ),
                       // const SizedBox(width: 8),
                       if (showShare)
                         IconButton(
@@ -161,7 +239,7 @@ class AppHeader extends StatelessWidget {
                             color: Colors.black,
                             size: showMenu ? 26 : 24,
                           ),
-                          onPressed: () {},
+                          onPressed: () => _shareContent(context),
                           highlightColor: Colors.transparent,
                           splashColor: Colors.grey.withOpacity(0.1),
                         ),

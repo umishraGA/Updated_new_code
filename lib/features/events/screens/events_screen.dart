@@ -139,7 +139,7 @@ class _EventsScreenState extends State<EventsScreen> {
                         crossAxisCount: 2,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
-                        childAspectRatio: isTablet ? 1 : 0.78,
+                        childAspectRatio: isTablet ? 1 : 0.7,
                       ),
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),

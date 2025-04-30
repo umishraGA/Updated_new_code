@@ -9,8 +9,11 @@ import 'package:myapp/common/theme/themes.dart';
 import 'package:myapp/core/services/audio_service.dart';
 import 'package:myapp/features/auth/screens/sign_in_screen.dart';
 import 'package:myapp/features/mainPage/MainPage.dart';
+import 'package:myapp/features/profile/screens/member_information_screen.dart';
+import 'package:myapp/features/profile/screens/profile_page.dart';
 import 'package:myapp/features/splash/splash_screen.dart';
 import 'package:myapp/features/utsav/providers/UtsavVoucherProvider.dart';
+import 'package:myapp/features/utsav/providers/search_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -91,6 +94,7 @@ void main() async {
           provider.initSampleData();
           return provider;
         }),
+        ChangeNotifierProvider(create: (_) => SearchProvider()),
       ],
       child: MyApp(showHome: showHome),
     ),
@@ -154,6 +158,9 @@ class MyApp extends StatelessWidget {
             routes: {
               RouteManager.mainPage: (context) =>
                   showHome ? const MainPage() : const SignInScreen(),
+              RouteManager.profilePage: (context) => const ProfilePage(),
+              RouteManager.memberInformationPage: (context) =>
+                  const MemberInformationScreen(),
               // showHome ? const QuizScreen() : const SignInScreen(),
             },
             onGenerateRoute: RouteManager.generateRoute,
