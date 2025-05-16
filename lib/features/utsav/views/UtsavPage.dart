@@ -123,7 +123,7 @@ class _UtsavPageState extends State<UtsavPage> {
               // _buildBannerCarousel(),
 
               Bannercorousal(
-                height: isTablet ? 360 : 160,
+                height: isTablet ? 280 : 160,
               ),
 
               // Popular categories

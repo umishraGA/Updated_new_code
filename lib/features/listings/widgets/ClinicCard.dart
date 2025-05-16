@@ -144,8 +144,8 @@ class ClinicCard extends StatelessWidget {
                                 begin: Alignment.centerLeft,
                                 end: Alignment.centerRight,
                                 colors: [
-                                  Color(0xFFED3237),
-                                  Color(0xFFED3237),
+                                  Color(0xFF371f66),
+                                  Color(0xFF371f66),
                                   Color(0xFFFFFFFF)
                                 ],
                               ),

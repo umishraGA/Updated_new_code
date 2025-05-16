@@ -8,6 +8,9 @@ class AllCategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Pre-load quiz images to ensure they're available
+    _preloadImages(context);
+
     return Scaffold(
       backgroundColor:
           const Color(0xFFF2C94C), // Yellow background from screenshot
@@ -68,6 +71,13 @@ class AllCategoriesScreen extends StatelessWidget {
     );
   }
 
+  // Pre-load images to ensure they're properly cached
+  void _preloadImages(BuildContext context) {
+    // This forces Flutter to load the image into memory
+    precacheImage(
+        const AssetImage('assets/images/quiz/quiz_zone.png'), context);
+  }
+
   Widget _buildCategoryCard({
     required String title,
     required String image,
@@ -89,32 +99,29 @@ class AllCategoriesScreen extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Category name
-
-              // Image (centered and taking remaining space)
-              Expanded(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      image,
-                      fit: BoxFit.fill,
-                      width: double.infinity,
-                      height: double.infinity,
-                      errorBuilder: (context, error, stackTrace) {
-                        // Fallback icon if image not found
-                        return Icon(
+              // Background image
+              Positioned.fill(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    image,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      print('Error loading image: $error');
+                      // Fallback icon if image not found
+                      return Center(
+                        child: Icon(
                           _getCategoryIcon(title),
                           size: 80,
                           color: Colors.black54,
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
 
+              // Category name
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Text(

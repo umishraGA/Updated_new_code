@@ -37,38 +37,72 @@ class SpiritualScreen extends StatelessWidget {
                     iconPath: 'assets/images/spiritual/hinduism.png',
                     color: const Color(0xFFB25D4C),
                     onTap: () {
-                      Navigator.pushNamed(context, '/spiritual/hinduism');
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/hinduism_bg.png'
+                          });
                     },
                   ),
                   _ReligionCard(
                     title: 'SIKHISM',
                     iconPath: 'assets/images/spiritual/sikhism.png',
                     color: const Color(0xFF407676),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/sikhism_bg.png'
+                          });
+                    },
                   ),
                   _ReligionCard(
                     title: 'ISLAM',
                     iconPath: 'assets/images/spiritual/islam.png',
                     color: const Color(0xFF2D5240),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/islam_bg.png'
+                          });
+                    },
                   ),
                   _ReligionCard(
                     title: 'BUDDHISM',
                     iconPath: 'assets/images/spiritual/budhism.png',
                     color: const Color(0xFF7D4B77),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/buddhism_bg.png'
+                          });
+                    },
                   ),
                   _ReligionCard(
                     title: 'CHRISTIANITY',
                     iconPath: 'assets/images/spiritual/christianity.png',
                     color: const Color(0xFFA13B3B),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/christianity_bg.png'
+                          });
+                    },
                   ),
                   _ReligionCard(
                     title: 'JAINISM',
                     iconPath: 'assets/images/spiritual/jainism.png',
                     color: const Color(0xFF6B4B3B),
-                    onTap: () {},
+                    onTap: () {
+                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                          arguments: {
+                            'bannerImage':
+                                'assets/images/spiritual/backgrounds/jainism_bg.png'
+                          });
+                    },
                   ),
                   const SizedBox(
                     height: 10,

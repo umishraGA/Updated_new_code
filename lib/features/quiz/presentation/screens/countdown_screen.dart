@@ -71,6 +71,9 @@ class _CountdownScreenState extends State<CountdownScreen>
       _isAudioReady = true;
     });
 
+    // _triggerSoundAndAnimation();
+    _playTickSound();
+
     // Add initial delay of 1 second before starting the countdown
     _timers.add(Timer(const Duration(seconds: 1), () {
       if (mounted) {
@@ -81,7 +84,6 @@ class _CountdownScreenState extends State<CountdownScreen>
 
         // First beep at 1 second with number "3"
         _triggerSoundAndAnimation();
-
         // Schedule remaining beeps
         _scheduleRemainingBeeps();
       }
@@ -130,7 +132,7 @@ class _CountdownScreenState extends State<CountdownScreen>
   }
 
   void _triggerSoundAndAnimation() {
-    _playTickSound();
+    // _playTickSound();
     setState(() {
       _isAnimating = true;
     });

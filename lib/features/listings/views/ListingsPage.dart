@@ -43,7 +43,7 @@ class _ListingsPageState extends State<ListingsPage> {
 
             // Banner section
             Bannercorousal(
-              height: isTablet ? 360 : 160,
+              height: isTablet ? 280 : 160,
             ),
 
             // All Categories section

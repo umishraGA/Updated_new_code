@@ -66,7 +66,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 'assets/images/events/carnival_banner.png',
                 'assets/images/events/carnival_banner.png',
               ],
-              height: isTablet ? 360 : 160,
+              height: isTablet ? 260 : 160,
             ),
 
             const SizedBox(height: 16),
@@ -92,7 +92,7 @@ class _EventsScreenState extends State<EventsScreen> {
               ),
               const SizedBox(height: 12),
               SizedBox(
-                height: isTablet ? 600 : 400,
+                height: isTablet ? 580 : 400,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding:
@@ -110,6 +110,13 @@ class _EventsScreenState extends State<EventsScreen> {
                 ),
               ),
             ],
+
+            const Divider(
+              color: Color(0xFFEEEEEE),
+              height: 1,
+            ),
+
+            const SizedBox(height: 16),
 
             // Upcoming Events
             const Padding(

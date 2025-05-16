@@ -12,7 +12,12 @@ import 'package:myapp/features/spiritual/presentation/screens/panchang_details_s
 import 'package:myapp/features/spiritual/presentation/screens/temples_screen.dart';
 
 class HinduismScreen extends StatefulWidget {
-  const HinduismScreen({super.key});
+  final String? bannerImage;
+
+  const HinduismScreen({
+    super.key,
+    this.bannerImage,
+  });
 
   @override
   State<HinduismScreen> createState() => _HinduismScreenState();
@@ -23,11 +28,14 @@ class _HinduismScreenState extends State<HinduismScreen> {
   final AudioPlayer _hanumanPlayer = AudioPlayer();
   bool _isPlaying = false;
   final String _selectedTab = 'Ram';
+  late String _bannerImage;
 
   @override
   void initState() {
     super.initState();
     _initAudio();
+    _bannerImage = widget.bannerImage ??
+        'assets/images/spiritual/backgrounds/hinduism_bg.png';
   }
 
   Future<void> _initAudio() async {
@@ -98,7 +106,7 @@ class _HinduismScreenState extends State<HinduismScreen> {
                 children: [
                   // Background image with temple graphics
                   Image.asset(
-                    'assets/images/spiritual/hinduism_bg.png',
+                    _bannerImage,
                     fit: BoxFit.cover,
                   ),
                   // Opacity overlay for better text visibility
@@ -427,7 +435,7 @@ class _HinduismScreenState extends State<HinduismScreen> {
                     'assets/images/spiritual/ram_navmi.png',
                     'assets/images/spiritual/ram_navmi.png',
                   ],
-                  height: isTablet ? 260 : 160,
+                  height: isTablet ? 280 : 160,
                   // viewportFraction: 0.93,
                   margin: const EdgeInsets.symmetric(horizontal: 0),
                 ),

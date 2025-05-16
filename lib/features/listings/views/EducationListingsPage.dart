@@ -28,7 +28,7 @@ class EducationListingsPage extends StatelessWidget {
                   children: [
                     // Banner Carousel
                     Bannercorousal(
-                      height: isTablet ? 360 : 160,
+                      height: isTablet ? 280 : 160,
                     ),
 
                     // Categories List

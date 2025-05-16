@@ -231,7 +231,7 @@ class QuizScreen extends StatelessWidget {
                 'assets/images/quiz/quiz_zone.png',
                 'assets/images/quiz/quiz_zone.png',
               ],
-              height: isTablet ? 360 : 160,
+              height: isTablet ? 280 : 160,
             ),
             const SizedBox(height: 100),
           ],

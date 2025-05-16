@@ -28,7 +28,7 @@ class CategoryCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AspectRatio(
-            aspectRatio: isTablet ? 0.66 : 0.8,
+            aspectRatio: isTablet ? 0.7 : 0.8,
             child: Container(
               width: 120,
               height: 120,
@@ -68,8 +68,8 @@ class CategoryCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
               category.name,
-              style: const TextStyle(
-                fontSize: 13,
+              style: TextStyle(
+                fontSize: isTablet ? 18 : 13,
                 fontWeight: FontWeight.w500,
                 fontFamily: 'FacebookSans',
               ),

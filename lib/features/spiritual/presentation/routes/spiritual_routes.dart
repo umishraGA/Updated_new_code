@@ -18,6 +18,12 @@ class SpiritualRoutes {
       case main:
         return MaterialPageRoute(builder: (_) => const SpiritualScreen());
       case hinduism:
+        if (settings.arguments is Map<String, dynamic>) {
+          final args = settings.arguments as Map<String, dynamic>;
+          final bannerImage = args['bannerImage'] as String?;
+          return MaterialPageRoute(
+              builder: (_) => HinduismScreen(bannerImage: bannerImage));
+        }
         return MaterialPageRoute(builder: (_) => const HinduismScreen());
       case temples:
         return MaterialPageRoute(builder: (_) => const TemplesScreen());

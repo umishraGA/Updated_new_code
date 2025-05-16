@@ -68,8 +68,8 @@ class RatingItem extends StatelessWidget {
           ],
         ),
       ),
-      // const Spacer(),
-      const SizedBox(width: 10),
+      // const Expanded(child: SizedBox()),
+      const Spacer(),
       Text(
         '201 Followers',
         style: TextStyle(

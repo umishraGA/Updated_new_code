@@ -42,6 +42,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
 
   // For word guess mode
   String _enteredWord = '';
+  // Updated to store letter-index combinations to handle duplicate letters
   List<String> _lettersSelected = [];
 
   // Lifelines
@@ -49,6 +50,9 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
   bool _hasTimeLifeline = true;
   bool _hasBombLifeline = true;
   bool _hasSkipLifeline = true;
+
+  // Hints counter - limit to 2 per question
+  int _hintsUsed = 0;
 
   // Audience poll data
   List<int>? _audiencePollPercentages;
@@ -251,14 +255,20 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
     });
   }
 
-  void _selectLetter(String letter) {
+  void _selectLetter(String letter, [int? specificIndex]) {
     if (_answerState != AnswerState.unanswered) return;
 
     setState(() {
       if (_enteredWord.length < 5) {
         // Assuming max word length is 5
         _enteredWord += letter;
-        _lettersSelected.add(letter);
+
+        // Use the provided specific index if available (for identifying exact button position)
+        final String letterKey = specificIndex != null
+            ? '$letter-$specificIndex'
+            : '$letter-${(_wordGuessQuestions[_currentQuestionIndex]['keyboard'] as List<String>).indexOf(letter)}';
+
+        _lettersSelected.add(letterKey);
       }
     });
   }
@@ -296,6 +306,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           _timeLeft = 20;
           _answerState = AnswerState.unanswered;
           _selectedAnswerIndex = null;
+          _hintsUsed = 0; // Reset hints counter for new question
 
           // Clear removed options if they were for the previous question
           if (_bombQuestionIndex != _currentQuestionIndex) {
@@ -314,6 +325,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           _answerState = AnswerState.unanswered;
           _enteredWord = '';
           _lettersSelected = [];
+          _hintsUsed = 0; // Reset hints counter for new question
         });
         _startTimer();
       } else {
@@ -669,6 +681,84 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
     });
   }
 
+  void _showHint() {
+    if (_answerState != AnswerState.unanswered) return;
+
+    // Only proceed if we're in word guess mode
+    if (widget.quizType != QuizType.wordGuess) return;
+
+    // Check if user has already used maximum hints
+    if (_hintsUsed >= 2) {
+      // Show message that no more hints are available
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('You have used all available hints for this question'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    final String answer =
+        _wordGuessQuestions[_currentQuestionIndex]['answer'] as String;
+    final keyboard =
+        _wordGuessQuestions[_currentQuestionIndex]['keyboard'] as List<String>;
+
+    // Don't provide hint if word is already complete
+    if (_enteredWord.length >= answer.length) return;
+
+    // Find the next correct letter that should be added
+    final int nextPosition = _enteredWord.length;
+    final String nextLetter = answer[nextPosition];
+
+    // Find this letter in the keyboard
+    int? letterKeyboardIndex;
+
+    // First check the first row
+    for (int i = 0; i < 7 && i < keyboard.length; i++) {
+      if (keyboard[i] == nextLetter) {
+        letterKeyboardIndex = i;
+        break;
+      }
+    }
+
+    // If not found in first row, check the second row
+    if (letterKeyboardIndex == null) {
+      for (int i = 7; i < keyboard.length; i++) {
+        if (keyboard[i] == nextLetter) {
+          letterKeyboardIndex = i;
+          break;
+        }
+      }
+    }
+
+    // If we found the letter in the keyboard, select it
+    if (letterKeyboardIndex != null) {
+      // Check if this letter is already selected
+      final String letterKey = '$nextLetter-$letterKeyboardIndex';
+      if (!_lettersSelected.contains(letterKey)) {
+        _selectLetter(nextLetter, letterKeyboardIndex);
+
+        // Increment hints used counter (with safety check)
+        setState(() {
+          if (_hintsUsed < 2) {
+            _hintsUsed++;
+          }
+        });
+
+        // Show a toast
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hint $_hintsUsed/2: Letter "$nextLetter" added'),
+            duration: const Duration(seconds: 1),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   void dispose() {
     _timer.cancel();
@@ -785,8 +875,6 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                 onTap: _reportCurrentQuestion,
                 child: const Icon(Icons.flag_outlined),
               ),
-              const SizedBox(width: 8),
-              const Icon(Icons.info_outline),
             ],
           ),
         ),
@@ -822,21 +910,24 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           // Question
           Container(
             width: double.infinity,
+            height: 100, // Fixed height to prevent fluctuation
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xFFE6F4F8),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              _answerState == AnswerState.unanswered
-                  ? currentQuestion['question'] as String
-                  : feedbackText,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
+            child: Center(
+              child: Text(
+                _answerState == AnswerState.unanswered
+                    ? currentQuestion['question'] as String
+                    : feedbackText,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
           ),
 
@@ -1050,12 +1141,24 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Question
-          Text(
-            currentQuestion['question'] as String,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
+          Container(
+            width: double.infinity,
+            height: 80, // Fixed height to prevent fluctuation
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE6F4F8),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: Text(
+                currentQuestion['question'] as String,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
 
@@ -1104,27 +1207,14 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
               answer.length,
               (index) {
                 bool hasLetter = index < _enteredWord.length;
-                bool isFirstLetter = index == 0;
-                bool isSecondLetter = index == 1;
 
-                // For demo purposes to match the image (pre-filled V & I)
+                // Only display letters that have been entered by the user
                 Color letterColor = Colors.black;
                 Color underlineColor = Colors.black;
                 String displayLetter = '';
 
                 if (hasLetter) {
                   displayLetter = _enteredWord[index];
-                } else if (_answerState == AnswerState.unanswered) {
-                  // In the image, letters V & I are pre-filled for demo
-                  if (isFirstLetter && answer[0] == 'V') {
-                    displayLetter = 'V';
-                    letterColor = Colors.red;
-                    underlineColor = Colors.red;
-                  } else if (isSecondLetter && answer[1] == 'I') {
-                    displayLetter = 'I';
-                    letterColor = Colors.red;
-                    underlineColor = Colors.red;
-                  }
                 }
 
                 return Container(
@@ -1164,23 +1254,20 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   spacing: 8, // horizontal spacing
                   runSpacing: 8, // vertical spacing
                   children: keyboard.sublist(0, 7).map((letter) {
-                    bool isSelected = _lettersSelected.contains(letter);
-                    bool isPrefilledLetter = (letter == 'V' || letter == 'I');
+                    int letterIndex = keyboard.sublist(0, 7).indexOf(letter);
+                    bool isSelected =
+                        _lettersSelected.contains('$letter-$letterIndex');
 
                     return Container(
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: isPrefilledLetter
-                            ? Colors.red
-                            : (isSelected
-                                ? Colors.grey.shade300
-                                : Colors.grey.shade100),
+                        color: isSelected
+                            ? Colors.grey.shade300
+                            : Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: isPrefilledLetter
-                              ? Colors.red.shade700
-                              : Colors.grey.shade400,
+                          color: Colors.grey.shade400,
                           width: 1,
                         ),
                       ),
@@ -1188,21 +1275,18 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: (isSelected ||
-                                  _answerState != AnswerState.unanswered ||
-                                  isPrefilledLetter)
+                                  _answerState != AnswerState.unanswered)
                               ? null
-                              : () => _selectLetter(letter),
+                              : () => _selectLetter(letter, letterIndex),
                           child: Center(
                             child: Text(
                               letter,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: isPrefilledLetter
-                                    ? Colors.white
-                                    : (isSelected
-                                        ? Colors.grey.shade500
-                                        : Colors.black),
+                                color: isSelected
+                                    ? Colors.grey.shade500
+                                    : Colors.black,
                               ),
                             ),
                           ),
@@ -1224,7 +1308,9 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                       return const SizedBox(width: 40, height: 40);
                     }
 
-                    bool isSelected = _lettersSelected.contains(letter);
+                    int letterIndex = 7 + keyboard.sublist(7).indexOf(letter);
+                    bool isSelected =
+                        _lettersSelected.contains('$letter-$letterIndex');
                     return Container(
                       width: 40,
                       height: 40,
@@ -1244,7 +1330,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                           onTap: (isSelected ||
                                   _answerState != AnswerState.unanswered)
                               ? null
-                              : () => _selectLetter(letter),
+                              : () => _selectLetter(letter, letterIndex),
                           child: Center(
                             child: Text(
                               letter,
@@ -1273,19 +1359,18 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ElevatedButton(
-                onPressed: _answerState == AnswerState.unanswered
-                    ? () {
-                        // Show hint implementation
-                      }
-                    : null,
+                onPressed:
+                    (_answerState == AnswerState.unanswered && _hintsUsed < 2)
+                        ? () => _showHint()
+                        : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.grey.shade200,
-                  foregroundColor: Colors.black,
+                  foregroundColor: _hintsUsed >= 2 ? Colors.grey : Colors.black,
                   minimumSize: const Size(120, 44),
                 ),
-                child: const Text(
-                  'Hint',
-                  style: TextStyle(fontSize: 16),
+                child: Text(
+                  _hintsUsed >= 2 ? 'No Hints Left' : 'Hint ($_hintsUsed/2)',
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
               const SizedBox(width: 20),

@@ -905,7 +905,8 @@ class VoucherClipper extends CustomClipper<Path> {
       x -= zigzagWidth;
     }
 
-    // Bottom left corner
+    // Bottom left corner - make symmetrical with bottom right
+    path.lineTo(radius, size.height);
     path.quadraticBezierTo(0, size.height, 0, size.height - radius);
 
     // Left edge
@@ -962,7 +963,8 @@ class VoucherPainter extends CustomPainter {
       x -= zigzagWidth;
     }
 
-    // Bottom left corner
+    // Bottom left corner - make symmetrical with bottom right
+    path.lineTo(radius, size.height);
     path.quadraticBezierTo(0, size.height, 0, size.height - radius);
 
     // Left edge

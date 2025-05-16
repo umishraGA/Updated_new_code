@@ -6,6 +6,7 @@ import 'package:myapp/features/comments/comments.dart';
 import 'package:myapp/features/common/widgets/CommonDivider.dart';
 import 'package:myapp/features/mainPage/data/open_video_from.dart';
 import 'package:myapp/features/mainPage/widgets/MultiImagePostWidget.dart';
+import 'package:myapp/features/mainPage/widgets/ReactionDisplayWidget.dart';
 import 'package:myapp/features/mainPage/widgets/VideoPostWidget.dart';
 import 'package:myapp/features/postDetail/PostDetailPageWithZoom.dart';
 import 'package:myapp/features/postDetail/widgets/SimpleReadMoreWidget.dart';
@@ -16,15 +17,16 @@ enum PostMediaType {
   multiImage,
 }
 
-enum ReactionType {
-  like,
-  love,
-  haha,
-  wow,
-  sad,
-  angry,
-  heart,
-}
+// Use the shared ReactionType from ReactionDisplayWidget
+// enum ReactionType {
+//   like,
+//   love,
+//   haha,
+//   wow,
+//   sad,
+//   angry,
+//   heart,
+// }
 
 class PostCardWidget extends StatefulWidget {
   final String profileImage;
@@ -147,6 +149,14 @@ class _PostCardWidgetState extends State<PostCardWidget>
   bool _showReactionBar = false;
   final GlobalKey _likeButtonKey = GlobalKey();
   final _player = AudioPlayer();
+  bool _showReactionsList = false;
+
+  // Map to store recent reactions with usernames
+  final Map<ReactionType, List<String>> _recentReactions = {
+    ReactionType.love: ['John', 'Sarah'],
+    ReactionType.haha: ['Mike'],
+    ReactionType.wow: ['Emma'],
+  };
 
   @override
   void initState() {
@@ -230,10 +240,26 @@ class _PostCardWidgetState extends State<PostCardWidget>
       if (_isLiked) {
         _selectedReaction = ReactionType.heart;
         _likeCount += 1;
+
+        // Update recent reactions
+        if (_recentReactions.containsKey(ReactionType.heart)) {
+          // Remove 'You' first to avoid duplicates
+          _recentReactions[ReactionType.heart]!.remove('You');
+          // Add 'You' to the beginning of the list
+          _recentReactions[ReactionType.heart]!.insert(0, 'You');
+        } else {
+          _recentReactions[ReactionType.heart] = ['You'];
+        }
+
         _playLikeSound();
       } else {
         _selectedReaction = null;
         _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+
+        // Remove your reaction from recent reactions
+        _recentReactions.forEach((key, usernames) {
+          usernames.remove('You');
+        });
       }
     });
   }
@@ -246,6 +272,16 @@ class _PostCardWidgetState extends State<PostCardWidget>
         _likeCount += 1;
         _showBigHeart = true;
         _selectedReaction = ReactionType.heart;
+
+        // Update recent reactions
+        if (_recentReactions.containsKey(ReactionType.heart)) {
+          // Remove 'You' first to avoid duplicates
+          _recentReactions[ReactionType.heart]!.remove('You');
+          // Add 'You' to the beginning of the list
+          _recentReactions[ReactionType.heart]!.insert(0, 'You');
+        } else {
+          _recentReactions[ReactionType.heart] = ['You'];
+        }
       });
 
       _playLikeSound();
@@ -257,7 +293,14 @@ class _PostCardWidgetState extends State<PostCardWidget>
   }
 
   void _showComments(BuildContext context, String postId) {
-    CommentsBottomSheet.show(context, postId);
+    // Pass reaction data to the comments sheet
+    CommentsBottomSheet.show(
+      context,
+      postId,
+      recentReactions: _recentReactions,
+      selectedReaction: _selectedReaction,
+      likeCount: _likeCount,
+    );
   }
 
   void _toggleBookmark() {
@@ -294,6 +337,14 @@ class _PostCardWidgetState extends State<PostCardWidget>
         if (_showReactionBar) {
           setState(() {
             _showReactionBar = false;
+          });
+          return;
+        }
+
+        // Close reactions list if it's open
+        if (_showReactionsList) {
+          setState(() {
+            _showReactionsList = false;
           });
           return;
         }
@@ -387,6 +438,9 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       ),
                     ),
                   ),
+
+                  // Recent reactions display
+                  _buildRecentReactions(),
 
                   // Action bar (like, comment, bookmark)
                   _buildActionBar(context, theme),
@@ -961,14 +1015,37 @@ class _PostCardWidgetState extends State<PostCardWidget>
         _selectedReaction = null;
         _isLiked = false;
         _likeCount = _likeCount > 0 ? _likeCount - 1 : 0;
+
+        // Remove your reaction from the recent reactions
+        _recentReactions.forEach((key, usernames) {
+          usernames.remove('You');
+        });
       } else {
         // Setting a different reaction
         if (_selectedReaction == null) {
           // If no previous reaction, increment count
           _likeCount += 1;
+        } else {
+          // Remove previous reaction if there was one
+          _recentReactions.forEach((key, usernames) {
+            usernames.remove('You');
+          });
         }
+
+        // Add new reaction
         _selectedReaction = reaction;
         _isLiked = true;
+
+        // Add this reaction to the recent reactions
+        if (_recentReactions.containsKey(reaction)) {
+          // Remove 'You' first to avoid duplicates
+          _recentReactions[reaction]!.remove('You');
+          // Add 'You' to the beginning of the list
+          _recentReactions[reaction]!.insert(0, 'You');
+        } else {
+          _recentReactions[reaction] = ['You'];
+        }
+
         _playLikeSound();
       }
     });
@@ -979,5 +1056,25 @@ class _PostCardWidgetState extends State<PostCardWidget>
     setState(() {
       _showReactionBar = true;
     });
+  }
+
+  // Helper method to build recent reactions display
+  Widget _buildRecentReactions() {
+    return ReactionDisplayWidget(
+      reactionCount: _likeCount,
+      recentReactions: _recentReactions,
+      currentUserReaction: _selectedReaction,
+      showDetailedList: _showReactionsList,
+      onTap: () {
+        setState(() {
+          _showReactionsList = !_showReactionsList;
+        });
+      },
+      onClose: () {
+        setState(() {
+          _showReactionsList = false;
+        });
+      },
+    );
   }
 }

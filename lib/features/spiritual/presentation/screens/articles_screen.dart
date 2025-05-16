@@ -77,7 +77,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
                         'assets/images/spiritual/ram_navmi.png',
                         'assets/images/spiritual/ram_navmi.png',
                       ],
-                      height: isTablet ? 360 : 160,
+                      height: isTablet ? 280 : 160,
                       margin: EdgeInsets.symmetric(horizontal: 16),
                       // viewportFraction: 0.93,
                     ),

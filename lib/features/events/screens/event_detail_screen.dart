@@ -132,37 +132,70 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
                       // Duration
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0, left: 30),
-                        child: Text(
-                          '1 hour 30 minutes',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[800],
-                          ),
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.access_time,
+                              color: Colors.red,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '1 hour 30 minutes',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[800],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 
                       // Age Groups
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0, left: 30),
-                        child: Text(
-                          'All age groups',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[800],
-                          ),
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.people,
+                              color: Colors.red,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'All age groups',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[800],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 
                       // Language
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 12.0, left: 30),
-                        child: Text(
-                          'Hindi Music',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey[800],
-                          ),
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(
+                              Icons.music_note,
+                              color: Colors.red,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Hindi Music',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey[800],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
 
@@ -258,6 +291,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       ),
                       const SizedBox(height: 12),
                       Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Artist Image
                           ClipRRect(
@@ -281,6 +315,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           // Artist Info
                           const Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
                             children: [
                               Text(
                                 'Shriya Ghoshal',

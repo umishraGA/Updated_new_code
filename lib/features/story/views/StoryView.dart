@@ -671,7 +671,7 @@ class _StoryViewState extends State<StoryView>
 
                 // Story Progress Indicators - animated with the drag
                 Positioned(
-                  top: 48 + (_dragOffset * 0.5),
+                  top: 60 + (_dragOffset * 0.5),
                   left: 8,
                   right: 8, // Full width progress bar
                   child: Opacity(
@@ -790,50 +790,6 @@ class _StoryViewState extends State<StoryView>
                       )),
                 ),
 
-                // User Info - animated with the drag
-                // Positioned(
-                //   top: 75 + (_dragOffset * 0.5),
-                //   left: 16,
-                //   child: Opacity(
-                //     opacity: _dragOpacity,
-                //     child: Row(
-                //       children: [
-                //         CircleAvatar(
-                //           radius: 20,
-                //           backgroundImage:
-                //               AssetImage(currentStory.profileImage),
-                //         ),
-                //         const SizedBox(width: 8),
-                //         Text(
-                //           currentStory.username,
-                //           style: const TextStyle(
-                //             color: Colors.white,
-                //             fontSize: 16,
-                //             fontWeight: FontWeight.bold,
-                //           ),
-                //         ),
-                //         if (currentStory.mediaType == StoryMediaType.video)
-                //           Row(
-                //             children: [
-                //               const SizedBox(width: 8),
-                //               Text(
-                //                 _isVideoLoading
-                //                     ? "Loading..."
-                //                     : (_hasVideoError ? "Error" : ""),
-                //                 style: TextStyle(
-                //                   color: _hasVideoError
-                //                       ? Colors.red
-                //                       : Colors.white70,
-                //                   fontSize: 12,
-                //                 ),
-                //               ),
-                //             ],
-                //           ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-
                 // Pause indicator
                 if (_isPaused)
                   const Center(
@@ -850,38 +806,33 @@ class _StoryViewState extends State<StoryView>
             ),
           ),
 
-          // Close button - animated with the drag
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding:
-                    EdgeInsets.only(top: 35 + (_dragOffset * 0.3), right: 8),
-                child: Opacity(
-                  opacity: _dragOpacity,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        if (widget.onClose != null) {
-                          widget.onClose!();
-                        } else {
-                          Navigator.of(context).pop();
-                        }
-                      },
+          // Close button - use Positioned instead of SafeArea
+          Positioned(
+            top: 20,
+            right: 8,
+            child: Opacity(
+              opacity: _dragOpacity,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    if (widget.onClose != null) {
+                      widget.onClose!();
+                    } else {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.black26,
                       borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.black26,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Icon(
-                          Icons.close,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                      ),
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: Colors.white,
+                      size: 20,
                     ),
                   ),
                 ),
@@ -934,8 +885,8 @@ class _StoryViewState extends State<StoryView>
               ? 4
               : 10, // Reduce top padding when keyboard is visible
           bottom: _isKeyboardVisible
-              ? 8 // Less padding when keyboard is visible
-              : MediaQuery.of(context).padding.bottom + 8),
+              ? 4 // Less padding when keyboard is visible
+              : MediaQuery.of(context).padding.bottom + 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1026,7 +977,7 @@ class _StoryViewState extends State<StoryView>
 
           // Main interaction bar
           Container(
-            height: 60, // Increased height
+            height: 55, // Reduced height
             decoration: BoxDecoration(
               // Use more vibrant background with a subtle blue tint
               color: _isKeyboardVisible
@@ -1216,8 +1167,9 @@ class _StoryViewState extends State<StoryView>
                 Flexible(
                   flex: 1,
                   child: Container(
-                    constraints: const BoxConstraints(maxWidth: 170),
-                    height: 56,
+                    constraints:
+                        const BoxConstraints(maxWidth: 170, maxHeight: 55),
+                    height: 50,
                     margin: const EdgeInsets.only(right: 8, left: 4),
                     decoration: BoxDecoration(
                       // Dark blue-grey tint with higher opacity
@@ -1234,7 +1186,7 @@ class _StoryViewState extends State<StoryView>
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 4),
+                          horizontal: 6, vertical: 2),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -1263,93 +1215,65 @@ class _StoryViewState extends State<StoryView>
         final isSelected = selected == emoji;
 
         return Flexible(
-          child: Container(
-            width: 45, // Wider to ensure emoji is fully visible
-            height: 45, // Taller to ensure emoji is fully visible
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(25),
-                splashColor: Colors.blue.withOpacity(0.3),
-                highlightColor: Colors.blue.withOpacity(0.2),
-                onTap: () async {
-                  // Unfocus the text field to dismiss the keyboard
-                  _commentFocusNode.unfocus();
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, // Slightly smaller
+                height: 40, // Slightly smaller
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(25),
+                    splashColor: Colors.blue.withOpacity(0.3),
+                    highlightColor: Colors.blue.withOpacity(0.2),
+                    onTap: () async {
+                      // Unfocus the text field to dismiss the keyboard
+                      _commentFocusNode.unfocus();
 
-                  // Play sound when selecting a new reaction (not when deselecting)
-                  if (!isSelected) {
-                    await _playReactionSound();
-                  }
+                      // Play sound when selecting a new reaction (not when deselecting)
+                      if (!isSelected) {
+                        await _playReactionSound();
+                      }
 
-                  if (isSelected) {
-                    _selectedReaction.value = null;
-                  } else {
-                    _selectedReaction.value = emoji;
-                    // Show a small visual feedback when selecting
-                    ScaffoldMessenger.of(context).clearSnackBars();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(emoji, style: const TextStyle(fontSize: 18)),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                'You reacted with $label',
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      if (isSelected) {
+                        _selectedReaction.value = null;
+                      } else {
+                        _selectedReaction.value = emoji;
+                        // Show a small visual feedback when selecting
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(emoji,
+                                    style: const TextStyle(fontSize: 18)),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    'You reacted with $label',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        backgroundColor: Colors.blueGrey.shade800,
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                        duration: const Duration(milliseconds: 800),
-                      ),
-                    );
-                  }
-                },
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: isSelected ? 40 : 38,
-                    height: isSelected ? 40 : 38,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.blue.withOpacity(0.3)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: isSelected
-                          ? Border.all(
-                              color: Colors.blue.withOpacity(0.5), width: 2.0)
-                          : null,
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: Colors.blue.withOpacity(0.3),
-                                blurRadius: 8,
-                                spreadRadius: 2,
-                              )
-                            ]
-                          : null,
-                    ),
+                            backgroundColor: Colors.blueGrey.shade800,
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12)),
+                            duration: const Duration(milliseconds: 800),
+                          ),
+                        );
+                      }
+                    },
                     child: Center(
                       child: Text(
                         emoji,
                         style: TextStyle(
                           fontSize: isSelected ? 22 : 20,
                           height: 1.2, // Better vertical centering for emojis
-                          shadows: isSelected
-                              ? [
-                                  Shadow(
-                                    color: Colors.blue.withOpacity(0.7),
-                                    blurRadius: 10,
-                                  )
-                                ]
-                              : null,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -1357,7 +1281,25 @@ class _StoryViewState extends State<StoryView>
                   ),
                 ),
               ),
-            ),
+              // Show a dot indicator below the selected reaction
+              if (isSelected)
+                Container(
+                  width: 4,
+                  height: 4,
+                  margin: const EdgeInsets.only(top: 1),
+                  decoration: BoxDecoration(
+                    color: Colors.blue,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withOpacity(0.5),
+                        blurRadius: 2,
+                        spreadRadius: 0.5,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         );
       },
@@ -1436,26 +1378,26 @@ class _StoryViewState extends State<StoryView>
                 ),
 
                 // Center tap
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.touch_app,
-                        color: Colors.white70,
-                        size: 24,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Hold to pause',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.7),
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // Center(
+                //   child: Column(
+                //     mainAxisSize: MainAxisSize.min,
+                //     children: [
+                //       const Icon(
+                //         Icons.touch_app,
+                //         color: Colors.white70,
+                //         size: 24,
+                //       ),
+                //       const SizedBox(height: 8),
+                //       Text(
+                //         'Hold to pause',
+                //         style: TextStyle(
+                //           color: Colors.white.withOpacity(0.7),
+                //           fontSize: 10,
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
               ],
             ),
           ),

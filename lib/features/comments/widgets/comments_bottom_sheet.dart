@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/common/widgets/CommonDivider.dart';
+import 'package:myapp/features/mainPage/widgets/ReactionDisplayWidget.dart';
 
 import '../models/comment_model.dart';
 import '../services/comments_service.dart';
@@ -9,13 +10,25 @@ import 'comment_item_widget.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
+  final Map<ReactionType, List<String>>? recentReactions;
+  final ReactionType? selectedReaction;
+  final int likeCount;
 
   const CommentsBottomSheet({
     super.key,
     required this.postId,
+    this.recentReactions,
+    this.selectedReaction,
+    this.likeCount = 0,
   });
 
-  static Future<void> show(BuildContext context, String postId) {
+  static Future<void> show(
+    BuildContext context,
+    String postId, {
+    Map<ReactionType, List<String>>? recentReactions,
+    ReactionType? selectedReaction,
+    int likeCount = 0,
+  }) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -30,7 +43,12 @@ class CommentsBottomSheet extends StatefulWidget {
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
-            child: CommentsBottomSheet(postId: postId),
+            child: CommentsBottomSheet(
+              postId: postId,
+              recentReactions: recentReactions,
+              selectedReaction: selectedReaction,
+              likeCount: likeCount,
+            ),
           );
         },
       ),
@@ -48,6 +66,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final CommentsService _commentsService = CommentsService();
   final ScrollController _scrollController = ScrollController();
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _showReactionsList = false;
 
   // Reply state
   CommentModel? _replyingTo;
@@ -212,31 +231,58 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                     ),
                   ],
                 ),
-                child: Row(
+                child: Column(
                   children: [
-                    // Back button
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFBB9F9F)),
-                          borderRadius: BorderRadius.circular(12),
+                    Row(
+                      children: [
+                        // Back button
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: const Color(0xFFBB9F9F)),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new,
+                              color: Color(0xFFBB9F9F),
+                              size: 16,
+                            ),
+                          ),
                         ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Color(0xFFBB9F9F),
-                          size: 16,
+                        const SizedBox(width: 16),
+
+                        // Title
+                        const Text(
+                          'Comments',
+                          style: AppTextStyles.bold16,
+                        ),
+                      ],
+                    ),
+
+                    // Show reactions if available
+                    if (widget.recentReactions != null && widget.likeCount > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: ReactionDisplayWidget(
+                          reactionCount: widget.likeCount,
+                          recentReactions: widget.recentReactions!,
+                          currentUserReaction: widget.selectedReaction,
+                          showDetailedList: _showReactionsList,
+                          onTap: () {
+                            setState(() {
+                              _showReactionsList = !_showReactionsList;
+                            });
+                          },
+                          onClose: () {
+                            setState(() {
+                              _showReactionsList = false;
+                            });
+                          },
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-
-                    // Title
-                    const Text(
-                      'Comments',
-                      style: AppTextStyles.bold16,
-                    ),
                   ],
                 ),
               ),

@@ -48,6 +48,7 @@ class _MyUtsavVouchersPageState extends State<MyUtsavVouchersPage>
                     controller: _tabController,
                     labelColor: Colors.red,
                     unselectedLabelColor: Colors.black,
+                    dividerColor: const Color(0xFFEEEEEE),
                     indicatorColor: Colors.red,
                     indicatorSize: TabBarIndicatorSize.tab,
                     indicatorWeight: 3,
