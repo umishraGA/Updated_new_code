@@ -27,17 +27,26 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
   final CommentsService _commentsService = CommentsService();
   bool _showReplies = false;
   late List<CommentModel> _replies;
+  bool _isEditing = false;
+  late TextEditingController _editController;
 
   @override
   void initState() {
     super.initState();
     _loadReplies();
+    _editController = TextEditingController(text: widget.comment.text);
 
     // Auto-expand if this is the parent of a newly added reply
     if (widget.autoExpandReplyId != null &&
         widget.autoExpandReplyId == widget.comment.id) {
       _showReplies = true;
     }
+  }
+
+  @override
+  void dispose() {
+    _editController.dispose();
+    super.dispose();
   }
 
   @override
@@ -82,6 +91,55 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
     });
   }
 
+  void _startEditing() {
+    setState(() {
+      _isEditing = true;
+    });
+  }
+
+  void _showDeleteConfirmation() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Comment'),
+          content: const Text('Are you sure you want to delete this comment?'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+              onPressed: () {
+                Navigator.of(context).pop();
+                _commentsService.deleteComment(
+                    widget.postId, widget.comment.id);
+                // Force a rebuild of parent widget
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _saveEdit() {
+    if (_editController.text.trim().isNotEmpty) {
+      _commentsService.editComment(
+        widget.postId,
+        widget.comment.id,
+        _editController.text.trim(),
+      );
+      setState(() {
+        _isEditing = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -111,12 +169,50 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
                       style: AppTextStyles.bold16,
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      widget.comment.text,
-                      style: AppTextStyles.medium15,
-                    ),
+
+                    // Either show editable text field or normal text
+                    _isEditing
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _editController,
+                                  autofocus: true,
+                                  decoration: InputDecoration(
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                  ),
+                                  maxLines: null,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.check),
+                                onPressed: _saveEdit,
+                                color: Theme.of(context).primaryColor,
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  setState(() {
+                                    _isEditing = false;
+                                    _editController.text = widget.comment.text;
+                                  });
+                                },
+                                color: Colors.grey,
+                              ),
+                            ],
+                          )
+                        : Text(
+                            widget.comment.text,
+                            style: AppTextStyles.medium15,
+                          ),
                     const SizedBox(height: 6),
-                    // Action row - time and reply button
+                    // Action row - time, reply, edit and delete buttons
                     Row(
                       children: [
                         Text(
@@ -138,6 +234,39 @@ class _CommentItemWidgetState extends State<CommentItemWidget> {
                                 color: Theme.of(context).primaryColor,
                               ),
                             ),
+                          ),
+
+                        // Only show edit and delete for the user's own comments
+                        if (widget.comment.username == 'You')
+                          Row(
+                            children: [
+                              const SizedBox(width: 16),
+                              // Edit button
+                              GestureDetector(
+                                onTap: _startEditing,
+                                child: Text(
+                                  'Edit',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              // Delete button
+                              GestureDetector(
+                                onTap: _showDeleteConfirmation,
+                                child: const Text(
+                                  'Delete',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                       ],
                     ),

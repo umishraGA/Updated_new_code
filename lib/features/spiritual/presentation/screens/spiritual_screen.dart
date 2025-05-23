@@ -61,7 +61,7 @@ class SpiritualScreen extends StatelessWidget {
                     iconPath: 'assets/images/spiritual/islam.png',
                     color: const Color(0xFF2D5240),
                     onTap: () {
-                      Navigator.pushNamed(context, '/spiritual/hinduism',
+                      Navigator.pushNamed(context, '/spiritual/islam',
                           arguments: {
                             'bannerImage':
                                 'assets/images/spiritual/backgrounds/islam_bg.png'

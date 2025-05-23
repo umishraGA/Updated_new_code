@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:myapp/core/theme/AppTextStyles.dart';
 import 'package:myapp/features/listings/views/EnquiryPage.dart';
@@ -286,8 +288,8 @@ class UtsavItemDetailPage extends StatelessWidget {
                     children: [
                       // Left side content with discount icon
                       Container(
-                        width: 50,
-                        height: 50,
+                        width: 56,
+                        height: 56,
                         decoration: BoxDecoration(
                           color: const Color(0xFFEF3340).withOpacity(0.1),
                           shape: BoxShape.circle,
@@ -295,7 +297,7 @@ class UtsavItemDetailPage extends StatelessWidget {
                         child: const Icon(
                           Icons.local_offer,
                           color: Color(0xFFEF3340),
-                          size: 28,
+                          size: 30,
                         ),
                       ),
 
@@ -415,9 +417,9 @@ class UtsavItemDetailPage extends StatelessWidget {
                             borderRadius: BorderRadius.all(Radius.circular(8)),
                           ),
                         ),
-                        child: const Text(
-                          'Claim',
-                          style: TextStyle(
+                        child: Text(
+                          isFree ? 'Claim Free' : 'Claim ${price ?? ""}',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -869,14 +871,14 @@ class DashedBorderPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// Custom clipper for the voucher shape with zigzag cutouts at the bottom
+// Custom clipper for the voucher shape with circular cutouts on both sides
 class VoucherClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {
     final path = Path();
     const radius = 16.0;
-    const circleRadius = 8.0;
-    final zigzagWidth = size.width / 16; // Width of each zigzag
+    const cutoutRadius = 8.0;
+    const cutoutSpace = 20.0; // Space between cutouts
 
     // Top left corner
     path.moveTo(radius, 0);
@@ -887,29 +889,53 @@ class VoucherClipper extends CustomClipper<Path> {
     // Top right corner
     path.quadraticBezierTo(size.width, 0, size.width, radius);
 
-    // Right edge
+    // Right edge with small circular cutouts
+    double yRight = radius + cutoutSpace / 2;
+    while (yRight < size.height - radius - cutoutSpace / 2) {
+      // Draw the line to the cutout
+      path.lineTo(size.width, yRight - cutoutRadius);
+
+      // Draw the cutout (half circle)
+      path.arcTo(
+          Rect.fromCircle(
+              center: Offset(size.width, yRight), radius: cutoutRadius),
+          -math.pi / 2,
+          math.pi,
+          false);
+
+      yRight += cutoutSpace;
+    }
+
+    // Continue right edge to bottom
     path.lineTo(size.width, size.height - radius);
 
-    // Bottom right corner
+    // Bottom right corner with rounded edge
     path.quadraticBezierTo(
         size.width, size.height, size.width - radius, size.height);
 
-    // Bottom edge with zigzag pattern
-    // Draw zigzag pattern from right to left
-    double x = size.width - radius;
-    while (x > radius) {
-      // Draw down part of zigzag
-      path.lineTo(x - zigzagWidth / 2, size.height - circleRadius);
-      // Draw up part of zigzag
-      path.lineTo(x - zigzagWidth, size.height);
-      x -= zigzagWidth;
-    }
-
-    // Bottom left corner - make symmetrical with bottom right
+    // Bottom edge (straight line)
     path.lineTo(radius, size.height);
+
+    // Bottom left corner with rounded edge
     path.quadraticBezierTo(0, size.height, 0, size.height - radius);
 
-    // Left edge
+    // Left edge with small circular cutouts (symmetrical to right edge)
+    double yLeft = size.height - radius - cutoutSpace / 2;
+    while (yLeft > radius + cutoutSpace / 2) {
+      // Draw the line to the cutout
+      path.lineTo(0, yLeft + cutoutRadius);
+
+      // Draw the cutout (half circle)
+      path.arcTo(
+          Rect.fromCircle(center: Offset(0, yLeft), radius: cutoutRadius),
+          math.pi / 2,
+          math.pi,
+          false);
+
+      yLeft -= cutoutSpace;
+    }
+
+    // Continue left edge to top
     path.lineTo(0, radius);
 
     // Top left corner
@@ -933,8 +959,8 @@ class VoucherPainter extends CustomPainter {
 
     final path = Path();
     const radius = 16.0;
-    const circleRadius = 8.0;
-    final zigzagWidth = size.width / 16; // Width of each zigzag
+    const cutoutRadius = 8.0;
+    const cutoutSpace = 20.0; // Space between cutouts
 
     // Top left corner
     path.moveTo(radius, 0);
@@ -945,29 +971,53 @@ class VoucherPainter extends CustomPainter {
     // Top right corner
     path.quadraticBezierTo(size.width, 0, size.width, radius);
 
-    // Right edge
+    // Right edge with small circular cutouts
+    double yRight = radius + cutoutSpace / 2;
+    while (yRight < size.height - radius - cutoutSpace / 2) {
+      // Draw the line to the cutout
+      path.lineTo(size.width, yRight - cutoutRadius);
+
+      // Draw the cutout (half circle)
+      path.arcTo(
+          Rect.fromCircle(
+              center: Offset(size.width, yRight), radius: cutoutRadius),
+          -math.pi / 2,
+          math.pi,
+          false);
+
+      yRight += cutoutSpace;
+    }
+
+    // Continue right edge to bottom
     path.lineTo(size.width, size.height - radius);
 
-    // Bottom right corner
+    // Bottom right corner with rounded edge
     path.quadraticBezierTo(
         size.width, size.height, size.width - radius, size.height);
 
-    // Bottom edge with zigzag pattern
-    // Draw zigzag pattern from right to left
-    double x = size.width - radius;
-    while (x > radius) {
-      // Draw down part of zigzag
-      path.lineTo(x - zigzagWidth / 2, size.height - circleRadius);
-      // Draw up part of zigzag
-      path.lineTo(x - zigzagWidth, size.height);
-      x -= zigzagWidth;
-    }
-
-    // Bottom left corner - make symmetrical with bottom right
+    // Bottom edge (straight line)
     path.lineTo(radius, size.height);
+
+    // Bottom left corner with rounded edge
     path.quadraticBezierTo(0, size.height, 0, size.height - radius);
 
-    // Left edge
+    // Left edge with small circular cutouts (symmetrical to right edge)
+    double yLeft = size.height - radius - cutoutSpace / 2;
+    while (yLeft > radius + cutoutSpace / 2) {
+      // Draw the line to the cutout
+      path.lineTo(0, yLeft + cutoutRadius);
+
+      // Draw the cutout (half circle)
+      path.arcTo(
+          Rect.fromCircle(center: Offset(0, yLeft), radius: cutoutRadius),
+          math.pi / 2,
+          math.pi,
+          false);
+
+      yLeft -= cutoutSpace;
+    }
+
+    // Continue left edge to top
     path.lineTo(0, radius);
 
     // Top left corner

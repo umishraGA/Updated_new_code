@@ -64,7 +64,7 @@ class CategoryCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Container(
-            width: containerSize,
+            // width: containerSize,
             padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Text(
               category.name,

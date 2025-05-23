@@ -117,6 +117,23 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
         'likes': 23,
         'comments': 36,
       },
+      // Poll post
+      {
+        'profileImage': 'assets/images/story_logo2.png',
+        'username': 'Sofia Su',
+        'date': '15 Feb',
+        'description': 'Tire Pressure Monitoring System Design Vote! 📸',
+        'postImage': 'assets/images/post_image.png',
+        'mediaType': PostMediaType.poll,
+        'likes': 4,
+        'comments': 15,
+        'pollOptions': {
+          'A': ['John', 'Sarah', 'Emma'],
+          'B': ['Mike', 'David', 'Lisa', 'Amy', 'Tom'],
+          'C': ['Alex', 'Chris'],
+        },
+        'totalVotes': 15,
+      },
       {
         'profileImage': 'assets/images/story_logo1.png',
         'username': 'User One',
@@ -296,10 +313,23 @@ class _SocialFeedWidgetState extends State<SocialFeedWidget>
                           additionalImages: post.containsKey('additionalImages')
                               ? (post['additionalImages'] as List<String>)
                               : null,
+                          pollOptions: post.containsKey('pollOptions')
+                              ? (post['pollOptions']
+                                  as Map<String, List<String>>)
+                              : null,
+                          totalVotes: post.containsKey('totalVotes')
+                              ? post['totalVotes'] as int
+                              : null,
                           isFollowing: _isFollowing(username),
                           onFollowChanged: (isFollowing) =>
                               _handleFollowChanged(username, isFollowing),
                           onTap: () {
+                            // Skip detail view for poll posts
+                            if (post.containsKey('mediaType') &&
+                                post['mediaType'] == PostMediaType.poll) {
+                              return;
+                            }
+
                             // Save post detail and start transition
                             _postDetail = post;
 

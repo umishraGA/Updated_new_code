@@ -5,7 +5,7 @@ class AppThemes {
     Color(0xFF6750A4), // Purple
     Color(0xFF006C51), // Green
     Color(0xFF0061A4), // Blue
-    Color(0xFFEF3340), // Red - Updated to match the social media app
+    Color(0xFFEF3340), // Red - 
     Color(0xFF006874), // Teal
     Color(0xFFFFC0CB), // Pink
   ];

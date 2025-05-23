@@ -76,6 +76,9 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
   final GlobalKey _likeButtonKey =
       GlobalKey(); // Reference for positioning reaction bar
 
+  // For dismissing reaction bar when tapping outside
+  final GlobalKey _reactionBarKey = GlobalKey();
+
   // Image viewing controls
   final TransformationController _transformationController =
       TransformationController();
@@ -242,6 +245,11 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
   void _toggleDetails() {
     setState(() {
       _showDetails = !_showDetails;
+
+      // Hide reaction bar when details are toggled
+      if (!_showDetails) {
+        _showReactionBar = false;
+      }
     });
   }
 
@@ -421,13 +429,17 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
         _selectedReaction = reaction;
         _isLiked = true;
       }
+
+      // Always hide the reaction bar after a selection
+      _showReactionBar = false;
+      print("Reaction selected, setting _showReactionBar to false");
     });
   }
 
   Widget _buildReactionSelector() {
     return Positioned(
-      bottom:
-          60, // Changed from 200 to 120 to position it closer to the action bar
+      key: _reactionBarKey,
+      bottom: 60, // Position closer to the action bar
       left: -40,
       right: 0,
       child: Center(
@@ -487,9 +499,10 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
       child: GestureDetector(
         onTap: () {
           _toggleReaction(reaction);
-          setState(() {
-            _showReactionBar = false;
-          });
+          // We're now handling this in _toggleReaction
+          // setState(() {
+          //   _showReactionBar = false;
+          // });
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -523,6 +536,7 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
             key: _likeButtonKey,
             onTap: _toggleLike,
             onLongPress: () {
+              print("Long press on like button, showing reaction bar");
               setState(() {
                 _showReactionBar = true;
               });
@@ -599,6 +613,91 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     );
   }
 
+  Widget _buildActionBarHidden(BuildContext context, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          // Like button with reactions support
+          GestureDetector(
+            onTap: () {
+              print(
+                  "Tapped to hide reaction bar, current state: $_showReactionBar");
+              if (_showReactionBar) {
+                setState(() {
+                  _showReactionBar = false;
+                });
+                print("After setState, _showReactionBar: $_showReactionBar");
+              }
+            },
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _selectedReaction != null
+                          ? _getReactionColor(_selectedReaction!)
+                          : const Color(0xFFEEEEEE),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+
+          // Comment button
+          GestureDetector(
+            onTap: () =>
+                _showComments(context, widget.postImage.hashCode.toString()),
+            child: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFEEEEEE),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+
+          // Share button - replaced with dot
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xFFEEEEEE),
+            ),
+          ),
+          const Spacer(),
+
+          // Bookmark button
+          GestureDetector(
+            onTap: _toggleBookmark,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFFEEEEEE),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Generate a unique post ID based on the post image
@@ -608,241 +707,259 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
     final screenSize = MediaQuery.of(context).size;
     const Color primaryRed = Color(0xFFEF3340);
 
+    // Debug output for UI rendering
+    print(
+        "Building UI with _showReactionBar: $_showReactionBar, _showDetails: $_showDetails");
+
     return Scaffold(
         backgroundColor: Colors.black,
-        body: Container(
-          child: Stack(
-            fit: StackFit.expand, // Make stack fill the entire screen
-            children: [
-              // Main content - centered and full screen
-              Positioned.fill(
-                child: _buildMediaContent(),
-              ),
-
-              // Animated heart overlay on double tap
-              if (_showBigHeart)
-                Center(
-                  child: AnimatedBuilder(
-                    animation: _scaleAnimation,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: _scaleAnimation.value,
-                        child: Icon(
-                          Icons.favorite,
-                          color: Colors.red.withOpacity(0.8),
-                          size: 120,
-                        ),
-                      );
-                    },
-                  ),
+        body: GestureDetector(
+          // Add this GestureDetector to dismiss reaction bar when tapping outside
+          onTap: () {
+            if (_showReactionBar) {
+              print("Tapped on scaffold, dismissing reaction bar");
+              setState(() {
+                _showReactionBar = false;
+              });
+            }
+          },
+          child: Container(
+            child: Stack(
+              fit: StackFit.expand, // Make stack fill the entire screen
+              children: [
+                // Main content - centered and full screen
+                Positioned.fill(
+                  child: _buildMediaContent(),
                 ),
 
-              if (_showDetails) ...[
-                // Top bar with back button and username - with slide-in animation
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutQuart,
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0.0, end: 1.0),
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    builder: (context, value, child) {
-                      return Transform.translate(
-                        offset:
-                            Offset(0, -20 * (1 - value)), // Slide down effect
-                        child: Opacity(
-                          opacity: value,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.97),
-                            Colors.black.withOpacity(0.9),
-                            Colors.black.withOpacity(0.0),
-                          ],
-                          stops: const [0.0, 0.6, 1.0],
-                        ),
-                      ),
-                      padding:
-                          EdgeInsets.fromLTRB(16, statusBarHeight + 8, 16, 20),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          // Back button
-                          GestureDetector(
-                            onTap: () {
-                              // Set _showDetails to false for smoother exit animation
-                              setState(() {
-                                _showDetails = false;
-                              });
-                              // Small delay before navigation
-                              Future.delayed(const Duration(milliseconds: 150),
-                                  () {
-                                widget.onBack();
-                              });
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                border: Border.all(color: Colors.white),
-                                borderRadius:
-                                    const BorderRadius.all(Radius.circular(8)),
-                              ),
-                              child: const Icon(
-                                Icons.arrow_back_ios_new,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
+                // Animated heart overlay on double tap
+                if (_showBigHeart)
+                  Center(
+                    child: AnimatedBuilder(
+                      animation: _scaleAnimation,
+                      builder: (context, child) {
+                        return Transform.scale(
+                          scale: _scaleAnimation.value,
+                          child: Icon(
+                            Icons.favorite,
+                            color: Colors.red.withOpacity(0.8),
+                            size: 120,
                           ),
-                          const SizedBox(width: 16),
-
-                          // Username and followers (expanded section)
-                          const Expanded(
-                              child: SizedBox(
-                            width: 10,
-                          )),
-
-                          // More options icon
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.more_vert,
-                                size: 24,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ),
-                ),
 
-                // Bottom controls with slide-up animation
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOutQuart,
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0.0, end: 1.0),
+                if (_showDetails) ...[
+                  // Top bar with back button and username - with slide-in animation
+                  AnimatedPositioned(
                     duration: const Duration(milliseconds: 350),
-                    curve: Curves.easeOut,
-                    builder: (context, value, child) {
-                      return Transform.translate(
-                        offset: Offset(0, 30 * (1 - value)), // Slide up effect
-                        child: Opacity(
-                          opacity: value,
-                          child: child,
+                    curve: Curves.easeOutQuart,
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      builder: (context, value, child) {
+                        return Transform.translate(
+                          offset:
+                              Offset(0, -20 * (1 - value)), // Slide down effect
+                          child: Opacity(
+                            opacity: value,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.97),
+                              Colors.black.withOpacity(0.9),
+                              Colors.black.withOpacity(0.0),
+                            ],
+                            stops: const [0.0, 0.6, 1.0],
+                          ),
                         ),
-                      );
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.97),
-                            Colors.black.withOpacity(0.9),
-                            Colors.black.withOpacity(0.0),
+                        padding: EdgeInsets.fromLTRB(
+                            16, statusBarHeight + 8, 16, 20),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            // Back button
+                            GestureDetector(
+                              onTap: () {
+                                // Set _showDetails to false for smoother exit animation
+                                setState(() {
+                                  _showDetails = false;
+                                });
+                                // Small delay before navigation
+                                Future.delayed(
+                                    const Duration(milliseconds: 150), () {
+                                  widget.onBack();
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  border: Border.all(color: Colors.white),
+                                  borderRadius: const BorderRadius.all(
+                                      Radius.circular(8)),
+                                ),
+                                child: const Icon(
+                                  Icons.arrow_back_ios_new,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+
+                            // Username and followers (expanded section)
+                            const Expanded(
+                                child: SizedBox(
+                              width: 10,
+                            )),
+
+                            // More options icon
+                            const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.more_vert,
+                                  size: 24,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
                           ],
-                          stops: const [0.0, 0.6, 1.0],
                         ),
                       ),
-                      padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Description with Read more/less button
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            child: SimpleReadMoreWidget(
-                              text: widget.description,
-                              trimLines: 3,
-                              style: AppTextStyles.medium15.copyWith(
+                    ),
+                  ),
+
+                  // Bottom controls with slide-up animation
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutQuart,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0.0, end: 1.0),
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOut,
+                      builder: (context, value, child) {
+                        return Transform.translate(
+                          offset:
+                              Offset(0, 30 * (1 - value)), // Slide up effect
+                          child: Opacity(
+                            opacity: value,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withOpacity(0.97),
+                              Colors.black.withOpacity(0.9),
+                              Colors.black.withOpacity(0.0),
+                            ],
+                            stops: const [0.0, 0.6, 1.0],
+                          ),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 40, 16, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Description with Read more/less button
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: SimpleReadMoreWidget(
+                                text: widget.description,
+                                trimLines: 3,
+                                style: AppTextStyles.medium15.copyWith(
+                                  color: Colors.white,
+                                ),
+                                trimCollapsedButtonStyle: const TextStyle(
+                                  color: primaryRed,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  fontFamily: 'FacebookSans',
+                                ),
+                              ),
+                            ),
+
+                            // Action bar
+                            if (!_showReactionBar) _buildActionBar(context),
+                            if (_showReactionBar)
+                              _buildActionBarHidden(context, theme),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+
+                // Two-finger zoom indicator - only shown when zooming
+                if (_isZooming && widget.mediaType == PostMediaType.image)
+                  Positioned(
+                    bottom: 24,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      width: double.infinity,
+                      alignment: Alignment.center,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0,
+                          vertical: 8.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.8),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.white.withOpacity(0.1),
+                              blurRadius: 4,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.zoom_out_map,
+                              size: 18,
+                              color: Colors.white54,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Pinch to zoom • Tap to show details',
+                              style: AppTextStyles.medium14.copyWith(
                                 color: Colors.white,
                               ),
-                              trimCollapsedButtonStyle: const TextStyle(
-                                color: primaryRed,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                                fontFamily: 'FacebookSans',
-                              ),
                             ),
-                          ),
-
-                          // Action bar
-                          _buildActionBar(context),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+
+                // Reaction selector overlay
+                if (_showReactionBar && _showDetails) _buildReactionSelector(),
               ],
-
-              // Two-finger zoom indicator - only shown when zooming
-              if (_isZooming && widget.mediaType == PostMediaType.image)
-                Positioned(
-                  bottom: 24,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    width: double.infinity,
-                    alignment: Alignment.center,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 8.0,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.white.withOpacity(0.1),
-                            blurRadius: 4,
-                            spreadRadius: 1,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.zoom_out_map,
-                            size: 18,
-                            color: Colors.white54,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Pinch to zoom • Tap to show details',
-                            style: AppTextStyles.medium14.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-              // Reaction selector overlay
-              if (_showReactionBar && _showDetails) _buildReactionSelector(),
-            ],
+            ),
           ),
         ));
   }
@@ -951,6 +1068,49 @@ class _PostDetailPageState extends State<PostDetailPageWithZoom>
                     BorderRadius.zero, // Remove border radius in detail view
                 isDetailView:
                     true, // Flag this as detail view for proper transitions
+              ),
+            ),
+          ),
+        );
+
+      case PostMediaType.poll:
+        // Display a placeholder for polls in zoom view
+        return GestureDetector(
+          onTap: _toggleDetails,
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            color: Colors.black,
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.poll,
+                    size: 64,
+                    color: Colors.white70,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    "Poll content is displayed in the feed view",
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 18,
+                      fontFamily: 'FacebookSans',
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  OutlinedButton(
+                    onPressed: widget.onBack,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 12),
+                    ),
+                    child: const Text('Return to feed'),
+                  ),
+                ],
               ),
             ),
           ),

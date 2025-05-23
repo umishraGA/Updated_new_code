@@ -33,22 +33,18 @@ class CommentsBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      useSafeArea: true,
       builder: (context) => DraggableScrollableSheet(
         initialChildSize: 0.9,
         minChildSize: 0.5,
         maxChildSize: 0.95,
         expand: false,
         builder: (context, scrollController) {
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-            ),
-            child: CommentsBottomSheet(
-              postId: postId,
-              recentReactions: recentReactions,
-              selectedReaction: selectedReaction,
-              likeCount: likeCount,
-            ),
+          return CommentsBottomSheet(
+            postId: postId,
+            recentReactions: recentReactions,
+            selectedReaction: selectedReaction,
+            likeCount: likeCount,
           );
         },
       ),
@@ -66,7 +62,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final CommentsService _commentsService = CommentsService();
   final ScrollController _scrollController = ScrollController();
   final AudioPlayer _audioPlayer = AudioPlayer();
-  bool _showReactionsList = false;
+  final bool _showReactionsList = false;
 
   // Reply state
   CommentModel? _replyingTo;
@@ -77,6 +73,15 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     super.initState();
     _loadComments();
     _initAudio();
+
+    // Listen for changes in the comments service
+    _commentsService.addListener(_onCommentsChanged);
+  }
+
+  void _onCommentsChanged() {
+    if (mounted) {
+      _loadComments();
+    }
   }
 
   Future<void> _initAudio() async {
@@ -93,6 +98,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     _focusNode.dispose();
     _scrollController.dispose();
     _audioPlayer.dispose();
+    _commentsService.removeListener(_onCommentsChanged);
     super.dispose();
   }
 
@@ -202,6 +208,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        resizeToAvoidBottomInset: true,
         body: SafeArea(
           child: Column(
             children: [
@@ -270,17 +277,6 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           reactionCount: widget.likeCount,
                           recentReactions: widget.recentReactions!,
                           currentUserReaction: widget.selectedReaction,
-                          showDetailedList: _showReactionsList,
-                          onTap: () {
-                            setState(() {
-                              _showReactionsList = !_showReactionsList;
-                            });
-                          },
-                          onClose: () {
-                            setState(() {
-                              _showReactionsList = false;
-                            });
-                          },
                         ),
                       ),
                   ],
@@ -358,102 +354,97 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 ),
 
               // Comment input
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
                 ),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 4,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // Profile image
-                      const CircleAvatar(
-                        radius: 18,
-                        backgroundImage:
-                            AssetImage('assets/images/username_comment.png'),
-                      ),
-                      const SizedBox(width: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Profile image
+                    const CircleAvatar(
+                      radius: 18,
+                      backgroundImage:
+                          AssetImage('assets/images/username_comment.png'),
+                    ),
+                    const SizedBox(width: 8),
 
-                      // Input field
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Colors.grey.shade300),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 4),
-                          constraints: const BoxConstraints(
-                            minHeight: 40,
-                            maxHeight: 100, // Reduced max height
-                          ),
-                          child: TextField(
-                            controller: _commentController,
-                            focusNode: _focusNode,
-                            decoration: InputDecoration(
-                              hintText: _replyingTo != null
-                                  ? 'Write a reply...'
-                                  : 'Write your comments.....',
-                              hintStyle: AppTextStyles.medium15,
-                              border: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 8),
-                              isDense: true, // Important to reduce height
-                            ),
-                            textCapitalization: TextCapitalization.sentences,
-                            minLines: 1,
-                            maxLines: 4,
-                            keyboardType: TextInputType.multiline,
-                            textInputAction: TextInputAction.newline,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              height: 1.3, // Reduce line height
-                            ),
-                            onChanged: (text) {
-                              setState(() {});
-                            },
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Send button
-                      Container(
+                    // Input field
+                    Expanded(
+                      child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF426DB3),
+                          color: Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: Colors.grey.shade300),
                         ),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.send,
-                            color: Colors.white,
-                            size: 20,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 4),
+                        constraints: const BoxConstraints(
+                          minHeight: 40,
+                          maxHeight: 100, // Reduced max height
+                        ),
+                        child: TextField(
+                          controller: _commentController,
+                          focusNode: _focusNode,
+                          decoration: InputDecoration(
+                            hintText: _replyingTo != null
+                                ? 'Write a reply...'
+                                : 'Write your comments.....',
+                            hintStyle: AppTextStyles.medium15,
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 8),
+                            isDense: true, // Important to reduce height
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(
-                            minWidth: 36,
-                            minHeight: 36,
+                          textCapitalization: TextCapitalization.sentences,
+                          minLines: 1,
+                          maxLines: 4,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.newline,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            height: 1.3, // Reduce line height
                           ),
-                          onPressed: _addComment,
+                          onChanged: (text) {
+                            setState(() {});
+                          },
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+
+                    // Send button
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF426DB3),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.send,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                        onPressed: _addComment,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

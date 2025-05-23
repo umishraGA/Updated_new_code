@@ -688,7 +688,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
     if (widget.quizType != QuizType.wordGuess) return;
 
     // Check if user has already used maximum hints
-    if (_hintsUsed >= 2) {
+    if (_hintsUsed >= 4) {
       // Show message that no more hints are available
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -713,49 +713,60 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
     final String nextLetter = answer[nextPosition];
 
     // Find this letter in the keyboard
-    int? letterKeyboardIndex;
+    List<int> letterKeyboardIndices = [];
 
     // First check the first row
     for (int i = 0; i < 7 && i < keyboard.length; i++) {
       if (keyboard[i] == nextLetter) {
-        letterKeyboardIndex = i;
+        letterKeyboardIndices.add(i);
+      }
+    }
+
+    // Also check the second row
+    for (int i = 7; i < keyboard.length; i++) {
+      if (keyboard[i] == nextLetter) {
+        letterKeyboardIndices.add(i);
+      }
+    }
+
+    // Get the first available (not already selected) index
+    int? letterKeyboardIndex;
+    for (int idx in letterKeyboardIndices) {
+      final String letterKey = '$nextLetter-$idx';
+      if (!_lettersSelected.contains(letterKey)) {
+        letterKeyboardIndex = idx;
         break;
       }
     }
 
-    // If not found in first row, check the second row
-    if (letterKeyboardIndex == null) {
-      for (int i = 7; i < keyboard.length; i++) {
-        if (keyboard[i] == nextLetter) {
-          letterKeyboardIndex = i;
-          break;
-        }
-      }
-    }
-
-    // If we found the letter in the keyboard, select it
+    // If we found an available instance of the letter in the keyboard, select it
     if (letterKeyboardIndex != null) {
-      // Check if this letter is already selected
-      final String letterKey = '$nextLetter-$letterKeyboardIndex';
-      if (!_lettersSelected.contains(letterKey)) {
-        _selectLetter(nextLetter, letterKeyboardIndex);
+      _selectLetter(nextLetter, letterKeyboardIndex);
 
-        // Increment hints used counter (with safety check)
-        setState(() {
-          if (_hintsUsed < 2) {
-            _hintsUsed++;
-          }
-        });
+      // Increment hints used counter (with safety check)
+      setState(() {
+        if (_hintsUsed < 4) {
+          _hintsUsed++;
+        }
+      });
 
-        // Show a toast
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hint $_hintsUsed/2: Letter "$nextLetter" added'),
-            duration: const Duration(seconds: 1),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      // Show a toast
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Hint $_hintsUsed/4: Letter "$nextLetter" added'),
+          duration: const Duration(seconds: 1),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else {
+      // If all instances are already selected, show a helpful message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Letter "$nextLetter" is already selected'),
+          duration: const Duration(seconds: 1),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -910,7 +921,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           // Question
           Container(
             width: double.infinity,
-            height: 100, // Fixed height to prevent fluctuation
+            height: 300, // Fixed height to prevent fluctuation
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: const Color(0xFFE6F4F8),
@@ -1143,7 +1154,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
           // Question
           Container(
             width: double.infinity,
-            height: 80, // Fixed height to prevent fluctuation
+            height: 150, // Fixed height to prevent fluctuation
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: const Color(0xFFE6F4F8),
@@ -1253,8 +1264,11 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   alignment: WrapAlignment.center,
                   spacing: 8, // horizontal spacing
                   runSpacing: 8, // vertical spacing
-                  children: keyboard.sublist(0, 7).map((letter) {
-                    int letterIndex = keyboard.sublist(0, 7).indexOf(letter);
+                  children:
+                      List.generate(keyboard.sublist(0, 7).length, (index) {
+                    String letter = keyboard.sublist(0, 7)[index];
+                    int letterIndex =
+                        index; // Use index directly to ensure unique identification
                     bool isSelected =
                         _lettersSelected.contains('$letter-$letterIndex');
 
@@ -1293,7 +1307,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
                 ),
 
                 const SizedBox(height: 8),
@@ -1303,12 +1317,14 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                   alignment: WrapAlignment.center,
                   spacing: 8, // horizontal spacing
                   runSpacing: 8, // vertical spacing
-                  children: keyboard.sublist(7).map((letter) {
+                  children: List.generate(keyboard.sublist(7).length, (index) {
+                    String letter = keyboard.sublist(7)[index];
                     if (letter == '_') {
                       return const SizedBox(width: 40, height: 40);
                     }
 
-                    int letterIndex = 7 + keyboard.sublist(7).indexOf(letter);
+                    int letterIndex = 7 +
+                        index; // Use absolute index to ensure unique identification
                     bool isSelected =
                         _lettersSelected.contains('$letter-$letterIndex');
                     return Container(
@@ -1346,7 +1362,7 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
                         ),
                       ),
                     );
-                  }).toList(),
+                  }),
                 ),
               ],
             ),
@@ -1360,16 +1376,16 @@ class _EnhancedQuizScreenState extends State<EnhancedQuizScreen>
             children: [
               ElevatedButton(
                 onPressed:
-                    (_answerState == AnswerState.unanswered && _hintsUsed < 2)
+                    (_answerState == AnswerState.unanswered && _hintsUsed < 4)
                         ? () => _showHint()
                         : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.grey.shade200,
-                  foregroundColor: _hintsUsed >= 2 ? Colors.grey : Colors.black,
+                  foregroundColor: _hintsUsed >= 4 ? Colors.grey : Colors.black,
                   minimumSize: const Size(120, 44),
                 ),
                 child: Text(
-                  _hintsUsed >= 2 ? 'No Hints Left' : 'Hint ($_hintsUsed/2)',
+                  _hintsUsed >= 4 ? 'No Hints Left' : 'Hint ($_hintsUsed/4)',
                   style: const TextStyle(fontSize: 16),
                 ),
               ),

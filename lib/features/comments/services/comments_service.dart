@@ -64,6 +64,43 @@ class CommentsService extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Edit a comment
+  void editComment(String postId, String commentId, String newText) {
+    if (!_commentsMap.containsKey(postId)) return;
+
+    final commentIndex =
+        _commentsMap[postId]!.indexWhere((c) => c.id == commentId);
+    if (commentIndex == -1) return;
+
+    final comment = _commentsMap[postId]![commentIndex];
+    final updatedComment = CommentModel(
+      id: comment.id,
+      username: comment.username,
+      userImage: comment.userImage,
+      text: newText,
+      timestamp: comment.timestamp,
+      parentId: comment.parentId,
+      isReply: comment.isReply,
+    );
+
+    _commentsMap[postId]![commentIndex] = updatedComment;
+    notifyListeners();
+  }
+
+  // Delete a comment
+  void deleteComment(String postId, String commentId) {
+    if (!_commentsMap.containsKey(postId)) return;
+
+    // If it's a parent comment, also delete all replies
+    if (_commentsMap[postId]!.any((c) => c.parentId == commentId)) {
+      _commentsMap[postId]!.removeWhere((c) => c.parentId == commentId);
+    }
+
+    // Remove the comment itself
+    _commentsMap[postId]!.removeWhere((c) => c.id == commentId);
+    notifyListeners();
+  }
+
   // Get comment count for a post (including replies)
   int getCommentCount(String postId) {
     if (!_commentsMap.containsKey(postId)) {

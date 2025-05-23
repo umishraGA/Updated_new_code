@@ -7,6 +7,7 @@ import 'package:myapp/features/profile/screens/saved_posts_screen.dart';
 import 'package:myapp/features/profile/screens/your_tickets_screen.dart';
 import 'package:myapp/features/profile/widgets/profile_header.dart';
 import 'package:myapp/features/profile/widgets/profile_menu_item.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -663,24 +664,15 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _navigateToFAQs(BuildContext context) {
-    // Create dedicated screen in the future
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('FAQs feature coming soon')),
-    );
+    _launchURL('https://example.com/faqs');
   }
 
   void _navigateToPrivacyPolicy(BuildContext context) {
-    // Create dedicated screen in the future
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Privacy Policy feature coming soon')),
-    );
+    _launchURL('https://example.com/privacy-policy');
   }
 
   void _navigateToTermsConditions(BuildContext context) {
-    // Create dedicated screen in the future
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Terms & Conditions feature coming soon')),
-    );
+    _launchURL('https://example.com/terms-and-conditions');
   }
 
   void _navigateToCustomerSupport(BuildContext context) {
@@ -688,6 +680,13 @@ class ProfileScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Customer Support feature coming soon')),
     );
+  }
+
+  Future<void> _launchURL(String urlString) async {
+    final Uri url = Uri.parse(urlString);
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $urlString');
+    }
   }
 
   Widget buildMenuSection(List<Widget> items) {

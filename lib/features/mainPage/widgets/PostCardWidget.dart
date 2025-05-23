@@ -15,6 +15,7 @@ enum PostMediaType {
   image,
   video,
   multiImage,
+  poll,
 }
 
 // Use the shared ReactionType from ReactionDisplayWidget
@@ -42,6 +43,8 @@ class PostCardWidget extends StatefulWidget {
   final String? videoPath;
   final bool isFollowing;
   final Function(bool)? onFollowChanged;
+  final Map<String, List<String>>? pollOptions;
+  final int? totalVotes;
 
   const PostCardWidget({
     super.key,
@@ -58,6 +61,8 @@ class PostCardWidget extends StatefulWidget {
     this.videoPath,
     this.isFollowing = false,
     this.onFollowChanged,
+    this.pollOptions,
+    this.totalVotes,
   });
 
   /// Builds a post detail view with zoom and animations
@@ -150,6 +155,7 @@ class _PostCardWidgetState extends State<PostCardWidget>
   final GlobalKey _likeButtonKey = GlobalKey();
   final _player = AudioPlayer();
   bool _showReactionsList = false;
+  String? _selectedPollOption;
 
   // Map to store recent reactions with usernames
   final Map<ReactionType, List<String>> _recentReactions = {
@@ -393,57 +399,61 @@ class _PostCardWidgetState extends State<PostCardWidget>
                       ),
                     ),
 
-                  // Post media (image, video, or multi-image)
-                  Container(
-                    margin: const EdgeInsets.only(top: 8, bottom: 8),
-                    width: double.infinity,
-                    height: (switch (widget.mediaType) {
-                      PostMediaType.video => isTablet ? 400 : 250,
-                      _ => isTablet ? 600 : 300,
-                    }),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Media content based on type
-                          _buildPostMedia(context, isTablet),
+                  // Post media (image, video, multi-image, or poll)
+                  widget.mediaType == PostMediaType.poll
+                      ? _buildPollWidget(context)
+                      : Container(
+                          margin: const EdgeInsets.only(top: 8, bottom: 8),
+                          width: double.infinity,
+                          height: (switch (widget.mediaType) {
+                            PostMediaType.video => isTablet ? 400 : 250,
+                            _ => isTablet ? 600 : 300,
+                          }),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(5),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Media content based on type
+                                _buildPostMedia(context, isTablet),
 
-                          // Animated heart overlay on double tap with improved animation
-                          if (_showBigHeart)
-                            AnimatedBuilder(
-                              animation: _scaleAnimation,
-                              builder: (context, child) {
-                                return Transform.scale(
-                                  scale: _scaleAnimation.value,
-                                  child: Container(
-                                    width: 150,
-                                    height: 150,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.1),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.favorite,
-                                        color: Colors.white,
-                                        size: 120 * _scaleAnimation.value,
-                                      ),
-                                    ),
+                                // Animated heart overlay on double tap with improved animation
+                                if (_showBigHeart)
+                                  AnimatedBuilder(
+                                    animation: _scaleAnimation,
+                                    builder: (context, child) {
+                                      return Transform.scale(
+                                        scale: _scaleAnimation.value,
+                                        child: Container(
+                                          width: 150,
+                                          height: 150,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                Colors.black.withOpacity(0.1),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Center(
+                                            child: Icon(
+                                              Icons.favorite,
+                                              color: Colors.white,
+                                              size: 120 * _scaleAnimation.value,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                );
-                              },
+                              ],
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
+                          ),
+                        ),
 
                   // Recent reactions display
                   _buildRecentReactions(),
 
                   // Action bar (like, comment, bookmark)
-                  _buildActionBar(context, theme),
+                  if (!_showReactionBar) _buildActionBar(context, theme),
+                  if (_showReactionBar) _buildActionBarHidden(context, theme),
 
                   // Divider
                   // const Divider(
@@ -833,6 +843,86 @@ class _PostCardWidgetState extends State<PostCardWidget>
     );
   }
 
+  Widget _buildActionBarHidden(BuildContext context, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          // Like button with reactions support
+          GestureDetector(
+            onTap: _toggleLike,
+            onLongPress: () {
+              _showReactionSelector();
+            },
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _selectedReaction != null
+                          ? _getReactionColor(_selectedReaction!)
+                          : Color(0xFFEEEEEE),
+                    ),
+                  ),
+                ),
+                
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+
+          // Comment button
+          GestureDetector(
+            onTap: () =>
+                _showComments(context, widget.postImage.hashCode.toString()),
+            child: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFFEEEEEE),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+
+          // Share button - replaced with dot
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color(0xFFEEEEEE),
+            ),
+          ),
+          const Spacer(),
+
+          // Bookmark button
+          GestureDetector(
+            onTap: _toggleBookmark,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFFEEEEEE),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildReactionIcon() {
     if (_selectedReaction == null) {
       return Icon(
@@ -1064,17 +1154,163 @@ class _PostCardWidgetState extends State<PostCardWidget>
       reactionCount: _likeCount,
       recentReactions: _recentReactions,
       currentUserReaction: _selectedReaction,
-      showDetailedList: _showReactionsList,
-      onTap: () {
-        setState(() {
-          _showReactionsList = !_showReactionsList;
-        });
-      },
-      onClose: () {
-        setState(() {
-          _showReactionsList = false;
-        });
-      },
+    );
+  }
+
+  // Poll widget implementation
+  Widget _buildPollWidget(BuildContext context) {
+    final theme = Theme.of(context);
+    final totalVotes = widget.totalVotes ?? 15;
+
+    if (widget.pollOptions == null || widget.pollOptions!.isEmpty) {
+      return const SizedBox();
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Tire Pressure Monitoring System Design Vote! 📸",
+            style: AppTextStyles.semiBold18,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            "Please check the following comment pict... See more",
+            style: AppTextStyles.medium15,
+          ),
+          const SizedBox(height: 16),
+          ...widget.pollOptions!.entries.map((entry) {
+            final option = entry.key;
+            final voters = entry.value;
+            final isSelected = _selectedPollOption == option;
+            final voteCount = voters.length;
+            final votePercentage =
+                totalVotes > 0 ? (voteCount / totalVotes) * 100 : 0;
+
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  _selectedPollOption = option;
+                });
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color(0xFFEEF4FF)
+                      : const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Stack(
+                  children: [
+                    // Progress bar for selected option
+                    if (isSelected)
+                      Positioned.fill(
+                        child: FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: votePercentage / 100,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF4976C2).withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    // Option content
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      child: Row(
+                        children: [
+                          // Radio button
+                          Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isSelected
+                                    ? const Color(0xFF4976C2)
+                                    : Colors.grey,
+                                width: 2,
+                              ),
+                              color: isSelected
+                                  ? const Color(0xFF4976C2)
+                                  : Colors.transparent,
+                            ),
+                            child: isSelected
+                                ? const Center(
+                                    child: Icon(
+                                      Icons.check,
+                                      size: 16,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+
+                          // Option text
+                          Text(
+                            option,
+                            style: AppTextStyles.semiBold16.copyWith(
+                              color: isSelected
+                                  ? const Color(0xFF4976C2)
+                                  : Colors.black,
+                            ),
+                          ),
+                          const Spacer(),
+
+                          // Voter avatars
+                          if (voters.isNotEmpty)
+                            Row(
+                              children: [
+                                ...voters
+                                    .take(3)
+                                    .map((voter) => _buildVoterAvatar()),
+                              ],
+                            ),
+
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: Colors.grey[600],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+          Text(
+            "$totalVotes votes",
+            style: AppTextStyles.regular14.copyWith(color: Colors.grey[600]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVoterAvatar() {
+    return Container(
+      margin: const EdgeInsets.only(right: 4),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 2),
+      ),
+      child: CircleAvatar(
+        radius: 15,
+        backgroundColor: Colors.grey[300],
+        backgroundImage: AssetImage(widget.profileImage),
+      ),
     );
   }
 }
