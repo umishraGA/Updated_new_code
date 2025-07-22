@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:get/get.dart';
+import '../controller/sign_up_controller.dart';
 import 'otp_verification_screen.dart';
 
 class MobileVerificationScreen extends StatefulWidget {
   final bool isSignUp;
 
-  const MobileVerificationScreen({
-    super.key,
-    this.isSignUp = true,
-  });
+  const MobileVerificationScreen({super.key, this.isSignUp = true});
 
   @override
   State<MobileVerificationScreen> createState() =>
@@ -17,16 +15,11 @@ class MobileVerificationScreen extends StatefulWidget {
 }
 
 class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
+  final SignupOtpController signupOtpController =
+      Get.put(SignupOtpController());
   final _formKey = GlobalKey<FormState>();
   final _mobileController = TextEditingController();
-  bool _isLoading = false;
   bool _agreeToTerms = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _isLoading = false;
-  }
 
   @override
   void dispose() {
@@ -35,44 +28,10 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
   }
 
   String? _validateMobile(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.isEmpty)
       return 'Please enter your mobile number';
-    }
-    if (value.length != 10) {
-      return 'Mobile number must be 10 digits';
-    }
+    if (value.length != 10) return 'Mobile number must be 10 digits';
     return null;
-  }
-
-  void _handleContinue() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      if (!_agreeToTerms && widget.isSignUp) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please agree to the Terms & Conditions'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
-
-      setState(() => _isLoading = true);
-      await Future.delayed(const Duration(seconds: 1)); // Simulate API call
-
-      setState(() => _isLoading = false);
-
-      if (!mounted) return;
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OTPVerificationScreen(
-            mobileNumber: _mobileController.text,
-            isSignUp: widget.isSignUp,
-          ),
-        ),
-      );
-    }
   }
 
   @override
@@ -86,7 +45,7 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Padding(
-          padding: const EdgeInsets.only(left: 0.0, top: 0.0),
+          padding: const EdgeInsets.only(left: 0.0),
           child: IconButton(
             icon: Container(
               padding: const EdgeInsets.all(8),
@@ -97,7 +56,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
                     blurRadius: 8,
-                    // offset: const Offset(0, 2),
                   ),
                 ],
               ),
@@ -110,10 +68,8 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
       ),
       body: Column(
         children: [
-          // Top section with image
           Stack(
             children: [
-              // Background image
               ClipRRect(
                 borderRadius: const BorderRadius.only(
                   bottomLeft: Radius.circular(40),
@@ -126,7 +82,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                   fit: BoxFit.cover,
                 ),
               ),
-              // Gradient overlay
               Container(
                 height: size.height * 0.3,
                 width: double.infinity,
@@ -145,7 +100,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                   ),
                 ),
               ),
-              // Content
               Container(
                 height: size.height * 0.3,
                 width: double.infinity,
@@ -167,11 +121,8 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                           ),
                         ],
                       ),
-                      child: Image.asset(
-                        'assets/logod.png',
-                        height: 50,
-                        width: 50,
-                      ),
+                      child: Image.asset('assets/logod.png',
+                          height: 50, width: 50),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -200,7 +151,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
               ),
             ],
           ),
-
           Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -211,7 +161,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title
                       const Text(
                         'What\'s Your Mobile Number?',
                         style: TextStyle(
@@ -221,8 +170,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-
-                      // Subtitle
                       Text(
                         'We\'ll send you a code to verify your number',
                         style: TextStyle(
@@ -232,8 +179,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                         ),
                       ),
                       const SizedBox(height: 32),
-
-                      // Mobile number input
                       Container(
                         decoration: BoxDecoration(
                           color: Colors.white,
@@ -251,13 +196,9 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                           decoration: InputDecoration(
                             labelText: 'Mobile Number',
                             hintText: 'Enter 10-digit number',
-                            hintStyle: TextStyle(
-                              color: Colors.grey.shade400,
-                            ),
-                            prefixIcon: const Icon(
-                              Icons.phone_outlined,
-                              color: Color(0xFF426DB3),
-                            ),
+                            hintStyle: TextStyle(color: Colors.grey.shade400),
+                            prefixIcon: const Icon(Icons.phone_outlined,
+                                color: Color(0xFF426DB3)),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: BorderSide.none,
@@ -277,7 +218,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                         ),
                       ),
                       const SizedBox(height: 24),
-
                       if (widget.isSignUp)
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -285,9 +225,7 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                           decoration: BoxDecoration(
                             color: Colors.grey.shade50,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Colors.grey.shade200,
-                            ),
+                            border: Border.all(color: Colors.grey.shade200),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,9 +235,8 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
                                 child: Checkbox(
                                   value: _agreeToTerms,
                                   onChanged: (value) {
-                                    setState(() {
-                                      _agreeToTerms = value ?? false;
-                                    });
+                                    setState(
+                                        () => _agreeToTerms = value ?? false);
                                   },
                                   activeColor: const Color(0xFF426DB3),
                                   shape: RoundedRectangleBorder(
@@ -348,8 +285,6 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
               ),
             ),
           ),
-
-          // Bottom button container with shadow
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
@@ -370,36 +305,68 @@ class _MobileVerificationScreenState extends State<MobileVerificationScreen> {
             child: SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _handleContinue,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF426DB3),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+              child: Obx(
+                () => ElevatedButton(
+                  onPressed: signupOtpController.isLoading.value
+                      ? null
+                      : () async {
+                          if (_formKey.currentState?.validate() ?? false) {
+                            if (widget.isSignUp && !_agreeToTerms) {
+                              Get.snackbar(
+                                  "Error", "You must agree to the terms.");
+                              return;
+                            }
+
+                            await signupOtpController.sendSignupOtp(
+                              context, // ✅ pass context
+                              _mobileController.text,
+                            );
+
+                            bool success = await signupOtpController
+                                .sendSignupOtp(context, _mobileController.text);
+
+                            if (success) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => OTPVerificationScreen(
+                                    mobileNumber: _mobileController.text,
+                                    isSignUp: widget.isSignUp,
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF426DB3),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                    disabledBackgroundColor:
+                        const Color(0xFF426DB3).withOpacity(0.5),
                   ),
-                  elevation: 0,
-                  disabledBackgroundColor:
-                      const Color(0xFF426DB3).withOpacity(0.5),
+                  child: signupOtpController.isLoading.value
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Continue',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 24,
-                        width: 24,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text(
-                        'Continue',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
               ),
             ),
           ),

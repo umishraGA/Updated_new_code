@@ -32,7 +32,7 @@ class ResponsiveApp extends StatelessWidget {
               ? (settings) {
                   final route = materialApp.onGenerateRoute!(settings);
                   if (route == null) return null;
-                  
+
                   if (route is PageRoute) {
                     return PageRouteBuilder(
                       settings: route.settings,

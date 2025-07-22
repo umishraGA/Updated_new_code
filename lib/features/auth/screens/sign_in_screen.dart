@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../mainPage/MainPage.dart';
+import '../controller/login_otpsend_controller.dart';
+import 'login_otpverify_screen.dart';
 import 'mobile_verification_screen.dart';
 import 'otp_verification_screen.dart';
 import 'reset_password_screen.dart';
@@ -16,6 +19,7 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen>
     with SingleTickerProviderStateMixin {
+  final LoginOtpController sendLoginOtpController = Get.put(LoginOtpController());
   late TabController _tabController;
   final _mobileFormKey = GlobalKey<FormState>();
   final _emailFormKey = GlobalKey<FormState>();
@@ -77,25 +81,36 @@ class _SignInScreenState extends State<SignInScreen>
     return null;
   }
 
+
   void _handleMobileSignIn() async {
     if (_mobileFormKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);
-      await Future.delayed(const Duration(seconds: 1)); // Simulate API call
+
+      // ✅ Send OTP using controller
+      bool otpSent = await sendLoginOtpController.sendLoginOtp(context,_mobileController.text);
 
       setState(() => _isLoading = false);
 
-      if (!mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => OTPVerificationScreen(
-            mobileNumber: _mobileController.text,
+      // ✅ Show message
+      if (otpSent) {
+        if (!mounted) return;
+
+
+        // ✅ Navigate to OTP screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LoginOtpverifyScreen(
+              mobileNumber: _mobileController.text,
+            ),
           ),
-        ),
-      );
+        );
+      } else {
+        if (!mounted) return;
+
+      }
     }
   }
-
   void _handleEmailSignIn() async {
     if (_emailFormKey.currentState?.validate() ?? false) {
       setState(() => _isLoading = true);

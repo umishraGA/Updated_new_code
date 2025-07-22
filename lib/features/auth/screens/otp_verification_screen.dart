@@ -1,8 +1,8 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
+import 'package:get/get.dart';
+import '../controller/sign_up_controller.dart';
 import 'sign_up_screen.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
@@ -20,14 +20,15 @@ class OTPVerificationScreen extends StatefulWidget {
 }
 
 class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
-  final List<TextEditingController> _controllers = List.generate(
-    4,
-    (index) => TextEditingController(),
-  );
-  final List<FocusNode> _focusNodes = List.generate(
-    4,
-    (index) => FocusNode(),
-  );
+  final SignupOtpController signupOtpController =
+  Get.put(SignupOtpController());
+  final List<TextEditingController> _controllers =
+  List.generate(6, (index) => TextEditingController());
+  final List<FocusNode> _focusNodes =
+  List.generate(6, (index) => FocusNode());
+
+  final SignupOtpController _otpController = Get.put(SignupOtpController());
+
   Timer? _resendTimer;
   int _timeLeft = 60;
   bool _isLoading = false;
@@ -37,7 +38,6 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     super.initState();
     startTimer();
 
-    // Add listeners to handle auto-verification when all fields are filled
     for (var i = 0; i < _controllers.length; i++) {
       _controllers[i].addListener(() {
         _checkAllFieldsFilled();
@@ -57,21 +57,11 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     super.dispose();
   }
 
-  // Check if all OTP fields are filled and dismiss keyboard if true
   void _checkAllFieldsFilled() {
-    bool allFilled = true;
-    for (var controller in _controllers) {
-      if (controller.text.isEmpty) {
-        allFilled = false;
-        break;
-      }
-    }
-
+    bool allFilled =
+    _controllers.every((controller) => controller.text.isNotEmpty);
     if (allFilled) {
-      // Close keyboard when all fields are filled
       FocusScope.of(context).unfocus();
-
-      // Auto-verify after a short delay
       Future.delayed(const Duration(milliseconds: 500), () {
         if (mounted) _handleVerification();
       });
@@ -83,18 +73,19 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     setState(() {
       _timeLeft = 60;
     });
-    _resendTimer = Timer.periodic(
-      const Duration(seconds: 1),
-      (timer) {
-        if (_timeLeft == 0) {
-          timer.cancel();
-        } else {
-          setState(() {
-            _timeLeft--;
-          });
-        }
-      },
-    );
+
+    // ✅ Call API to resend OTP
+    _otpController.sendSignupOtp(context, widget.mobileNumber);
+
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_timeLeft == 0) {
+        timer.cancel();
+      } else {
+        setState(() {
+          _timeLeft--;
+        });
+      }
+    });
   }
 
   String get formattedTime {
@@ -103,18 +94,23 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     return '$minutes:$seconds';
   }
 
+
   void _handleVerification() async {
     final otp = _controllers.map((c) => c.text).join();
-    if (otp.length == 4) {
+    if (otp.length == 6) {
       setState(() => _isLoading = true);
-      await Future.delayed(const Duration(seconds: 1)); // Simulate API call
+
+      bool isVerified = await signupOtpController.verifySignUpOtp(
+        context: context,
+        phone: widget.mobileNumber,
+        otp: otp,
+      );
+
       setState(() => _isLoading = false);
 
-      if (!mounted) return;
-
-      if (widget.isSignUp) {
-        // If sign up flow, navigate to the sign up screen
-        Navigator.push(
+      if (isVerified) {
+        // ✅ Navigate only if OTP is verified successfully
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(
             builder: (context) => SignUpScreen(
@@ -123,20 +119,14 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
             ),
           ),
         );
-      } else {
-        // Handle regular mobile sign in flow
-        // Existing logic if any
       }
     }
   }
-
-  // Move to next field when number is entered
   void _moveToNextField(String value, int index) {
     if (value.isNotEmpty) {
-      if (index < 3) {
+      if (index < 5) {
         _focusNodes[index + 1].requestFocus();
       } else {
-        // Close keyboard when last field is filled
         FocusScope.of(context).unfocus();
       }
     }
@@ -145,7 +135,6 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      // Dismiss keyboard when tapping outside of text fields
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: Colors.white,
@@ -153,56 +142,18 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
           backgroundColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child:
-                  const Icon(Icons.arrow_back, color: Colors.black87, size: 20),
-            ),
+            icon: const Icon(Icons.arrow_back, color: Colors.black87),
             onPressed: () => Navigator.pop(context),
           ),
         ),
         body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF426DB3).withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Image.asset(
-                    'assets/logod.png',
-                    width: 60,
-                    height: 60,
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(
-                        Icons.security,
-                        size: 60,
-                        color: Color(0xFF426DB3),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
               const Text(
-                'OTP Sent',
+                'OTP Verification',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -211,28 +162,23 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Enter the verification code we just\nsent on your mobile number',
+                'Enter the 6-digit code sent to your mobile',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Color(0xFF909090),
-                ),
+                style: TextStyle(fontSize: 16, color: Color(0xFF909090)),
               ),
               const SizedBox(height: 8),
               Text(
-                'Code has been sent to ${widget.mobileNumber.replaceRange(2, 8, '******')}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF909090),
-                ),
+                'Sent to ${widget.mobileNumber.replaceRange(2, 8, '******')}',
+                style:
+                const TextStyle(fontSize: 14, color: Color(0xFF909090)),
               ),
               const SizedBox(height: 32),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(
-                  4,
-                  (index) => SizedBox(
-                    width: 60,
+                  6,
+                      (index) => SizedBox(
+                    width: 45,
                     height: 60,
                     child: RawKeyboardListener(
                       focusNode: FocusNode(),
@@ -259,7 +205,8 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                           counterText: '',
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderSide:
+                            BorderSide(color: Colors.grey.shade300),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -276,7 +223,6 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                           _moveToNextField(value, index);
                         },
                         onSubmitted: (_) {
-                          // Close keyboard when user presses done
                           FocusScope.of(context).unfocus();
                         },
                       ),
@@ -288,12 +234,8 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Resend code ',
-                    style: TextStyle(
-                      color: Color(0xFF909090),
-                    ),
-                  ),
+                  const Text('Resend code ',
+                      style: TextStyle(color: Color(0xFF909090))),
                   GestureDetector(
                     onTap: _timeLeft == 0 ? startTimer : null,
                     child: Text(
@@ -301,17 +243,17 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                       style: TextStyle(
                         color: const Color(0xFF426DB3),
                         fontWeight: FontWeight.bold,
-                        decoration:
-                            _timeLeft == 0 ? TextDecoration.underline : null,
+                        decoration: _timeLeft == 0
+                            ? TextDecoration.underline
+                            : null,
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 32),
-              Container(
+              SizedBox(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _handleVerification,
                   style: ElevatedButton.styleFrom(
@@ -320,27 +262,26 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
-                    elevation: 0,
                     disabledBackgroundColor:
-                        const Color(0xFF426DB3).withOpacity(0.5),
+                    const Color(0xFF426DB3).withOpacity(0.5),
                   ),
                   child: _isLoading
                       ? const SizedBox(
-                          height: 24,
-                          width: 24,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
                       : const Text(
-                          'Verify',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
+                    'Verify',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],

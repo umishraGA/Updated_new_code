@@ -127,7 +127,8 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
               currentLocation: 'Sector 38, Noida',
               onBackPressed: _toggleLocationSearch,
             )
-          : Column(
+          :
+      Column(
               children: [
                 // Scrollable content
                 Expanded(
@@ -145,6 +146,7 @@ class _MainPageState extends State<MainPage> with TickerProviderStateMixin {
                 ),
               ],
             ),
+      const SpiritualScreen(),
       const SpiritualScreen(),
       const ListingsPage(),
       const UtsavPage(),

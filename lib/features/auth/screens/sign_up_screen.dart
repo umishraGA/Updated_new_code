@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
+import '../controller/create_account_controller.dart';
 import 'profile_completion_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -18,6 +21,7 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  final CreateAccountController createAccountController =Get.put(CreateAccountController());
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -411,78 +415,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             textInputAction: TextInputAction.done,
                           ),
                         ),
-
-                        // Terms and conditions
-                        // Container(
-                        //   padding: const EdgeInsets.symmetric(
-                        //       horizontal: 16, vertical: 12),
-                        //   decoration: BoxDecoration(
-                        //     color: Colors.grey.shade50,
-                        //     borderRadius: BorderRadius.circular(12),
-                        //     border: Border.all(
-                        //       color: Colors.grey.shade200,
-                        //     ),
-                        //   ),
-                        //   child: Row(
-                        //     crossAxisAlignment: CrossAxisAlignment.start,
-                        //     children: [
-                        //       Transform.scale(
-                        //         scale: 0.9,
-                        //         child: Checkbox(
-                        //           value: _agreeToTerms,
-                        //           onChanged: (value) {
-                        //             setState(() {
-                        //               _agreeToTerms = value ?? false;
-                        //             });
-                        //           },
-                        //           activeColor: const Color(0xFF426DB3),
-                        //           shape: RoundedRectangleBorder(
-                        //             borderRadius: BorderRadius.circular(4),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //       Expanded(
-                        //         child: Padding(
-                        //           padding: const EdgeInsets.only(top: 4),
-                        //           child: RichText(
-                        //             text: TextSpan(
-                        //               style: TextStyle(
-                        //                 color: Colors.grey.shade600,
-                        //                 fontSize: 14,
-                        //                 height: 1.5,
-                        //               ),
-                        //               children: const [
-                        //                 TextSpan(text: 'I agree to the '),
-                        //                 TextSpan(
-                        //                   text: 'Terms & Conditions',
-                        //                   style: TextStyle(
-                        //                     color: Color(0xFF426DB3),
-                        //                     fontWeight: FontWeight.bold,
-                        //                   ),
-                        //                 ),
-                        //                 TextSpan(text: ' and '),
-                        //                 TextSpan(
-                        //                   text: 'Privacy Policy',
-                        //                   style: TextStyle(
-                        //                     color: Color(0xFF426DB3),
-                        //                     fontWeight: FontWeight.bold,
-                        //                   ),
-                        //                 ),
-                        //               ],
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-
             // Bottom button section
             Container(
               width: double.infinity,
@@ -507,32 +445,39 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   SizedBox(
                     width: double.infinity,
                     height: 56,
-                    child: ElevatedButton(
+                    child:ElevatedButton(
                       onPressed: (_isLoading || !_agreeToTerms)
                           ? null
                           : () async {
-                              if (_formKey.currentState?.validate() ?? false) {
-                                setState(() => _isLoading = true);
-                                await Future.delayed(const Duration(
-                                    seconds: 1)); // Simulate API call
-                                setState(() => _isLoading = false);
+                        if (_formKey.currentState?.validate() ?? false) {
+                          setState(() => _isLoading = true);
 
-                                if (!mounted) return;
+                          bool success = await createAccountController.createUser(
+                            context: context,
+                            email: _emailController.text,
+                            firstName: _nameController.text,
+                            password: _passwordController.text,
+                          );
+                          print(_emailController.text);
+                          print(_nameController.text,);
+                          print(_passwordController.text);
 
-                                // Navigate to profile completion
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        ProfileCompletionScreen(
-                                      name: _nameController.text,
-                                      email: _emailController.text,
-                                      mobile: _mobileController.text,
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
+                          setState(() => _isLoading = false);
+
+                          if (!mounted || !success) return;
+
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProfileCompletionScreen(
+                                name: _nameController.text,
+                                email: _emailController.text,
+                                mobile: _mobileController.text,
+                              ),
+                            ),
+                          );
+                        }
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF426DB3),
                         foregroundColor: Colors.white,
@@ -540,27 +485,27 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 0,
-                        disabledBackgroundColor:
-                            const Color(0xFF426DB3).withOpacity(0.5),
+                        disabledBackgroundColor: const Color(0xFF426DB3).withOpacity(0.5),
                       ),
                       child: _isLoading
                           ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
                           : const Text(
-                              'Create Account',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                        'Create Account',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
+
                   ),
                   const SizedBox(height: 16),
                   Row(

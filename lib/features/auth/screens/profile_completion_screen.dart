@@ -162,7 +162,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
             value: value,
             decoration: InputDecoration(
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -238,14 +238,14 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                             borderRadius: BorderRadius.circular(60),
                             child: _profileImage != null
                                 ? Image.file(
-                                    File(_profileImage!.path),
-                                    fit: BoxFit.cover,
-                                  )
+                              File(_profileImage!.path),
+                              fit: BoxFit.cover,
+                            )
                                 : Icon(
-                                    Icons.person,
-                                    size: 60,
-                                    color: Colors.grey.shade400,
-                                  ),
+                              Icons.person,
+                              size: 60,
+                              color: Colors.grey.shade400,
+                            ),
                           ),
                         ),
                         Positioned(
@@ -387,6 +387,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   ),
                   const SizedBox(height: 16),
 
+
                   _buildDropdown(
                     label: 'State',
                     value: _selectedState,
@@ -471,27 +472,27 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       onPressed: _isLoading
                           ? null
                           : () async {
-                              if (_formKey.currentState?.validate() ?? false) {
-                                setState(() => _isLoading = true);
+                        if (_formKey.currentState?.validate() ?? false) {
+                          setState(() => _isLoading = true);
 
-                                // Simulate profile saving
-                                await Future.delayed(
-                                    const Duration(seconds: 2));
+                          // Simulate profile saving
+                          await Future.delayed(
+                              const Duration(seconds: 2));
 
-                                setState(() => _isLoading = false);
+                          setState(() => _isLoading = false);
 
-                                if (!mounted) return;
+                          if (!mounted) return;
 
-                                // Navigate to interest selection screen
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const InterestSelectionScreen(),
-                                  ),
-                                );
-                              }
-                            },
+                          // Navigate to interest selection screen
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                              const InterestSelectionScreen(),
+                            ),
+                          );
+                        }
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF426DB3),
                         shape: RoundedRectangleBorder(
@@ -501,21 +502,21 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                       ),
                       child: _isLoading
                           ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
                           : const Text(
-                              'Complete Profile',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                        'Complete Profile',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
